@@ -1216,6 +1216,17 @@ case "$R21" in
 esac
 
 hr
+echo "22. TAMPER CAMPAIGN -- every systematic edit, with and without the held head (tools/tamper_campaign.py)"
+# Delete / swap / duplicate / edit / truncate every record, and the same resealed with this checker's own
+# recipe, on the plain L2 example and the signed JIDEC-shape trail. Anchored: every content change must
+# fail. Log-alone: only resealed rewrites may pass (SPEC 4). A harmless key reorder must keep its level.
+R22=$(python3 tools/tamper_campaign.py 2>&1 | tr -d '\r') || true
+case "$R22" in
+  *"TAMPER CAMPAIGN PASS"*) ok "$(printf '%s' "$R22" | grep -E '^(plain|signed)' | tr '\n' ' ')" ;;
+  *) bad "tamper campaign: $(printf '%s' "$R22" | tail -5 | tr '\n' ' ')" ;;
+esac
+
+hr
 # ---------------------------------------------------------------------------
 # The README's published counts must match the repository.
 #
