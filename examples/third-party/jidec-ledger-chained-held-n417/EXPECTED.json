@@ -125,6 +125,16 @@
    "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
    "expect": "fail",
    "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)"
+  },
+  {
+   "id": "F8",
+   "export": "export-424-without-420.jsonl",
+   "held": "marker_417",
+   "arg": "2bd0370734df8672752f52b088df34c844712c6d05874abb32274f1a282370cf@417",
+   "expect": "fail",
+   "failure": "the chain is broken after the held length: n goes from 419 to 421",
+   "held_value_matches_prefix_at": 417,
+   "note": "entry 420 was removed and entries 421 to 424 re-linked, keeping their n, and the end marker was re-derived for n 424. Every link and the marker recompute and the held value matches the prefix at 417; only a walk of n catches it. A prefix producing the held value is not the log verifying."
   }
  ],
  "not_run": "conformance.py has not been run on these files with any change; the verdicts are what the design in issue 37 says they should be"

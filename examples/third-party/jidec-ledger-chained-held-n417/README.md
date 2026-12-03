@@ -19,6 +19,7 @@ rebuilds every derived file in memory, checks the signed event in `held/`, and c
 | `export-424-rewritten-at-417.jsonl` | Entry 417 given another `claim_sha256`, entries 417 to 424 and the marker re-derived. Every link checks on the log alone. |
 | `export-424-rewritten-at-418.jsonl` | The same with entry 418, the first entry after the held length. |
 | `export-416.jsonl` | Entries 1 to 416 byte for byte, then the marker for n 416. |
+| `export-424-without-420.jsonl` | Entry 420 removed. Entries 421 to 424 keep their `n` and are re-linked to the entry before them, and the end marker is re-derived for n 424. Every link and the marker check on the log alone; only the sequence of `n` breaks (419, then 421). |
 | `held/invinoveritas-witnessed-claim-n417.json` | The held value's source: invinoveritas's signed Nostr event (kind 30078, tag `schema` = `invinoveritas.witnessed_claim.v1`) whose body is the JIDEC `/ledger/head` at n 417, byte for byte as the relay served it. |
 | `held/held.json` | The four held values the cases use, each with where it comes from, and what was checked on the event. |
 | `EXPECTED.json` | The cases and the verdict the design in #37 gives each. |
@@ -44,6 +45,17 @@ and that the body is a `jidec-head-v1` marker for n 417 which `export-424.jsonl`
 What the event itself says it establishes (`source_verification_note`): when this exact body was received and what it
 contains, not who wrote the body. The value is held by a second log, taken from that log's own publication and not
 from any export graded here.
+
+So the held value is a time-and-content witness. It can anchor records 1 to 417 as they stood when invinoveritas
+received the body. It says nothing about who published them: the source named in the event is self-declared by the
+submitter and not verified by invinoveritas. An option that accepts this value accepts a time-and-content witness,
+and that bounds the level it can support.
+
+The NIP-01 and BIP-340 code in `make_fixtures.py` is a fixture-time check. It confirms the held event before its values
+go into `held/held.json`, and nothing in the conformance path depends on it: the cases pass the held values as plain
+hex, and a checker for `--expect-prefix-head` needs no signature code. The curve arithmetic is hand-written (taken from
+`tools/peer_head/peer_head.py` in horizon-shield); an independent secp256k1 and BIP-340 implementation gives the same
+result.
 
 ## The marker recipe
 
@@ -79,10 +91,16 @@ Marker-form cases carry `@N`, as the design requires.
 | F5 | `export-416.jsonl` | head 70aa3d96… | fail VLC-L1-1: no prefix produces the held value |
 | F6 | `export-424.jsonl` | a fork's marker at 417 (the marker `export-424-rewritten-at-417.jsonl` gives at 417)@417 | fail VLC-L1-1: no prefix produces the held value |
 | F7 | `export-424.jsonl` | invinoveritas's own head 281 (`1659a3bd…ad8c`, kept in JIDEC entry 423) | fail VLC-L1-1: no prefix produces the held value |
+| F8 | `export-424-without-420.jsonl` | marker 2bd03707…@417 | fail: the chain is broken after the held length (n goes from 419 to 421), although the held value matches the prefix at 417 |
 
 P1 and P4 hold for records 1 to 417 only: records 418 to 424 are chain-consistent and bound only by the log's own end
 marker. P4 is the control that keeps the report saying so, because the rewrite at 418 is invisible to a value held at
 417.
+
+F8 separates "a prefix produces the held value" from "this log verifies". The held value matches at 417, every link
+and the end marker recompute, and the marker names the last entry's n. What is wrong is the sequence: n 420 is
+missing, so the marker's n 424 stands over 423 entries. A check that walks the links and not the sequence numbers
+passes this file. The case was asked for in the review of #38.
 
 ## What we verified, and what we did not
 
@@ -92,8 +110,16 @@ the ones `export-424.jsonl` gives at n 417. Also checked once by hand: the ledge
 entry lines of the kept export re-serialize to the same bytes as the script writes, so the rewritten lines have the
 ledger's format.
 
+Also verified by `make_fixtures.py --check`: in `export-424-without-420.jsonl` every link and the end marker
+recompute, lines 1 to 417 are those of `export-424.jsonl` byte for byte, and the sequence of n first breaks at line
+420; every other export has no break at all.
+
+Run once, unchanged: `conformance.py` (VLC-1 1.4.9-draft at `d815700e`) on `export-424-without-420.jsonl` with
+`adapters/jidec-ledger-chained.json` gives structural L1 with VLC-L1-1 and VLC-L1-3 ok, the same as it gives
+`export-424.jsonl`. So F8 pins the structural check as well as the option.
+
 Not run: `conformance.py` with any change. The verdicts in `EXPECTED.json` are what the design in #37 says they should
 be, for your checker to confirm or correct.
 
-Not here yet: the same cases in the other direction (invinoveritas's export against its head 281 as JIDEC entry 423
-holds it). They need its operator's consent first; we will add them if he agrees.
+The same cases in the other direction (invinoveritas's export against its head 281 as JIDEC entry 423 holds it) are
+proposed in #39, with its operator's agreement.

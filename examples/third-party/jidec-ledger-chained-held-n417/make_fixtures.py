@@ -8,7 +8,7 @@ Standard library only. Run from anywhere:
         event, and compares each file here byte for byte. Prints FIXTURES OK, or names what differs and exits 1.
 
     python3 -I -B make_fixtures.py --write
-        Writes the derived files (the three other exports, held/held.json, EXPECTED.json, SHA256SUMS).
+        Writes the derived files (the four other exports, held/held.json, EXPECTED.json, SHA256SUMS).
 
     python3 -I -B make_fixtures.py cut --from export.jsonl --n 424 --out export-424.jsonl
         Takes the first N entry lines of a JIDEC export byte for byte and appends the jidec-head-v1 end marker the
@@ -25,6 +25,9 @@ The recipes are the ledger's (workers/hs-ledger/src/chain_v1.mjs in ogasurfproje
     marker        = sha256(canon({n, schema: "jidec-head-v1", prev_entry_sha256: head, head})), where n is the last
                     entry's n (entries are numbered from 1 without gaps) and head is that entry's entry_sha256
     canon         = keys sorted, separators , and : without spaces, non-ASCII escaped
+
+The NIP-01 and BIP-340 code below is a fixture-time check only: it confirms the held event before its values go into
+held/held.json. Nothing in the conformance path depends on it; the cases pass the held values as plain hex.
 """
 import hashlib
 import json
@@ -38,6 +41,8 @@ CHAIN_SCHEMA = "jidec-chain-v1"
 BASE = "export-424.jsonl"
 BASE_N = 424
 HELD_N = 417
+GONE = 420
+GAP = "export-424-without-420.jsonl"
 EVENT = "held/invinoveritas-witnessed-claim-n417.json"
 EVENT_SERVED = {
     "served_by": ["wss://nos.lol"],
@@ -133,6 +138,46 @@ def rewritten(raw_lines, entries, at):
         prev = rows[i]["entry_sha256"]
         raws[i] = None
     return serialize(raws, rows), rows
+
+
+def without(raw_lines, entries, gone):
+    """entry `gone` is removed and every later entry is re-linked to the one before it, keeping its own n; the end
+    marker is the recipe for the last entry's n and head, as a forger keeping the ledger's numbering would write it.
+    Every link and the marker recompute; only the sequence of n breaks."""
+    rows, raws, prev = [], [], ZERO
+    for i, e in enumerate(entries):
+        if e["n"] == gone:
+            continue
+        if e["n"] > gone:
+            e = dict(e)
+            e["prev_entry_sha256"] = prev
+            e["entry_sha256"] = entry_hash(e, prev)
+            raws.append(dump(e).encode())
+        else:
+            raws.append(raw_lines[i])
+        rows.append(e)
+        prev = e["entry_sha256"]
+    last = rows[-1]
+    out = raws + [dump(marker_row(last["n"], last["entry_sha256"])).encode()]
+    return b"\n".join(out) + b"\n"
+
+
+def walk_problems(data):
+    """-> (problems with the links and the marker, problems with the sequence of n), read from an export's bytes"""
+    rows = [json.loads(l) for l in data[:-1].split(b"\n")]
+    entries, mk = rows[:-1], rows[-1]
+    links, seq, prev = [], [], ZERO
+    for i, e in enumerate(entries, 1):
+        if e.get("n") != i:
+            seq.append("line %d holds n %s" % (i, e.get("n")))
+        if e.get("prev_entry_sha256") != prev or e.get("entry_sha256") != entry_hash(e, prev):
+            links.append("the link breaks at line %d" % i)
+        prev = e.get("entry_sha256")
+    if mk != marker_row(entries[-1]["n"], prev):
+        links.append("the end marker does not bind the last entry")
+    if mk.get("n") != len(entries):
+        seq.append("the end marker says n %s over %d entries" % (mk.get("n"), len(entries)))
+    return links, seq
 
 
 # ---------------------------------------------------------------- the held event: NIP-01 id and BIP-340 signature
@@ -272,6 +317,19 @@ def build():
     files["export-424-rewritten-at-418.jsonl"] = r418
     files["export-416.jsonl"] = serialize(list(raw_lines), entries, upto=HELD_N - 1)
     fork_marker = marker_hash(HELD_N, rows417[HELD_N - 1]["entry_sha256"])
+    # The twelfth case (from the review of #38): a prefix produces the held value, and the log does not verify.
+    gap = without(raw_lines, entries, GONE)
+    files[GAP] = gap
+    links, seq = walk_problems(gap)
+    if links:
+        raise SystemExit("%s: a link or the end marker does not recompute (%s); the case needs them all to" % (GAP, links[0]))
+    if seq[:1] != ["line %d holds n %d" % (GONE, GONE + 1)]:
+        raise SystemExit("%s: the sequence of n should first break at line %d, not %s" % (GAP, GONE, seq[:1]))
+    if gap.split(b"\n")[:HELD_N] != list(raw_lines[:HELD_N]):
+        raise SystemExit("%s: lines 1 to %d should be export-424.jsonl's, byte for byte" % (GAP, HELD_N))
+    for name, data in files.items():
+        if name != GAP and walk_problems(data) != ([], []):
+            raise SystemExit("%s should be a chain with no break" % name)
 
     values = {
         "marker_417": {"value": held["marker"], "at": HELD_N, "form": "marker",
@@ -322,6 +380,13 @@ def build():
              failure="no prefix produces the held value (rewritten at or below the held length, or a different log)"),
         dict(id="F7", export=BASE, held="other_log_head", arg=OTHER_LOG_HEAD, expect="fail",
              failure="no prefix produces the held value (rewritten at or below the held length, or a different log)"),
+        dict(id="F8", export=GAP, held="marker_417", arg=held["marker"] + "@417", expect="fail",
+             failure="the chain is broken after the held length: n goes from %d to %d" % (GONE - 1, GONE + 1),
+             held_value_matches_prefix_at=HELD_N,
+             note="entry %d was removed and entries %d to %d re-linked, keeping their n, and the end marker was "
+                  "re-derived for n %d. Every link and the marker recompute and the held value matches the prefix "
+                  "at %d; only a walk of n catches it. A prefix producing the held value is not the log verifying."
+                  % (GONE, GONE + 1, BASE_N, BASE_N, HELD_N)),
     ]
     expected = {
         "schema": "vlc37-expected-v0",
