@@ -1001,3 +1001,44 @@ kept is L0; a JSON array record is L2; a record with duplicate member names is
 still refused; an unlifted line whose own class is the declaration class does
 not grade L2. The adapter in that directory now sets `"bind_only"`; its
 fourteen trails grade as before.
+
+
+## EXT-035 — a log with a record deleted graded the same as the honest one
+
+Raised by the fixtures contributed in #38 (ogasurfproject-jpg, JIDEC ledger),
+case F8, which was asked for in the maintainer's review of that PR. Entry 420
+of a 424-entry export is removed, entries 421 to 424 are re-linked keeping
+their `n`, and the end marker is re-derived. `conformance.py` 1.4.9-draft gave
+that file and the honest export **byte-identical reports**: structural L1,
+VLC-L1-1 and VLC-L1-3 ok. Reproduced by the maintainer on the contributed
+files before any change.
+
+The checker followed the specification. VLC-L1 is about links, the adapter
+declared no ordinal, and a gap in a producer's numbering is VLC-L2's subject —
+which this ledger does not reach. So nothing was mis-graded against the text.
+But a reader shown "L1" for a log that visibly skips from 419 to 421 has been
+told less than the evidence says.
+
+Fixed with an opt-in key, `integrity.ordinal`, in 1.4.10-draft. Where the
+adapter declares the producer's record number, the walk reads it with the
+links.
+
+**The limit, which matters more than the fix.** A removal with the survivors
+renumbered leaves a clean chain and a clean sequence and passes. The ordinal
+walk catches a careless forgery and honest corruption, not a careful one. Only
+a head held independently from after the removal catches both; against the
+genuine head the renumbered file fails VLC-L1-1. The report says this on every
+pass, and the self-test asserts that the renumbered file passes, so the
+sentence cannot be dropped without a red suite.
+
+Controls in `examples/third-party/ordinal-walk/`, built from
+`jidec-ledger-chained-n65.jsonl` with the ledger's recipe (checked first
+against the honest bytes): removed-and-numbering-kept fails; delivered-twice
+fails; removed-and-renumbered passes, and fails against the held head; the
+same files under the adapter with no ordinal declared grade L1 as before; an
+ordinal outside `hash_fields` is refused as an adapter error.
+
+Not ported to the live checker (`worker/core.mjs`): no adapter the live
+endpoint serves declares an ordinal, and the parity sweep (300 pairs) agrees
+with the reference as before. The port is due when a served adapter uses the
+key, as with the windowed mode in 1.4.6-draft.

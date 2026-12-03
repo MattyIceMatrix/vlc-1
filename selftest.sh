@@ -1262,6 +1262,38 @@ else
   bad "corrigenda numbering is $CORR_SEQ, expected $CORR_WANT"
 fi
 
+hr; echo "ORDINAL WALK (1.4.10-draft, EXT-035) -- opt-in, and honest about its limit"
+OW=examples/third-party/ordinal-walk
+JB=examples/third-party/jidec-ledger-chained-n65.jsonl
+JA=adapters/jidec-ledger-chained.json
+JO=adapters/jidec-ledger-chained-ordinal.json
+JH=$(python3 -c "import json;print([json.loads(l) for l in open('$JB')][-1]['entry_sha256'])")
+if python3 -I -B $OW/make_cases.py --check >/dev/null; then ok "ordinal-walk cases rebuild byte for byte"; else bad "ordinal-walk cases differ from what make_cases.py builds"; fi
+[ "$(slevel $JB $JO)" = "1" ] && ok "honest ledger, ordinal declared: structural L1" || bad "honest ledger under the ordinal adapter is not L1"
+[ "$(req $OW/without-40.jsonl $JO VLC-L1-1)" = "FAIL" ] && ok "record removed, numbering kept: VLC-L1-1 fails" || bad "a removed record passed the ordinal walk"
+[ "$(req $OW/repeated-40.jsonl $JO VLC-L1-1)" = "FAIL" ] && ok "record delivered twice: VLC-L1-1 fails" || bad "a repeated record passed the ordinal walk"
+# Opt-in means opt-in: the adapter that does not declare an ordinal grades as it always did.
+for f in without-40 repeated-40; do
+  [ "$(slevel $OW/$f.jsonl $JA)" = "1" ] && ok "$f, no ordinal declared: L1 as before (no existing result moves)" || bad "$f moved under the unchanged adapter"
+done
+# The limit, asserted so nobody removes the sentence that states it.
+[ "$(slevel $OW/renumbered-64.jsonl $JO)" = "1" ] && ok "record removed AND survivors renumbered: passes the walk (the stated limit)" || bad "renumbered removal no longer passes: update SPEC 4.1 and the report text"
+RN=$($C --log $OW/renumbered-64.jsonl --adapter $JO --expect-head "$JH" --json 2>/dev/null | python3 -c "import json,sys;print(json.load(sys.stdin)['requirements']['VLC-L1-1']['status'])")
+[ "$RN" = "FAIL" ] && ok "the same file against the genuine held head: VLC-L1-1 fails" || bad "renumbered removal passed against the genuine head"
+HN=$($C --log $JB --adapter $JO --expect-head "$JH" --json 2>/dev/null | python3 -c "import json,sys;print(json.load(sys.stdin)['requirements']['VLC-L1-1']['status'])")
+[ "$HN" = "PASS" ] && ok "honest ledger against its own held head: passes" || bad "honest ledger failed against its own head"
+$C --log $JB --adapter $JO 2>/dev/null | grep -q "detectable only against a head held from after it" && ok "the report states what the walk cannot see" || bad "the report no longer states the ordinal walk's limit"
+# An ordinal the hash does not cover is refused at the adapter, not walked.
+python3 - <<'PYO' && ok "ordinal outside hash_fields is refused as an adapter error" || bad "an unbound ordinal was accepted"
+import json, sys, conformance as c
+a = json.load(open("adapters/jidec-ledger-chained-ordinal.json"))
+a["integrity"]["ordinal"]["field"] = "created_at_ms"
+try:
+    c.validate_adapter(a); sys.exit(1)
+except c.AdapterError:
+    sys.exit(0)
+PYO
+
 hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
