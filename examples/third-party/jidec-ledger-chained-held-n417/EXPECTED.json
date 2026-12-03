@@ -1,0 +1,171 @@
+{
+ "schema": "vlc37-expected-v0",
+ "adapters": "every case names adapters/jidec-ledger-chained-ordinal.json (VLC-1 1.4.10-draft, EXT-035). Under adapters/jidec-ledger-chained.json every verdict is the same except F8, which passes at 417 there because that adapter declares no ordinal.",
+ "option": "--expect-prefix-head HEX[@N] (proposed in issue 37; not in conformance.py yet)",
+ "marker_recipe": "sha256(canon({n, schema: \"jidec-head-v1\", prev_entry_sha256: head, head})), n = the last entry's n, head = that entry's entry_sha256",
+ "cases": [
+  {
+   "id": "P1",
+   "export": "export-424.jsonl",
+   "held": "marker_417",
+   "arg": "2bd0370734df8672752f52b088df34c844712c6d05874abb32274f1a282370cf@417",
+   "expect": "pass",
+   "matched_at": 417,
+   "anchored_by_held_value": [
+    1,
+    417
+   ],
+   "chain_consistent_only": [
+    418,
+    424
+   ],
+   "adapter": "adapters/jidec-ledger-chained-ordinal.json"
+  },
+  {
+   "id": "P2",
+   "export": "export-424.jsonl",
+   "held": "head_417",
+   "arg": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4@417",
+   "expect": "pass",
+   "matched_at": 417,
+   "anchored_by_held_value": [
+    1,
+    417
+   ],
+   "chain_consistent_only": [
+    418,
+    424
+   ],
+   "adapter": "adapters/jidec-ledger-chained-ordinal.json"
+  },
+  {
+   "id": "P3",
+   "export": "export-424.jsonl",
+   "held": "head_417",
+   "arg": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4",
+   "expect": "pass",
+   "matched_at": 417,
+   "note": "without @N the report names the length at which the held head matched",
+   "anchored_by_held_value": [
+    1,
+    417
+   ],
+   "chain_consistent_only": [
+    418,
+    424
+   ],
+   "adapter": "adapters/jidec-ledger-chained-ordinal.json"
+  },
+  {
+   "id": "P4",
+   "export": "export-424-rewritten-at-418.jsonl",
+   "held": "marker_417",
+   "arg": "2bd0370734df8672752f52b088df34c844712c6d05874abb32274f1a282370cf@417",
+   "expect": "pass",
+   "matched_at": 417,
+   "note": "entry 418 was rewritten and the chain re-derived; the held value cannot see it, so the report must say that records 418 to 424 are chain-consistent and bound only by the log's own end marker",
+   "anchored_by_held_value": [
+    1,
+    417
+   ],
+   "chain_consistent_only": [
+    418,
+    424
+   ],
+   "adapter": "adapters/jidec-ledger-chained-ordinal.json"
+  },
+  {
+   "id": "P5",
+   "export": "export-424-without-420-renumbered.jsonl",
+   "held": "marker_417",
+   "arg": "2bd0370734df8672752f52b088df34c844712c6d05874abb32274f1a282370cf@417",
+   "expect": "pass",
+   "matched_at": 417,
+   "note": "entry 420 was removed and entries 421 to 424 renumbered to 420 to 423, the links and the end marker re-derived. No gap is left for the ordinal walk, and the held value cannot see a change after 417: like P4, records 418 to 423 are chain-consistent and bound only by the log's own end marker. Only a value held from after the removal catches it.",
+   "anchored_by_held_value": [
+    1,
+    417
+   ],
+   "chain_consistent_only": [
+    418,
+    423
+   ],
+   "adapter": "adapters/jidec-ledger-chained-ordinal.json"
+  },
+  {
+   "id": "F1",
+   "export": "export-424-rewritten-at-417.jsonl",
+   "held": "marker_417",
+   "arg": "2bd0370734df8672752f52b088df34c844712c6d05874abb32274f1a282370cf@417",
+   "expect": "fail",
+   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)",
+   "adapter": "adapters/jidec-ledger-chained-ordinal.json"
+  },
+  {
+   "id": "F2",
+   "export": "export-424-rewritten-at-417.jsonl",
+   "held": "head_417",
+   "arg": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4",
+   "expect": "fail",
+   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)",
+   "adapter": "adapters/jidec-ledger-chained-ordinal.json"
+  },
+  {
+   "id": "F3",
+   "export": "export-416.jsonl",
+   "held": "marker_417",
+   "arg": "2bd0370734df8672752f52b088df34c844712c6d05874abb32274f1a282370cf@417",
+   "expect": "fail",
+   "failure": "truncated below the held length",
+   "adapter": "adapters/jidec-ledger-chained-ordinal.json"
+  },
+  {
+   "id": "F4",
+   "export": "export-416.jsonl",
+   "held": "head_417",
+   "arg": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4@417",
+   "expect": "fail",
+   "failure": "truncated below the held length",
+   "adapter": "adapters/jidec-ledger-chained-ordinal.json"
+  },
+  {
+   "id": "F5",
+   "export": "export-416.jsonl",
+   "held": "head_417",
+   "arg": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4",
+   "expect": "fail",
+   "failure": "no prefix produces the held value",
+   "adapter": "adapters/jidec-ledger-chained-ordinal.json"
+  },
+  {
+   "id": "F6",
+   "export": "export-424.jsonl",
+   "held": "fork_marker_417",
+   "arg": "e75e1eda9f35faa2c6d6e3facffbdb2820d41d71e6061266e89c0569bff78adb@417",
+   "expect": "fail",
+   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)",
+   "adapter": "adapters/jidec-ledger-chained-ordinal.json"
+  },
+  {
+   "id": "F7",
+   "export": "export-424.jsonl",
+   "held": "other_log_head",
+   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "expect": "fail",
+   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)",
+   "adapter": "adapters/jidec-ledger-chained-ordinal.json"
+  },
+  {
+   "id": "F8",
+   "export": "export-424-without-420.jsonl",
+   "held": "marker_417",
+   "arg": "2bd0370734df8672752f52b088df34c844712c6d05874abb32274f1a282370cf@417",
+   "expect": "fail",
+   "failure": "VLC-L1-1: record 419 carries n 421 where 420 is expected (the declared ordinal breaks after the held length)",
+   "held_value_matches_prefix_at": 417,
+   "note": "entry 420 was removed and entries 421 to 424 re-linked, keeping their n, and the end marker was re-derived for n 424. Every link and the marker recompute and the held value matches the prefix at 417; only the ordinal walk catches it. A prefix producing the held value is not the log verifying. Under adapters/jidec-ledger-chained.json, which declares no ordinal, this file passes at 417 (EXT-035).",
+   "adapter": "adapters/jidec-ledger-chained-ordinal.json"
+  }
+ ],
+ "not_run": "the option is not in conformance.py yet, so no case has been run as written; the verdicts are what the design in issue 37 says they should be. The structural side was checked with conformance.py 1.4.11-draft at 37c2a9f, unchanged: under adapters/jidec-ledger-chained-ordinal.json every export grades structural L1 except export-424-without-420.jsonl (VLC-L1-1 at record 419), and under adapters/jidec-ledger-chained.json all six grade L1."
+}

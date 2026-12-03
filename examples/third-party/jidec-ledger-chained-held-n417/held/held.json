@@ -1,0 +1,68 @@
+{
+ "schema": "vlc37-held-values-v0",
+ "event": {
+  "event_id": "f548a0e4d4a24eba97533033a447d237ee44886e326786096417f45ddc432ac9",
+  "event_sha256": "6f4ec6911d1dfe7283996ae9b0abd23359ef1b958925be655783072632390995",
+  "event_bytes": 4825,
+  "signer": "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7",
+  "created_at": 1796143253,
+  "kind": 30078,
+  "schema_tag": "invinoveritas.witnessed_claim.v1",
+  "body_hash": "bc700e249871fa712e59a1f1990e6767783bde72ffe084b0413404141be2c01e",
+  "witnessed_at": 1796143253,
+  "source_as_declared": "ledger.horizonshield.dev/ledger/head (JIDEC chain head marker, n=417, HORIZON SHIELD)",
+  "what_the_event_says_it_establishes": "source is self-declared by the caller who submitted this body, NOT cryptographically verified by invinoveritas. This proof establishes WHEN this exact body was received and anchored, and WHAT it contains, byte-for-byte \u2014 it does not establish WHO actually authored it, and it carries no invinoveritas judgment about whether the content is sound.",
+  "n": 417,
+  "head": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4",
+  "marker": "2bd0370734df8672752f52b088df34c844712c6d05874abb32274f1a282370cf",
+  "checked": [
+   "seven NIP-01 fields",
+   "id = SHA-256 of the NIP-01 serialization",
+   "BIP-340 signature verifies against 6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7",
+   "tag schema invinoveritas.witnessed_claim.v1",
+   "body_hash = SHA-256 of body",
+   "body is a jidec-head-v1 marker for n 417 that follows the marker recipe"
+  ],
+  "file": "held/invinoveritas-witnessed-claim-n417.json",
+  "served_by": [
+   "wss://nos.lol"
+  ],
+  "asked_without_it": [
+   "wss://relay.primal.net",
+   "wss://offchain.pub",
+   "wss://nostr.mom",
+   "wss://relay.nostr.net"
+  ],
+  "not_reached": [
+   "wss://relay.damus.io"
+  ],
+  "taken_at": "2026-12-03, between 08:15 and 08:25 UTC",
+  "how": "REQ with ids [the event id]; the event object cut out of the EVENT frame byte for byte"
+ },
+ "values": {
+  "marker_417": {
+   "value": "2bd0370734df8672752f52b088df34c844712c6d05874abb32274f1a282370cf",
+   "at": 417,
+   "form": "marker",
+   "from": "the signed event in held/invinoveritas-witnessed-claim-n417.json (content.body.entry_sha256)"
+  },
+  "head_417": {
+   "value": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4",
+   "at": 417,
+   "form": "head",
+   "from": "the signed event in held/invinoveritas-witnessed-claim-n417.json (content.body.head)"
+  },
+  "fork_marker_417": {
+   "value": "e75e1eda9f35faa2c6d6e3facffbdb2820d41d71e6061266e89c0569bff78adb",
+   "at": 417,
+   "form": "marker",
+   "from": "the marker at n 417 of export-424-rewritten-at-417.jsonl: a fork of the ledger that no prefix of export-424.jsonl produces (made here, nobody signed it)"
+  },
+  "other_log_head": {
+   "value": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "at": null,
+   "form": "head",
+   "from": "invinoveritas's own chain head at its entry 281, from its signed Nostr event 7206f1679cc35f8f9373cd9d8edd54d0baceeb004c08d68639ad2ca4600dbd9d as JIDEC ledger entry 423 keeps it: a value from another log"
+  }
+ }
+}
