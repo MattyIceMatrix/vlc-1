@@ -15,6 +15,9 @@ Inputs (one GET each, 2026-12-03T12:05:10Z):
 Chain rule (chain_spec in the listing at https://api.babyblueviper.com/ledger): head_hash = sha256(content_hash + "|" + prev_head_hash) over the hex
 strings; entry 40 links to sha256("invinoveritas-ledger-genesis:before-entry-40"); entries 1 to 39 are not chained.
 The held value: head_hash 1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c at entry 281.
+
+The NIP-01 and BIP-340 code below is a fixture-time check only: it confirms the held event before its head goes into
+held/held.json. Nothing in the conformance path depends on it; the cases pass the held head as plain hex.
 """
 import hashlib
 import json
@@ -43,7 +46,10 @@ EVENT_ID = "7206f1679cc35f8f9373cd9d8edd54d0baceeb004c08d68639ad2ca4600dbd9d"
 JIDEC_HEAD_417 = "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4"
 # What the design in issue #37 says each case must give, written before grading (the grader below must agree).
 INTENDED = {"P1": ("pass", 281), "P2": ("pass", 281), "P3": ("pass", 281), "F1": ("fail", "no prefix"), "F2": ("fail", "no prefix"),
-            "F3": ("fail", "truncated"), "F4": ("fail", "no prefix"), "F5": ("fail", "no prefix"), "F6": ("fail", "no prefix")}
+            "F3": ("fail", "truncated"), "F4": ("fail", "no prefix"), "F5": ("fail", "no prefix"), "F6": ("fail", "no prefix"),
+            "F7": ("fail", "the chain itself is broken: entry 291 is not 290")}
+# F7 (asked for in the review of VLC-1 #38): entry 290 removed and the later entries re-linked, keeping their numbers.
+GONE = 290
 
 
 def sha(s):
@@ -233,12 +239,28 @@ def rewritten(rows, at):
     return out
 
 
+def without(rows, gone):
+    """entry `gone` is removed and every later entry is re-linked to the one before it, keeping its own number. The entry
+    number is not in the hash, so every link recomputes; only the numbering shows the hole."""
+    out, prev = [], None
+    for r in rows:
+        if r["entry"] == gone:
+            continue
+        r = dict(r)
+        if r["entry"] > gone:
+            r["prev_head_hash"] = prev
+            r["head_hash"] = link(r["content_hash"], prev)
+        prev = r["head_hash"]
+        out.append(r)
+    return out
+
+
 def grade(rows, value, at):
     """The design proposed in VLC-1 issue #37, read for a head-only chain: the held value must be the head some prefix
     gives; with @N it must be the head at entry N. Entry numbers are the log's own (the chain starts at entry 40)."""
     probs, heads = walk(rows)
     if probs:
-        return {"result": "fail", "failure": "the chain itself does not recompute: " + probs[0]}
+        return {"result": "fail", "failure": "the chain itself is broken: " + probs[0]}
     last = rows[-1]["entry"] if rows else None
     if at is not None:
         if last is None or last < at:
@@ -278,9 +300,18 @@ def build():
     r_at = rewritten(rows, HELD_N)
     r_after = rewritten(rows, HELD_N + 1)
     short = [r for r in rows if r["entry"] <= HELD_N - 1]
+    gap = without(rows, GONE)
+    gp = "export-%d-without-%d.jsonl" % (last, GONE)
+    gprobs, gheads = walk(gap)
+    if [p for p in gprobs if not p.endswith("(order or gap)")]:
+        raise SystemExit("%s: a link does not recompute; the case needs every link to" % gp)
+    if gprobs[:1] != ["entry %d is not %d (order or gap)" % (GONE + 1, GONE)] or gheads.get(HELD_N) != HELD_HEAD:
+        raise SystemExit("%s: the numbering should first break at entry %d, and the head at %d should be the held head" % (gp, GONE + 1, HELD_N))
+    if gap[:HELD_N - FIRST + 1] != rows[:HELD_N - FIRST + 1]:
+        raise SystemExit("%s: entries 40 to %d should be those of %s" % (gp, HELD_N, BASE))
     files = {"export-%d-rewritten-at-%d.jsonl" % (last, HELD_N): dump(r_at),
              "export-%d-rewritten-at-%d.jsonl" % (last, HELD_N + 1): dump(r_after), "export-%d.jsonl" % (HELD_N - 1): dump(short),
-             "held/head-281-event.json": raw_event.encode("utf-8")}
+             gp: dump(gap), "held/head-281-event.json": raw_event.encode("utf-8")}
     fork = walk(r_at)[1][HELD_N]
     values = {
         "head_281": {"value": HELD_HEAD, "at": HELD_N, "form": "head",
@@ -296,8 +327,13 @@ def build():
     sh = "export-%d.jsonl" % (HELD_N - 1)
     spec = [("P1", base, "head_281", True), ("P2", base, "head_281", False), ("P3", rb, "head_281", True),
             ("F1", ra, "head_281", True), ("F2", ra, "head_281", False), ("F3", sh, "head_281", True),
-            ("F4", sh, "head_281", False), ("F5", base, "fork_head_281", True), ("F6", base, "other_log_head", False)]
-    rows_of = {base: rows, ra: r_at, rb: r_after, sh: short}
+            ("F4", sh, "head_281", False), ("F5", base, "fork_head_281", True), ("F6", base, "other_log_head", False),
+            ("F7", gp, "head_281", True)]
+    rows_of = {base: rows, ra: r_at, rb: r_after, sh: short, gp: gap}
+    notes = {"F7": "entry %d was removed and entries %d to %d re-linked, keeping their numbers. The entry number is not in "
+                   "the hash, so every link recomputes and the held head matches the prefix at %d; only a walk of the "
+                   "entry numbers catches it. A prefix producing the held value is not the log verifying."
+                   % (GONE, GONE + 1, last, HELD_N)}
     cases = []
     for cid, ex, hv, with_at in spec:
         v = values[hv]
@@ -311,6 +347,9 @@ def build():
                 (want[0] == "fail" and not g["failure"].startswith(want[1])):
             raise SystemExit("case %s: the grader gives %s, the design says %s" % (cid, g, want))
         c.update({k: x for k, x in g.items() if k != "result" and x is not None})
+        if cid in notes:
+            c["held_value_matches_prefix_at"] = HELD_N
+            c["note"] = notes[cid]
         cases.append(c)
     expected = {"schema": "vlc37-expected-v0", "direction": "invinoveritas's export graded against its own head 281 as JIDEC ledger entry 423 holds it",
                 "adapter": "adapters/invinoveritas-ledger-live.json", "listing": LISTING, "held_head_281": HELD_HEAD,
