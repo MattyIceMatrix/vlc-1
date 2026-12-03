@@ -1076,3 +1076,35 @@ workflow. Re-running `sensor-capture.yml` there would restore that property.
 
 The live checker now implements the ordinal walk, because a served adapter
 declares it; the parity sweep agrees on every served pair.
+
+## EXT-036 — a head held when the log was shorter could not be used (issue 37)
+
+Raised by Toshikatsu Oga, operator of the JIDEC ledger. Two public logs hold
+each other's heads: invinoveritas signs the JIDEC end marker and publishes it,
+and JIDEC keeps invinoveritas's signed heads as ledger entries. Each side's
+held value is older than the other side's current export. `--expect-head`
+takes only the final head, so those values could be checked only by cutting the
+export at the held length by hand, as was done at n 65 in #22. `merkle-tlog`
+had no such gap: `--expect-root` takes a root held at an earlier tree size.
+
+Closed in 1.4.12-draft with `--expect-prefix-head HEX[@N]`. The contributor
+supplied the acceptance test before the option existed: 13 cases over six
+exports (PR 38), including the two limits asked for in review, a rewrite after
+the held length (P4) and a removal with the survivors renumbered (P5), both of
+which must PASS the anchor with the limit stated. All 13 give the expected
+verdict, matched length and ranges under `jidec-ledger-chained-ordinal`; under
+`jidec-ledger-chained` the same, except the removal that keeps its numbering
+(F8), which only an adapter declaring the ordinal can fail.
+
+Rebuilding an end marker at an earlier length needs to know which of its
+fields move with the length. The checker takes that from the adapter where it
+is declared and otherwise from the delivered log. Reading the recipe from the
+log is safe here for one reason, stated in the code: the result is compared
+with a SHA-256 the verifier brought, so a wrong reading can only fail to
+match, never match falsely.
+
+Not decided here, and still VLC-1's call: whether a second public log counts
+as "obtained independently of the log". The option checks arithmetic. Where
+the value came from is the verifier's assertion, as with `--expect-head`.
+
+Not ported to the live checker.

@@ -4,7 +4,8 @@ VLC-1 conformance checker -- vendor-neutral.
 
     ./conformance.py --log <file> --adapter <adapter.json> [--json]
                      [--expect N] [--expect-structural N]
-                     [--expect-root HEX] [--expect-head HEX] [--mutate M]
+                     [--expect-root HEX] [--expect-head HEX] [--expect-prefix-head HEX[@N]]
+                     [--mutate M]
 
 Reads ANY log, in any field naming, given a small declarative adapter that maps
 the producer's field names onto the abstract quantities of VLC-1 clauses 4-7.
@@ -38,7 +39,7 @@ Exit codes (EXT-023):
 """
 import argparse, hashlib, json, os, re, shutil, sys, tempfile
 
-VERSION = "VLC-1 1.4.11-draft"
+VERSION = "VLC-1 1.4.12-draft"
 
 PASS, FAIL, NA = "PASS", "FAIL", "n/a"
 
@@ -529,9 +530,12 @@ class Ctx:
     signature: merkle-tlog only -- whether the checkpoint's signature was
     verified; None for every other mechanism (and then not reported)."""
 
-    def __init__(self, expect_root=None, expect_head=None, operator_key=None):
+    def __init__(self, expect_root=None, expect_head=None, operator_key=None, expect_prefix_head=None):
         self.expect_root = expect_root.lower() if expect_root else None
         self.expect_head = expect_head.lower() if expect_head else None
+        # 1.4.12-draft (#37): a head held at an EARLIER length, (hex, n or None).
+        self.expect_prefix = expect_prefix_head
+        self.prefix_result = None
         # 1.4.7-draft: the operator's Ed25519 public key (64 hex), pinned by
         # the verifier out of band, for signatures.mode "key_statement_hop"
         self.operator_key = operator_key.lower() if operator_key else None
@@ -882,11 +886,16 @@ def check_l1_merkle(recs, ad, res, ctx):
 def check_l1(recs, ad, res, ctx):
     mech = ad["integrity"]["mechanism"]
     if mech == "none":
+        if ctx.expect_prefix:
+            raise UsageError("--expect-prefix-head needs an integrity mechanism; this adapter declares none")
         res.fail("VLC-L1-1", "adapter declares no integrity binding")
         res.fail("VLC-L1-2", "no mechanism to recompute")
         res.fail("VLC-L1-3", "no end marker binding")
         return None
     if mech == "merkle-tlog":
+        if ctx.expect_prefix:
+            raise UsageError("--expect-prefix-head is for the hash-chain mechanisms; under merkle-tlog a root "
+                             "held at an earlier tree size is --expect-root")
         return check_l1_merkle(recs, ad, res, ctx)
 
     if mech == "sha256-canonical-fields":
@@ -955,6 +964,8 @@ def check_l1(recs, ad, res, ctx):
     # after the removal catches that. The report says so.
     ordn = ad["integrity"].get("ordinal")
     want = ordn.get("start", 1) if ordn else None
+    heads = []                 # heads[k-1]: the running head after k body records (#37)
+    raws = []
     for r in body:
         if ordn:
             got = dig(r.obj, ordn["field"])
@@ -978,6 +989,8 @@ def check_l1(recs, ad, res, ctx):
         prev_raw = r.raw.encode()
         if h:
             prev = bytes.fromhex(h)
+        heads.append(prev)
+        raws.append(prev_raw)
 
     if end is not None:
         head_src = end.obj
@@ -1054,21 +1067,108 @@ def check_l1(recs, ad, res, ctx):
         res.fail("VLC-L1-1", f"final head {prev.hex()[:16]}... does not equal the independently "
                              f"supplied head {ctx.expect_head[:16]}...")
         return None
+    prefix_note = ""
+    if ctx.expect_prefix:
+        why = _check_prefix_head(ctx, ad, body, heads, raws, end, link_field, ordn)
+        if why:
+            res.fail("VLC-L1-1", why)
+            return None
+        pr = ctx.prefix_result
+        tail = (f"; records {pr['matched_at'] + 1} to {len(body)} are chain-consistent and bound only by "
+                f"the log's own end marker, NOT by the held value" if pr["matched_at"] < len(body) else "")
+        prefix_note = (f"; records 1 to {pr['matched_at']} are anchored by a value held independently of "
+                       f"the log ({pr['form']} at length {pr['matched_at']})" + tail)
     anchored = [k for k, v in (("root", ctx.expect_root), ("head", ctx.expect_head)) if v]
-    ord_note = ""
+    ord_note = prefix_note
     if ordn:
-        ord_note = (f"; the declared ordinal {ordn['field']!r} runs {ordn.get('start', 1)} to {want - 1} "
+        ord_note = prefix_note + (f"; the declared ordinal {ordn['field']!r} runs {ordn.get('start', 1)} to {want - 1} "
                     f"without a gap (a removal with the survivors renumbered leaves no gap and is "
                     f"detectable only against a head held from after it)")
     if anchored:
         res.ok("VLC-L1-1", "chain consistent AND its " + " and ".join(anchored) +
                            " equal the value(s) supplied independently of the log" + ord_note)
+    elif ctx.expect_prefix:
+        res.ok("VLC-L1-1", "chain consistent from the root the log states" + ord_note)
     else:
         res.ok("VLC-L1-1", "chain consistent from the root the log states; a complete "
                            "rewrite is detectable only against an independently held root or head "
                            "(--expect-root / --expect-head)" + ord_note)
     _l1_declared(ad, res)
     return prev.hex()
+
+
+def _check_prefix_head(ctx, ad, body, heads, raws, end, link_field, ordn):
+    """--expect-prefix-head HEX[@N] (1.4.12-draft, issue 37).
+
+    A head someone held when the log was SHORTER. Under merkle-tlog,
+    --expect-root already takes a root held at an earlier tree size; the hash
+    chains had no equivalent, so a peer's held head could only be used against
+    an export cut at exactly that length by hand.
+
+    Two forms are tried. HEAD: the running head after exactly N body records
+    (after some prefix, when N is not given). MARKER: for an adapter whose end
+    marker is bound by the chain, the end marker as it would have stood after N
+    records, rebuilt with the adapter's own recipe; N is required, and the form
+    exists only under sha256-canonical-fields, where a record's hash is a
+    function of its parsed fields and so can be rebuilt.
+
+    Rebuilding the marker needs to know which of its fields move with the
+    length. The head and the link do, by declaration. Any other hashed field
+    is taken from record N when the adapter's ordinal names it, or when the
+    DELIVERED marker carries the delivered last record's value for it. That
+    second rule reads the log, which is what an attacker controls -- and it
+    cannot produce a false match: the result is compared with a SHA-256 the
+    verifier brought, so a wrong guess about the recipe can only fail.
+
+    Returns a failure sentence, or None with ctx.prefix_result set.
+    """
+    want_hex, n = ctx.expect_prefix
+    total = len(body)
+    if n is not None and n > total:
+        return (f"truncated below the held length: the value was held at length {n} and the export "
+                f"holds {total} record(s)")
+
+    def marker_at(k):
+        em = ad["integrity"].get("end_marker") or {}
+        if (ad["integrity"]["mechanism"] != "sha256-canonical-fields" or end is None
+                or not em.get("self_bound", True) or not end.hash):
+            return None
+        head = heads[k - 1].hex()
+        obj = dict(end.obj)
+        obj[em.get("head_field", "head")] = head
+        if link_field is not None:
+            obj[link_field] = head
+        last, at = body[-1].obj, body[k - 1].obj
+        moving = {ordn["end_marker_field"]: ordn["field"]} if ordn and ordn.get("end_marker_field") else {}
+        for f in ad["integrity"]["hash_fields"]:
+            if f in (em.get("head_field", "head"), link_field) or f not in obj:
+                continue
+            src = moving.get(f, f)
+            if f in moving or (src in last and last[src] == end.obj[f]):
+                if src not in at:
+                    return None
+                obj[f] = at[src]
+        return rec_hash(heads[k - 1], Rec(end.i, end.raw, obj, end.cls, end.hash), ad, raws[k - 1])
+
+    hit = form = None
+    if n is not None:
+        if heads[n - 1].hex() == want_hex:
+            hit, form = n, "the running head"
+        elif marker_at(n) == want_hex:
+            hit, form = n, "the end marker rebuilt"
+    else:
+        for k in range(total, 0, -1):
+            if heads[k - 1].hex() == want_hex:
+                hit, form = k, "the running head"
+                break
+    if hit is None:
+        where = f"at length {n}" if n is not None else "at any length"
+        return (f"no prefix produces the held value {want_hex[:16]}... {where}: the log was rewritten at or "
+                f"below the held length, or it is a different log")
+    ctx.prefix_result = {"value": want_hex, "requested_n": n, "matched_at": hit, "form": form,
+                         "anchored_by_held_value": [1, hit],
+                         "chain_consistent_only": [hit + 1, total] if hit < total else None}
+    return None
 
 
 def _l1_declared(ad, res):
@@ -2437,13 +2537,29 @@ def validate_adapter(ad):
 # ===========================================================================
 # the programmatic entry point
 # ===========================================================================
+def _parse_prefix_head(v):
+    """HEX[@N] -> (hex, n or None)."""
+    if v is None:
+        return None
+    if not isinstance(v, str):
+        raise UsageError("expect_prefix_head must be HEX or HEX@N")
+    hx, sep, n = v.partition("@")
+    if not HEX64.match(hx.lower()):
+        raise UsageError("expect_prefix_head: the value must be 64 hex characters")
+    if not sep:
+        return (hx.lower(), None)
+    if not n.isascii() or not n.isdigit() or int(n) < 1:
+        raise UsageError("expect_prefix_head: the length after @ must be a positive integer")
+    return (hx.lower(), int(n))
+
+
 def _check(log_path, ad, adapter_sha256, expect_root=None, expect_head=None, mutation=None,
-           operator_key=None):
+           operator_key=None, expect_prefix_head=None):
     for name, v in (("expect_root", expect_root), ("expect_head", expect_head),
                     ("operator_key", operator_key)):
         if v is not None and not (isinstance(v, str) and HEX64.match(v.lower())):
             raise UsageError(f"{name} must be 64 hex characters")
-    ctx = Ctx(expect_root, expect_head, operator_key)
+    ctx = Ctx(expect_root, expect_head, operator_key, _parse_prefix_head(expect_prefix_head))
     path, tmpdir = log_path, None
     if mutation:
         try:
@@ -2494,7 +2610,12 @@ def _check(log_path, ad, adapter_sha256, expect_root=None, expect_head=None, mut
         "attested_level": lv,
         "attested_requirements_with_evidence": cited,
         "attested_requirements_total": n_attested,
-        "anchors": {"root": ctx.expect_root, "head": ctx.expect_head},
+        "anchors": {"root": ctx.expect_root, "head": ctx.expect_head,
+                    # present only when the option was used, so no existing report gains a key
+                    **({"prefix_head": ctx.prefix_result or {"value": ctx.expect_prefix[0],
+                                                             "requested_n": ctx.expect_prefix[1],
+                                                             "matched_at": None}}
+                       if ctx.expect_prefix else {})},
         **({"checkpoint_signature": ctx.signature} if ctx.signature is not None else {}),
         "head": head,
         "requirements": {
@@ -2506,7 +2627,8 @@ def _check(log_path, ad, adapter_sha256, expect_root=None, expect_head=None, mut
     }
 
 
-def check(log_path, adapter_path, expect_root=None, expect_head=None, operator_key=None):
+def check(log_path, adapter_path, expect_root=None, expect_head=None, operator_key=None,
+          expect_prefix_head=None):
     """Score one JSONL log against one adapter and return the report.
 
     The return value is exactly the object `conformance.py --json` prints:
@@ -2533,7 +2655,8 @@ def check(log_path, adapter_path, expect_root=None, expect_head=None, operator_k
     be shown to be the producer's, and VLC-L2-3 fails saying so.
     """
     ad, digest = load_adapter(adapter_path)
-    return _check(log_path, ad, digest, expect_root, expect_head, operator_key=operator_key)
+    return _check(log_path, ad, digest, expect_root, expect_head, operator_key=operator_key,
+                  expect_prefix_head=expect_prefix_head)
 
 
 def render_text(rep, ad):
@@ -2598,6 +2721,12 @@ def main(argv=None):
                     "(under merkle-tlog, the tree root of the held checkpoint); "
                     "VLC-L1-1 fails if the recomputed head differs (detects a rewritten, re-sealed log); "
                     "also anchors the tail when the end marker is not bound by the chain (VLC-L1-3)")
+    ap.add_argument("--expect-prefix-head", metavar="HEX[@N]",
+                    help="a head held independently of the log when it was SHORTER (hash-chain mechanisms; "
+                    "1.4.12-draft). With @N the running head after exactly N records must equal HEX, or, where "
+                    "the adapter's end marker is bound by the chain, the end marker as it stood after N records; "
+                    "without @N some prefix must produce it. Anchors records 1..N only: later records stay "
+                    "chain-consistent and no more, and the report says so")
     ap.add_argument("--operator-key", help="the operator's Ed25519 public key (64 hex), obtained "
                     "independently of the log; adapters declaring signatures.mode key_statement_hop "
                     "verify the key-statement hop under it (1.4.7-draft)")
@@ -2608,7 +2737,7 @@ def main(argv=None):
     try:
         ad, digest = load_adapter(a.adapter)
         rep = _check(a.log, ad, digest, a.expect_root, a.expect_head, a.mutate,
-                     operator_key=a.operator_key)
+                     operator_key=a.operator_key, expect_prefix_head=a.expect_prefix_head)
     except (AdapterError, UsageError) as e:
         kind = "adapter" if isinstance(e, AdapterError) else "usage"
         print(f"conformance.py: {kind} error: {e}", file=sys.stderr)
