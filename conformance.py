@@ -38,7 +38,7 @@ Exit codes (EXT-023):
 """
 import argparse, hashlib, json, os, re, shutil, sys, tempfile
 
-VERSION = "VLC-1 1.4.10-draft"
+VERSION = "VLC-1 1.4.11-draft"
 
 PASS, FAIL, NA = "PASS", "FAIL", "n/a"
 

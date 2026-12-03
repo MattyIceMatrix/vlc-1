@@ -248,8 +248,24 @@ export async function check(journalText, ad) {
     // or reordering records leaves every hash valid.
     const linkField = ad.integrity.mechanism === "sha256-chain-jcs-nested"
       ? ad.integrity.prev_field : null;
+    // EXT-035, as in the reference (1.4.10-draft): integrity.ordinal, opt-in.
+    // Ported here in 1.4.11-draft because a served adapter (observer) now
+    // declares it. A gap or a repeat in the declared ordinal fails VLC-L1-1;
+    // a removal with the survivors renumbered leaves no gap and passes, here
+    // exactly as in the reference.
+    const ordn = ad.integrity.ordinal ?? null;
+    let wantOrd = ordn ? (ordn.start ?? 1) : null;
     for (let i = start; i < stop; i++) {
       const r = recs[i];
+      if (ordn) {
+        const got = dig(r.obj, ordn.field);
+        if (typeof got !== "number" || !Number.isInteger(got) || got !== wantOrd) {
+          fail("VLC-L1-1", `record ${i} carries ${ordn.field} ${JSON.stringify(got ?? null)} where ${wantOrd} is expected: the declared ordinal does not run without a gap or a repeat`);
+          fail("VLC-L1-3", `not evaluated: the declared ordinal is broken at record ${i}, before the end marker could be checked`);
+          l1Done = true; break;
+        }
+        wantOrd += 1;
+      }
       if (linkField != null && String(dig(r.obj, linkField) ?? "") !== prev) {
         fail("VLC-L1-1", `record ${i} does not link to its predecessor`);
         fail("VLC-L1-3", `not evaluated: the chain binding is broken at record ${i}, before the end marker could be checked`);

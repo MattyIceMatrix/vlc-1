@@ -22,6 +22,11 @@
     "primitive": "SHA-256",
     "documented": true,
     "primitive_documented": true,
+    "ordinal": {
+      "field": "seq",
+      "start": 1,
+      "note": "EXT-035, 1.4.11-draft. The sensor numbers every chained record from 1, inside the chained text (octa-sentinel 5cf116f). Journals captured before that carry no seq and are graded with adapters/observer-unnumbered.json."
+    },
     "root": {
       "kind": "field_of_first_record",
       "field": "policy_digest",

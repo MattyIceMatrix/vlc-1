@@ -34,7 +34,7 @@ HARNESS = os.path.join(REPO, "worker", "fuzz_harness.mjs")
 CHECKS = ("VLC-L1-1", "VLC-L1-3", "VLC-L2-5")
 
 # exactly the set the live endpoint serves (worker/index.mjs ADAPTERS)
-SERVED = ["generic-appjsonl", "generic-appjsonl-policy", "observer", "observer-legacy",
+SERVED = ["generic-appjsonl", "generic-appjsonl-policy", "observer", "observer-legacy", "observer-unnumbered",
           "halo-runtime-record"]
 
 MUTATIONS = ["flip-byte", "drop-interior", "truncate-tail"]

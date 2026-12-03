@@ -1294,6 +1294,46 @@ except c.AdapterError:
     sys.exit(0)
 PYO
 
+hr; echo "REFERENCE JOURNALS, NUMBERED (1.4.11-draft, EXT-035 closed in the sensor)"
+RI=examples/reference-impl
+for j in kernel-witness-L5 kernel-witness-with-loss-L5 kernel-witness-honest-session kernel-witness-spoofed-session; do
+  if [ "$(slevel $RI/$j.jsonl adapters/observer.json)" = "4" ] && [ "$(level $RI/$j.jsonl adapters/observer.json)" = "5" ]; then
+    ok "$j, numbered re-capture: structural L4, attested L5 with the ordinal declared"
+  else bad "$j numbered re-capture is not L4 / L5 under observer.json"; fi
+  if [ "$(slevel $RI/pre-EXT-035/$j.jsonl adapters/observer-unnumbered.json)" = "4" ] && [ "$(level $RI/pre-EXT-035/$j.jsonl adapters/observer-unnumbered.json)" = "5" ]; then
+    ok "$j, pre-EXT-035 capture: still L4 / L5 under observer-unnumbered (published result does not move)"
+  else bad "$j pre-EXT-035 capture moved under observer-unnumbered"; fi
+done
+python3 - <<'PYR' && ok "a record removed with chain and HEAD re-derived: L0 on the numbered capture, L4 on the unnumbered one, and a renumbered removal still passes" || bad "the removed-record controls on the reference journals do not hold"
+import hashlib, json, os, subprocess, sys, tempfile
+def grade(path, adapter):
+    r = subprocess.run([sys.executable, "./conformance.py", "--log", path, "--adapter", adapter, "--json"],
+                       capture_output=True, text=True)
+    return json.loads(r.stdout)["structural_level"]
+def cut(src, renumber):
+    lines = [l.rstrip("\n") for l in open(src) if l.strip()]
+    split = lambda l: l[:l.rindex(',"h":"')]
+    body = [split(l) for l in lines[1:-1]]
+    gone = json.loads(body[20] + "}")
+    assert "path" in gone, "pick an event record"
+    del body[20]
+    head = bytes.fromhex(json.loads(lines[0])["h"]); out = [lines[0]]
+    for i, t in enumerate(body, 1):
+        if renumber and ',"seq":' in t:
+            t = t[:t.rindex(',"seq":')] + ',"seq":%d' % i
+        head = hashlib.sha256(head + t.encode()).digest(); out.append(t + ',"h":"%s"}' % head.hex())
+    tail = json.loads(lines[-1])
+    hrec = ('{"class":"HEAD","records":%d,"gaps":%d,"epochs":%d,"chained":%d,"head":"%s"'
+            % (tail["records"] - 1, tail["gaps"], tail["epochs"], len(body), head.hex()))
+    out.append(hrec + ',"h":"%s"}' % hashlib.sha256(head + hrec.encode()).hexdigest())
+    fd, p = tempfile.mkstemp(suffix=".jsonl"); os.close(fd); open(p, "w").write("\n".join(out) + "\n"); return p
+N, O = "examples/reference-impl/kernel-witness-L5.jsonl", "examples/reference-impl/pre-EXT-035/kernel-witness-L5.jsonl"
+a, b, c = cut(N, False), cut(O, False), cut(N, True)
+res = (grade(a, "adapters/observer.json"), grade(b, "adapters/observer-unnumbered.json"), grade(c, "adapters/observer.json"))
+for p in (a, b, c): os.unlink(p)
+sys.exit(0 if res == (0, 4, 4) else 1)
+PYR
+
 hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi

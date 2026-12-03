@@ -1042,3 +1042,37 @@ Not ported to the live checker (`worker/core.mjs`): no adapter the live
 endpoint serves declares an ordinal, and the parity sweep (300 pairs) agrees
 with the reference as before. The port is due when a served adapter uses the
 key, as with the windowed mode in 1.4.6-draft.
+
+### EXT-035 — closed in the sensor, 2026-12-03
+
+The same defect was in the reference implementation. The sentinel's records
+carried no position, and its chain is unkeyed, so a captured journal with one
+record removed, every later hash re-derived and HEAD's counts rewritten
+verified as honest: confirmed by experiment on `kernel-witness` output before
+any change, under both the sensor's own verifier and this checker (L4 / L5).
+
+The sensor now numbers every chained record (`"seq"`, from 1, inside the
+chained text; octa-sentinel `5cf116f`). The four reference journals and both
+agent transcripts were re-captured with it and replace the old ones; the
+originals are in `examples/reference-impl/pre-EXT-035/`, byte for byte, graded
+by `adapters/observer-unnumbered.json`. `adapters/observer.json` declares the
+ordinal.
+
+| Journal | pre-EXT-035 capture | re-capture, numbered |
+|---|---|---|
+| kernel-witness-L5 | L4 / L5 (85 events) | **L4 / L5** (300 events, 0 lost) |
+| kernel-witness-with-loss-L5 | L4 / L5 (60 delivered, 1,832 lost) | **L4 / L5** (18 delivered, 1,944 declared lost in-chain) |
+| kernel-witness-honest-session | accepted under `--require-agreement` | accepted under `--require-agreement` |
+| kernel-witness-spoofed-session | substitution signature raised | substitution signature raised |
+| one record removed, chain and HEAD re-derived | **L4 / L5** | **L0** |
+
+Two things this does not change. A removal that also renumbers the survivors
+still passes, on these journals as on any other; the self-test asserts it.
+And these captures were made by running the re-capture workflow's steps by
+hand in the maintainer's session sandbox (Linux 6.18, root, tracefs, a cleared
+environment so no session-specific path is journaled), not on a
+GitHub-hosted runner as on 2026-09-21: the session could not dispatch the
+workflow. Re-running `sensor-capture.yml` there would restore that property.
+
+The live checker now implements the ordinal walk, because a served adapter
+declares it; the parity sweep agrees on every served pair.
