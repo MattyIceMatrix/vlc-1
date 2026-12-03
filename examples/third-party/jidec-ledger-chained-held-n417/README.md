@@ -1,8 +1,8 @@
 # JIDEC ledger: a head held at an earlier length (fixtures for issue #37)
 
 Fixtures for the proposed `--expect-prefix-head HEX[@N]`: the JIDEC ledger's export through n 424, graded against a
-value another public log signed when the JIDEC ledger stood at n 417. Adapter: `adapters/jidec-ledger-chained.json`
-(unchanged).
+value another public log signed when the JIDEC ledger stood at n 417. Adapter: `adapters/jidec-ledger-chained-ordinal.json`
+for every case (see Cases).
 
 `export-424.jsonl` is a real capture. Everything else is derived from it by `make_fixtures.py`, which uses the
 standard library only:
@@ -19,6 +19,7 @@ rebuilds every derived file in memory, checks the signed event in `held/`, and c
 | `export-424-rewritten-at-417.jsonl` | Entry 417 given another `claim_sha256`, entries 417 to 424 and the marker re-derived. Every link checks on the log alone. |
 | `export-424-rewritten-at-418.jsonl` | The same with entry 418, the first entry after the held length. |
 | `export-416.jsonl` | Entries 1 to 416 byte for byte, then the marker for n 416. |
+| `export-424-without-420-renumbered.jsonl` | Entry 420 removed and entries 421 to 424 renumbered to 420 to 423, each re-linked to the entry before it, and the end marker re-derived for n 423. Nothing breaks anywhere: the careful removal. |
 | `export-424-without-420.jsonl` | Entry 420 removed. Entries 421 to 424 keep their `n` and are re-linked to the entry before them, and the end marker is re-derived for n 424. Every link and the marker check on the log alone; only the sequence of `n` breaks (419, then 421). |
 | `held/invinoveritas-witnessed-claim-n417.json` | The held value's source: invinoveritas's signed Nostr event (kind 30078, tag `schema` = `invinoveritas.witnessed_claim.v1`) whose body is the JIDEC `/ledger/head` at n 417, byte for byte as the relay served it. |
 | `held/held.json` | The four held values the cases use, each with where it comes from, and what was checked on the event. |
@@ -76,7 +77,9 @@ and `HEAD_SCHEMA` in `workers/hs-ledger/nenrin/survive-v0/verify_chain.py` (line
 
 ## Cases
 
-Marker-form cases carry `@N`, as the design requires.
+Marker-form cases carry `@N`, as the design requires. Every case names `adapters/jidec-ledger-chained-ordinal.json`
+(VLC-1 1.4.10-draft, EXT-035), the variant that declares the ledger's `n` as its ordinal. Under
+`adapters/jidec-ledger-chained.json`, which declares none, every verdict is the same except F8, which passes at 417.
 
 | Id | Export | Held value | Expected |
 |---|---|---|---|
@@ -84,6 +87,7 @@ Marker-form cases carry `@N`, as the design requires.
 | P2 | `export-424.jsonl` | head 70aa3d96…@417 | pass, matched at 417 |
 | P3 | `export-424.jsonl` | head 70aa3d96… | pass, and the report names 417 |
 | P4 | `export-424-rewritten-at-418.jsonl` | marker 2bd03707…@417 | pass the anchor at 417, and say records 418 to 424 are chain-consistent and bound only by the log's own end marker |
+| P5 | `export-424-without-420-renumbered.jsonl` | marker 2bd03707…@417 | pass the anchor at 417, and say records 418 to 423 are chain-consistent and bound only by the log's own end marker |
 | F1 | `export-424-rewritten-at-417.jsonl` | marker 2bd03707…@417 | fail VLC-L1-1: no prefix produces the held value |
 | F2 | `export-424-rewritten-at-417.jsonl` | head 70aa3d96… | fail VLC-L1-1: no prefix produces the held value |
 | F3 | `export-416.jsonl` | marker 2bd03707…@417 | fail VLC-L1-1: truncated below the held length |
@@ -91,7 +95,7 @@ Marker-form cases carry `@N`, as the design requires.
 | F5 | `export-416.jsonl` | head 70aa3d96… | fail VLC-L1-1: no prefix produces the held value |
 | F6 | `export-424.jsonl` | a fork's marker at 417 (the marker `export-424-rewritten-at-417.jsonl` gives at 417)@417 | fail VLC-L1-1: no prefix produces the held value |
 | F7 | `export-424.jsonl` | invinoveritas's own head 281 (`1659a3bd…ad8c`, kept in JIDEC entry 423) | fail VLC-L1-1: no prefix produces the held value |
-| F8 | `export-424-without-420.jsonl` | marker 2bd03707…@417 | fail: the chain is broken after the held length (n goes from 419 to 421), although the held value matches the prefix at 417 |
+| F8 | `export-424-without-420.jsonl` | marker 2bd03707…@417 | fail VLC-L1-1: record 419 carries n 421 where 420 is expected, although the held value matches the prefix at 417 |
 
 P1 and P4 hold for records 1 to 417 only: records 418 to 424 are chain-consistent and bound only by the log's own end
 marker. P4 is the control that keeps the report saying so, because the rewrite at 418 is invisible to a value held at
@@ -99,8 +103,12 @@ marker. P4 is the control that keeps the report saying so, because the rewrite a
 
 F8 separates "a prefix produces the held value" from "this log verifies". The held value matches at 417, every link
 and the end marker recompute, and the marker names the last entry's n. What is wrong is the sequence: n 420 is
-missing, so the marker's n 424 stands over 423 entries. A check that walks the links and not the sequence numbers
-passes this file. The case was asked for in the review of #38.
+missing, so the marker's n 424 stands over 423 entries. The ordinal walk of 1.4.10-draft catches it; a walk of the
+links alone does not, which is EXT-035. The case was asked for in the review of #38.
+
+P5 is the careful version of F8: the survivors are renumbered, so there is no gap for the ordinal walk to find. It is
+the same kind of change as P4, after the held length and invisible to a value held at 417, so it passes the anchor
+with the same limit. Only a value held from after the removal catches it.
 
 ## What we verified, and what we did not
 
@@ -112,14 +120,19 @@ ledger's format.
 
 Also verified by `make_fixtures.py --check`: in `export-424-without-420.jsonl` every link and the end marker
 recompute, lines 1 to 417 are those of `export-424.jsonl` byte for byte, and the sequence of n first breaks at line
-420; every other export has no break at all.
+420; in `export-424-without-420-renumbered.jsonl` lines 1 to 419 are those of `export-424.jsonl` and the marker names
+n 423; every export but `export-424-without-420.jsonl` has no break at all. Both files are byte for byte the ones a
+separate script builds.
 
-Run once, unchanged: `conformance.py` (VLC-1 1.4.9-draft at `d815700e`) on `export-424-without-420.jsonl` with
-`adapters/jidec-ledger-chained.json` gives structural L1 with VLC-L1-1 and VLC-L1-3 ok, the same as it gives
-`export-424.jsonl`. So F8 pins the structural check as well as the option.
+Run unchanged on every export: `conformance.py` 1.4.11-draft at `37c2a9f`. Under
+`adapters/jidec-ledger-chained-ordinal.json` all six grade structural L1 except `export-424-without-420.jsonl`, which
+fails VLC-L1-1 ("record 419 carries n 421 where 420 is expected"). Under `adapters/jidec-ledger-chained.json` all six
+grade L1, the renumbered file included. Before 1.4.10-draft the unchanged checker gave `export-424-without-420.jsonl`
+and `export-424.jsonl` the same report (EXT-035).
 
-Not run: `conformance.py` with any change. The verdicts in `EXPECTED.json` are what the design in #37 says they should
-be, for your checker to confirm or correct.
+Not run: any case as written, because `--expect-prefix-head` is not in `conformance.py` yet. The verdicts in
+`EXPECTED.json` are what the design in #37 says they should be, for your checker to confirm or correct. These files are
+third-party examples with stated expectations until the option lands.
 
 The same cases in the other direction (invinoveritas's export against its head 281 as JIDEC entry 423 holds it) are
 proposed in #39, with its operator's agreement.

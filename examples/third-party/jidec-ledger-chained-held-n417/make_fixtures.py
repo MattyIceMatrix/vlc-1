@@ -8,7 +8,7 @@ Standard library only. Run from anywhere:
         event, and compares each file here byte for byte. Prints FIXTURES OK, or names what differs and exits 1.
 
     python3 -I -B make_fixtures.py --write
-        Writes the derived files (the four other exports, held/held.json, EXPECTED.json, SHA256SUMS).
+        Writes the derived files (the five other exports, held/held.json, EXPECTED.json, SHA256SUMS).
 
     python3 -I -B make_fixtures.py cut --from export.jsonl --n 424 --out export-424.jsonl
         Takes the first N entry lines of a JIDEC export byte for byte and appends the jidec-head-v1 end marker the
@@ -43,6 +43,9 @@ BASE_N = 424
 HELD_N = 417
 GONE = 420
 GAP = "export-424-without-420.jsonl"
+REN = "export-424-without-420-renumbered.jsonl"
+ADAPTER = "adapters/jidec-ledger-chained-ordinal.json"
+ADAPTER_PLAIN = "adapters/jidec-ledger-chained.json"
 EVENT = "held/invinoveritas-witnessed-claim-n417.json"
 EVENT_SERVED = {
     "served_by": ["wss://nos.lol"],
@@ -140,16 +143,18 @@ def rewritten(raw_lines, entries, at):
     return serialize(raws, rows), rows
 
 
-def without(raw_lines, entries, gone):
-    """entry `gone` is removed and every later entry is re-linked to the one before it, keeping its own n; the end
-    marker is the recipe for the last entry's n and head, as a forger keeping the ledger's numbering would write it.
-    Every link and the marker recompute; only the sequence of n breaks."""
+def without(raw_lines, entries, gone, renumber=False):
+    """entry `gone` is removed and every later entry is re-linked to the one before it; the end marker is the recipe
+    for the last entry's n and head. Keeping the numbers (the careless removal), every link and the marker recompute
+    and only the sequence of n breaks. Renumbering the survivors (the careful removal) leaves no break at all."""
     rows, raws, prev = [], [], ZERO
     for i, e in enumerate(entries):
         if e["n"] == gone:
             continue
         if e["n"] > gone:
             e = dict(e)
+            if renumber:
+                e["n"] -= 1
             e["prev_entry_sha256"] = prev
             e["entry_sha256"] = entry_hash(e, prev)
             raws.append(dump(e).encode())
@@ -327,6 +332,14 @@ def build():
         raise SystemExit("%s: the sequence of n should first break at line %d, not %s" % (GAP, GONE, seq[:1]))
     if gap.split(b"\n")[:HELD_N] != list(raw_lines[:HELD_N]):
         raise SystemExit("%s: lines 1 to %d should be export-424.jsonl's, byte for byte" % (GAP, HELD_N))
+    # The thirteenth case (from the second review of #38): the careful removal. The survivors are renumbered, so there
+    # is no gap for any walk to find; only a value held from after the removal catches it.
+    ren = without(raw_lines, entries, GONE, renumber=True)
+    files[REN] = ren
+    if ren.split(b"\n")[:GONE - 1] != list(raw_lines[:GONE - 1]):
+        raise SystemExit("%s: lines 1 to %d should be export-424.jsonl's, byte for byte" % (REN, GONE - 1))
+    if json.loads(ren[:-1].split(b"\n")[-1])["n"] != BASE_N - 1:
+        raise SystemExit("%s: the end marker should name n %d" % (REN, BASE_N - 1))
     for name, data in files.items():
         if name != GAP and walk_problems(data) != ([], []):
             raise SystemExit("%s should be a chain with no break" % name)
@@ -381,22 +394,38 @@ def build():
         dict(id="F7", export=BASE, held="other_log_head", arg=OTHER_LOG_HEAD, expect="fail",
              failure="no prefix produces the held value (rewritten at or below the held length, or a different log)"),
         dict(id="F8", export=GAP, held="marker_417", arg=held["marker"] + "@417", expect="fail",
-             failure="the chain is broken after the held length: n goes from %d to %d" % (GONE - 1, GONE + 1),
+             failure="VLC-L1-1: record %d carries n %d where %d is expected (the declared ordinal breaks after the "
+                     "held length)" % (GONE - 1, GONE + 1, GONE),
              held_value_matches_prefix_at=HELD_N,
              note="entry %d was removed and entries %d to %d re-linked, keeping their n, and the end marker was "
                   "re-derived for n %d. Every link and the marker recompute and the held value matches the prefix "
-                  "at %d; only a walk of n catches it. A prefix producing the held value is not the log verifying."
-                  % (GONE, GONE + 1, BASE_N, BASE_N, HELD_N)),
+                  "at %d; only the ordinal walk catches it. A prefix producing the held value is not the log "
+                  "verifying. Under %s, which declares no ordinal, this file passes at %d (EXT-035)."
+                  % (GONE, GONE + 1, BASE_N, BASE_N, HELD_N, ADAPTER_PLAIN, HELD_N)),
     ]
+    # P5 sits with the other passes; every case names the adapter its verdict is for.
+    cases.insert(4, dict(id="P5", export=REN, held="marker_417", arg=held["marker"] + "@417", expect="pass",
+                         matched_at=HELD_N,
+                         note="entry %d was removed and entries %d to %d renumbered to %d to %d, the links and the end "
+                              "marker re-derived. No gap is left for the ordinal walk, and the held value cannot see a "
+                              "change after %d: like P4, records %d to %d are chain-consistent and bound only by the "
+                              "log's own end marker. Only a value held from after the removal catches it."
+                              % (GONE, GONE + 1, BASE_N, GONE, BASE_N - 1, HELD_N, HELD_N + 1, BASE_N - 1),
+                         anchored_by_held_value=[1, HELD_N], chain_consistent_only=[HELD_N + 1, BASE_N - 1]))
+    cases = [dict(c, adapter=ADAPTER) for c in cases]
     expected = {
         "schema": "vlc37-expected-v0",
-        "adapter": "adapters/jidec-ledger-chained.json",
+        "adapters": "every case names %s (VLC-1 1.4.10-draft, EXT-035). Under %s every verdict is the same except "
+                    "F8, which passes at %d there because that adapter declares no ordinal." % (ADAPTER, ADAPTER_PLAIN,
+                                                                                                HELD_N),
         "option": "--expect-prefix-head HEX[@N] (proposed in issue 37; not in conformance.py yet)",
         "marker_recipe": "sha256(canon({n, schema: \"jidec-head-v1\", prev_entry_sha256: head, head})), n = the last "
                          "entry's n, head = that entry's entry_sha256",
         "cases": cases,
-        "not_run": "conformance.py has not been run on these files with any change; the verdicts are what the design "
-                   "in issue 37 says they should be",
+        "not_run": "the option is not in conformance.py yet, so no case has been run as written; the verdicts are what "
+                   "the design in issue 37 says they should be. The structural side was checked with conformance.py "
+                   "1.4.11-draft at 37c2a9f, unchanged: under %s every export grades structural L1 except %s "
+                   "(VLC-L1-1 at record %d), and under %s all six grade L1." % (ADAPTER, GAP, GONE - 1, ADAPTER_PLAIN),
     }
     files["EXPECTED.json"] = (json.dumps(expected, indent=1, ensure_ascii=True) + "\n").encode()
 
