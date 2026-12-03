@@ -1,0 +1,161 @@
+{
+ "schema": "vlc37-expected-v0",
+ "direction": "invinoveritas's export graded against its own head 281 as JIDEC ledger entry 423 holds it",
+ "adapter": "adapters/invinoveritas-ledger-live.json",
+ "listing": {
+  "url": "https://api.babyblueviper.com/ledger",
+  "taken_at": "2026-12-03T12:05:10Z",
+  "bytes": 1152496,
+  "sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
+  "kept_by": "HORIZON SHIELD's evidence copy (see README.md); not in this folder"
+ },
+ "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+ "option": "--expect-prefix-head HEX[@N] (proposed in issue 37; not in conformance.py yet)",
+ "entry_numbers": "the chain starts at entry 40, so counting rows gives 242 where the entry number is 281; N in HEX@N is the entry number",
+ "rows": "export-303.jsonl: one row per chained entry of the listing, {class: ledger-entry, entry, content_hash, prev_head_hash, head_hash} from its chain block; entry 40's prev_head_hash_note is not in the row",
+ "chain_rule": "head_hash = sha256(content_hash + '|' + prev_head_hash); entry 40 links to sha256('invinoveritas-ledger-genesis:before-entry-40')",
+ "cases": [
+  {
+   "id": "P1",
+   "export": "export-303.jsonl",
+   "listing_url": "https://api.babyblueviper.com/ledger",
+   "listing_taken_at": "2026-12-03T12:05:10Z",
+   "listing_bytes": 1152496,
+   "listing_sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
+   "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "held": "head_281",
+   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c@281",
+   "expect": "pass",
+   "matched_at": 281,
+   "anchored_by_held_value": [
+    40,
+    281
+   ],
+   "chain_consistent_only": [
+    282,
+    303
+   ]
+  },
+  {
+   "id": "P2",
+   "export": "export-303.jsonl",
+   "listing_url": "https://api.babyblueviper.com/ledger",
+   "listing_taken_at": "2026-12-03T12:05:10Z",
+   "listing_bytes": 1152496,
+   "listing_sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
+   "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "held": "head_281",
+   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "expect": "pass",
+   "matched_at": 281,
+   "anchored_by_held_value": [
+    40,
+    281
+   ],
+   "chain_consistent_only": [
+    282,
+    303
+   ]
+  },
+  {
+   "id": "P3",
+   "export": "export-303-rewritten-at-282.jsonl",
+   "listing_url": "https://api.babyblueviper.com/ledger",
+   "listing_taken_at": "2026-12-03T12:05:10Z",
+   "listing_bytes": 1152496,
+   "listing_sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
+   "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "held": "head_281",
+   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c@281",
+   "expect": "pass",
+   "matched_at": 281,
+   "anchored_by_held_value": [
+    40,
+    281
+   ],
+   "chain_consistent_only": [
+    282,
+    303
+   ]
+  },
+  {
+   "id": "F1",
+   "export": "export-303-rewritten-at-281.jsonl",
+   "listing_url": "https://api.babyblueviper.com/ledger",
+   "listing_taken_at": "2026-12-03T12:05:10Z",
+   "listing_bytes": 1152496,
+   "listing_sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
+   "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "held": "head_281",
+   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c@281",
+   "expect": "fail",
+   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)"
+  },
+  {
+   "id": "F2",
+   "export": "export-303-rewritten-at-281.jsonl",
+   "listing_url": "https://api.babyblueviper.com/ledger",
+   "listing_taken_at": "2026-12-03T12:05:10Z",
+   "listing_bytes": 1152496,
+   "listing_sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
+   "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "held": "head_281",
+   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "expect": "fail",
+   "failure": "no prefix produces the held value"
+  },
+  {
+   "id": "F3",
+   "export": "export-280.jsonl",
+   "listing_url": "https://api.babyblueviper.com/ledger",
+   "listing_taken_at": "2026-12-03T12:05:10Z",
+   "listing_bytes": 1152496,
+   "listing_sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
+   "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "held": "head_281",
+   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c@281",
+   "expect": "fail",
+   "failure": "truncated below the held length"
+  },
+  {
+   "id": "F4",
+   "export": "export-280.jsonl",
+   "listing_url": "https://api.babyblueviper.com/ledger",
+   "listing_taken_at": "2026-12-03T12:05:10Z",
+   "listing_bytes": 1152496,
+   "listing_sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
+   "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "held": "head_281",
+   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "expect": "fail",
+   "failure": "no prefix produces the held value"
+  },
+  {
+   "id": "F5",
+   "export": "export-303.jsonl",
+   "listing_url": "https://api.babyblueviper.com/ledger",
+   "listing_taken_at": "2026-12-03T12:05:10Z",
+   "listing_bytes": 1152496,
+   "listing_sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
+   "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "held": "fork_head_281",
+   "arg": "822411d02656b1f21b0ae082b20e8fddc6d18447c843cd08151ea1256b24e980@281",
+   "expect": "fail",
+   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)"
+  },
+  {
+   "id": "F6",
+   "export": "export-303.jsonl",
+   "listing_url": "https://api.babyblueviper.com/ledger",
+   "listing_taken_at": "2026-12-03T12:05:10Z",
+   "listing_bytes": 1152496,
+   "listing_sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
+   "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "held": "other_log_head",
+   "arg": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4",
+   "expect": "fail",
+   "failure": "no prefix produces the held value"
+  }
+ ],
+ "not_run": "conformance.py has not been run on these files with any change; the verdicts are what the design in issue 37 says they should be, read for a head-only chain"
+}

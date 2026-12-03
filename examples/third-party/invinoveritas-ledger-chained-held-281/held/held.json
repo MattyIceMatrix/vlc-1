@@ -1,0 +1,64 @@
+{
+ "schema": "vlc37-held-values-v0",
+ "listing": {
+  "url": "https://api.babyblueviper.com/ledger",
+  "taken_at": "2026-12-03T12:05:10Z",
+  "bytes": 1152496,
+  "sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
+  "kept_by": "HORIZON SHIELD's evidence copy (see README.md); not in this folder"
+ },
+ "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+ "event": {
+  "event_id": "7206f1679cc35f8f9373cd9d8edd54d0baceeb004c08d68639ad2ca4600dbd9d",
+  "event_sha256": "3899dfe8d8ff78cfc54aa09a012fd851bf11fe92c34f4a204a86019e3d6713be",
+  "event_bytes": 877,
+  "signer": "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7",
+  "created_at": 1795943967,
+  "kind": 30078,
+  "schema_tag": "invinoveritas.ledger_chain_head.v1",
+  "chain": "invinoveritas-verdict-ledger:api.babyblueviper.com/ledger",
+  "entry": 281,
+  "content_hash": "11fe5c9044c0f45f3713aae292ca3711fcd1644dc8644f4a33469cb902adfce9",
+  "prev_head_hash": "0427440107732f589e4bbceae42ae2a41456cca3e52b34b71f409902296d668e",
+  "head_hash": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+  "held_in": "JIDEC ledger entry 423 (https://ledger.horizonshield.dev/ledger/423?format=json), record_canonical.heads[0].event; claim_sha256 7ddaf72ef21f92e7fa3d21fb436fb5e63d8c2b88e908da669c9eb15ddd06239d; anchored to Bitcoin block 978467",
+  "relays_as_entry_423_records": [
+   "wss://nos.lol",
+   "wss://nostr.mom",
+   "wss://offchain.pub",
+   "wss://relay.nostr.net",
+   "wss://relay.primal.net"
+  ],
+  "taken_from_relays_at": "2026-12-02T10:18:11Z",
+  "checked": [
+   "entry 423's record_canonical hashes to its claim_sha256 (7ddaf72ef21f92e7fa3d21fb436fb5e63d8c2b88e908da669c9eb15ddd06239d)",
+   "the event bytes in entry 423 hash to event_sha256 3899dfe8d8ff78cfc54aa09a012fd851bf11fe92c34f4a204a86019e3d6713be",
+   "seven NIP-01 fields",
+   "id 7206f1679cc35f8f9373cd9d8edd54d0baceeb004c08d68639ad2ca4600dbd9d = SHA-256 of the NIP-01 serialization",
+   "BIP-340 signature verifies against 6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7",
+   "a signature with its last hex digit changed does not verify",
+   "kind 30078, tag schema invinoveritas.ledger_chain_head.v1",
+   "content: entry 281, head_hash recomputes as sha256(content_hash|prev_head_hash)"
+  ]
+ },
+ "values": {
+  "head_281": {
+   "value": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "at": 281,
+   "form": "head",
+   "from": "invinoveritas's signed head event 7206f1679cc35f8f9373cd9d8edd54d0baceeb004c08d68639ad2ca4600dbd9d for its entry 281, as JIDEC ledger entry 423 holds it (held/head-281-event.json)"
+  },
+  "fork_head_281": {
+   "value": "822411d02656b1f21b0ae082b20e8fddc6d18447c843cd08151ea1256b24e980",
+   "at": 281,
+   "form": "head",
+   "from": "the head at entry 281 of export-303-rewritten-at-281.jsonl: a fork no prefix of export-303.jsonl produces (made here, nobody signed it)"
+  },
+  "other_log_head": {
+   "value": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4",
+   "at": null,
+   "form": "head",
+   "from": "the JIDEC ledger's running head after 417 entries, as invinoveritas's signed witnessed_claim event f548a0e4... holds it (the value of the first direction): a value from another log"
+  }
+ }
+}
