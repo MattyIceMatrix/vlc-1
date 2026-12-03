@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Document | VLC-1 |
-| Version | 1.4.9-draft |
+| Version | 1.4.10-draft |
 | Date | 2026-09-12 |
 | Revision history | Annex F |
 | Status | Draft for public comment. Free to implement, free to cite, no licence required. |
@@ -307,6 +307,26 @@ checker, not a finding about the log.
   keys with no character above U+FFFF -- and SHALL treat a record outside it
   as carrying no recomputable binding rather than risk a wrong grade;
   producers in this family refuse to seal such values themselves.
+
+- **Declared ordinal, `integrity.ordinal`** *(added in 1.4.10-draft, EXT-035;
+  draft; opt-in; adds no requirement to VLC-L1-1..4)*: a chain whose every link
+  recomputes can still have lost a record. Remove one, re-derive the later
+  links and the end marker, leave the survivors' numbers as issued, and no
+  hash is wrong. Where the producer numbers its records and the adapter
+  declares that number (`field`, `start`, default 1, and optionally
+  `end_marker_field`), the verifier SHALL read it during the same walk: each
+  record's value SHALL be a JSON integer one greater than its predecessor's,
+  and a declared marker value SHALL equal the last record's, or VLC-L1-1
+  fails. The field SHALL be one the binding covers; under
+  `sha256-canonical-fields` it SHALL be in `hash_fields`, and the form is not
+  available under `sha256-hex-join`, whose hash covers a digest only.
+  **What this does not establish.** A removal with the survivors renumbered
+  leaves no gap and passes. The walk detects careless tampering and honest
+  corruption; a rewrite of anything after an independently held value is
+  detectable only against a value held from after it. The report SHALL say
+  so whenever the walk passes. An adapter that does not declare an ordinal
+  grades exactly as in 1.4.9-draft; a gap in a producer's numbering there
+  remains what it was, a matter for VLC-L2.
 
 - **`sha256-hex-join`** *(added in 1.4.4-draft, Corrigendum 8, EXT-027; draft;
   contributed in #17)*: a chain over a per-record digest the log already carries.
@@ -934,6 +954,7 @@ resolves to the newest; the version DOI below pins a particular text.
 | 1.4.7-draft | 2026-11-28 | pending | **No normative requirement changed; three opt-in adapter forms added (EXT-033).** Record binding (`record_binding`): a record bound one step removed — the entry hash covers a digest, the digest is sha256 of the record bytes carried on the line — is verified by its bytes exactly as delivered, then read under `@record`; a mismatch is L0, and `@record` fields count as anchored only while the digest is hashed. Signed declarations (`signatures.mode: "key_statement_hop"`, under VLC-L2-3): the verifier pins the operator key out of band (`--operator-key`); a key statement signed by it names a ledger key; each declaration must be signed by a ledger key named earlier in the chain. Head cross-check in windowed mode (`loss.head_n_field`, `loss.head_hash_field`, under VLC-L2-2): the head a checkpoint seals is entry `to` of the window it declares. Shaped with the JIDEC operator's synthetic run in the ledger's real export shape (PR #12); worked example `examples/third-party/jidec-l2-real-shape-synthetic/` (their fourteen trails, byte for byte). No existing mechanism's or mode's result moves. |
 | 1.4.8-draft | 2026-11-28 | pending | **No normative requirement changed; one opt-in adapter key added (EXT-034).** `record_binding.non_object`: `"refuse"` (the default, exactly as 1.4.7-draft) or `"bind_only"`. With `"bind_only"`, a bound record whose bytes are not a JSON object (a Markdown note, say) is still byte-checked against its digest, so an edit is still L0, but it is not lifted to `@record`; the line is classed by `unbound_class_field`, as the end marker is, and nothing is read from it. A declaration whose bytes do not parse is therefore absent, and its window fails tiling or the tail check. JSON that is ambiguous (duplicate member names, non-finite numbers) is refused in either mode. Reported by the JIDEC operator from the live ledger, which binds plain-text records the same way (PR #12). No existing adapter's result moves. |
 | 1.4.9-draft | 2026-11-28 | pending | **No normative requirement changed; one optional declaration field added.** `loss.refused_complete_since_field` (windowed mode, under VLC-L2-5): the ordinal from which every refusal in a window is counted, for a ledger whose first declared window starts before refusals were counted. Rules as the JIDEC operator named them (PR #12): a JSON integer with `from <= v <= to + 1`; only the first window may have `v > from`; the window still closes as before. The span `from..v-1` makes no refusal claim and is reported as a boundary stated in the declaration, not as a loss. An absent field reads as `from`, the meaning a declaration had before. Requires `refused_field`. No existing adapter's result moves. |
+| 1.4.10-draft | 2026-12-03 | pending | **No normative requirement changed; one opt-in adapter key added (EXT-035).** `integrity.ordinal` (SS4.1): where the adapter declares the producer's record number, the L1 walk reads it with the links, so a record removed with the later links re-derived and the numbering left as issued fails VLC-L1-1. Raised by fixtures contributed in #38: the unchanged checker gave a byte-identical report for an honest export and one with a record deleted. The limit is stated in the report and asserted in the self-test: a removal with the survivors renumbered passes, and only a head held from after it catches that. New adapter variant `jidec-ledger-chained-ordinal`; `jidec-ledger-chained` and every other adapter grade as before. Controls in `examples/third-party/ordinal-walk/`. |
 
 The 1.1.1 entry is kept in the normative document rather than in a release note
 on purpose. `VLC-E-2` says an incomplete citation is worse than none; a

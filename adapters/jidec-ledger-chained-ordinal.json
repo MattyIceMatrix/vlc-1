@@ -1,0 +1,67 @@
+{
+  "name": "jidec-ledger-chained-ordinal",
+  "producer": "JIDEC public verification ledger (HORIZON SHIELD), entries as served at GET https://ledger.horizonshield.dev/ledger/{n}?format=json",
+  "description": "Maintainer variant of jidec-ledger-chained (1.4.10-draft, EXT-035): the same mapping with integrity.ordinal declared, so the walk reads the ledger's n as well as its links. jidec-ledger-chained is unchanged and grades as it did. The JIDEC ledger after jidec-chain-v1 with its end marker bound (2026-09-29), exported live from GET https://ledger.horizonshield.dev/ledger/export.jsonl. Each entry carries prev_entry_sha256 and entry_sha256 = sha256(canon({n, schema, claim_sha256, created_at, prev_entry_sha256})). The export ends in a jidec-head-v1 marker that links to the last entry and carries its own entry_sha256 = sha256(canon({n, schema, prev_entry_sha256, head})), the same recipe over the fields it has, so the EXT-022 tail cut breaks a hash. The marker hash is a function of (n, head), which the daily witness batch stamps to Bitcoin as ledger_head, so the stamped value still serves --expect-head. Loss, coverage and policy are unchanged.",
+  "record_class_field": "schema",
+  "marker_classes": [
+    "jidec-head-v1"
+  ],
+  "non_event_classes": [],
+  "integrity": {
+    "mechanism": "sha256-canonical-fields",
+    "hash_field": "entry_sha256",
+    "prev_field": "prev_entry_sha256",
+    "hash_fields": [
+      "n",
+      "schema",
+      "claim_sha256",
+      "created_at",
+      "prev_entry_sha256",
+      "head"
+    ],
+    "root": {
+      "kind": "constant",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "primitive": "SHA-256",
+    "documented": true,
+    "primitive_documented": true,
+    "end_marker": {
+      "class": "jidec-head-v1",
+      "head_field": "head",
+      "self_bound": true
+    },
+    "note": "jidec-chain-v1 (2026-09-28): entry_sha256 = sha256(canon({n, schema, claim_sha256, created_at, prev_entry_sha256})), entry 1 links to 64 zeros. End marker bound 2026-09-29 after EXT-022: the jidec-head-v1 record has prev_entry_sha256 = head = the last entry_sha256 and entry_sha256 = sha256(canon({n, schema, prev_entry_sha256, head})). head is in hash_fields because the marker reads and hashes it; no entry carries it, so every entry's hashed object is unchanged.",
+    "ordinal": {
+      "field": "n",
+      "start": 1,
+      "end_marker_field": "n",
+      "note": "n is assigned sequentially from 1 by the ledger worker and is in hash_fields; the jidec-head-v1 marker's n is the last entry's n."
+    }
+  },
+  "loss": {
+    "mode": "none",
+    "note": "n is assigned sequentially by the ledger worker, so a gap in n is visible to a reader, and since jidec-chain-v1 the export ends in a jidec-head-v1 marker, so truncation of the newest entries fails VLC-L1-3. But no entry declares loss and no record states how many submissions arrived or were dropped, so the L2 identity has nothing to close over. (Maintainer fixup, 2026-09-28: this note was carried over from the L0 adapter and still said there was no end marker.)"
+  },
+  "coverage": {
+    "mode": "none",
+    "note": "The ledger records what submitters and the operator's schedule send it (witness batches, specifications, datasets). It does not enumerate what it was supposed to receive; a submission that never arrived leaves no trace."
+  },
+  "policy": {
+    "mode": "none",
+    "note": "Acceptance rules live in the worker's source, not in the entries. An entry does not bind the intake rules that admitted it."
+  },
+  "independence": {
+    "mode": "self_reported",
+    "audited_process_can_write_records": true,
+    "boundary_statement": "The ledger is operated by the same company whose specifications, datasets and gate measurements appear in it, and the operator holds the write token. Witness batches bundle walks written by third parties, but the batch entry itself is written by the operator's worker. The Bitcoin anchor is external; the ledger is not."
+  },
+  "sources": [
+    "https://github.com/ogasurfproject-jpg/horizon-shield/tree/main/workers/hs-ledger",
+    "https://github.com/ogasurfproject-jpg/horizon-shield/blob/main/workers/hs-ledger/path/JIDEC_PATH_SPEC_v1.md",
+    "https://ledger.horizonshield.dev/ledger/head",
+    "https://ledger.horizonshield.dev/ledger/export.jsonl",
+    "https://github.com/ogasurfproject-jpg/horizon-shield/blob/main/workers/hs-ledger/src/chain_v1.mjs",
+    "https://github.com/ogasurfproject-jpg/horizon-shield/blob/main/workers/hs-ledger/test/chain.test.mjs"
+  ]
+}

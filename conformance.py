@@ -38,7 +38,7 @@ Exit codes (EXT-023):
 """
 import argparse, hashlib, json, os, re, shutil, sys, tempfile
 
-VERSION = "VLC-1 1.4.9-draft"
+VERSION = "VLC-1 1.4.10-draft"
 
 PASS, FAIL, NA = "PASS", "FAIL", "n/a"
 
@@ -945,7 +945,26 @@ def check_l1(recs, ad, res, ctx):
     link_field = (ad["integrity"].get("prev_field")
                   if mech in ("sha256-prev-field", "sha256-canonical-fields", "sha256-hex-join",
                               "sha256-chain-jcs-nested", "sha256-prev-join-raw") else None)
+    # EXT-035 (1.4.10-draft). Opt-in: integrity.ordinal. Every link can recompute
+    # on a log that has lost a record: remove one, re-derive the later links and
+    # the end marker, leave the survivors' numbers as issued, and nothing in the
+    # chain is wrong. Where the adapter declares the producer's ordinal, the walk
+    # reads it as well as the links. This catches a gap or a repeat in the
+    # numbering and nothing more: a forger who also renumbers the survivors
+    # leaves a clean sequence, and only a head held independently of the log from
+    # after the removal catches that. The report says so.
+    ordn = ad["integrity"].get("ordinal")
+    want = ordn.get("start", 1) if ordn else None
     for r in body:
+        if ordn:
+            got = dig(r.obj, ordn["field"])
+            if isinstance(got, bool) or not isinstance(got, int) or got != want:
+                res.fail("VLC-L1-1", f"record {r.i} carries {ordn['field']} {got!r} where {want} is expected: "
+                                     f"the declared ordinal does not run {ordn.get('start', 1)}, "
+                                     f"{ordn.get('start', 1) + 1}, ... without a gap or a repeat, so a record "
+                                     f"was removed, inserted or reordered and the later links re-derived")
+                return None
+            want += 1
         if link_field is not None and str(dig(r.obj, link_field) or "") != prev.hex():
             res.fail("VLC-L1-1", f"record {r.i} does not link to its predecessor")
             return None
@@ -994,6 +1013,14 @@ def check_l1(recs, ad, res, ctx):
                 end_bound = True
                 prev = bytes.fromhex(h)
         ctx.end_bound = end_bound
+        if ordn and ordn.get("end_marker_field"):
+            last_ord = want - 1
+            mk_ord = dig(end.obj, ordn["end_marker_field"])
+            if isinstance(mk_ord, bool) or mk_ord != last_ord:
+                res.fail("VLC-L1-1", f"end marker carries {ordn['end_marker_field']} {mk_ord!r} over a last "
+                                     f"record whose ordinal is {last_ord}: the marker counts records that "
+                                     f"were not delivered")
+                return None
         if claimed is None:
             res.fail("VLC-L1-3", "end marker carries no head value")
         elif not head_ok:
@@ -1028,13 +1055,18 @@ def check_l1(recs, ad, res, ctx):
                              f"supplied head {ctx.expect_head[:16]}...")
         return None
     anchored = [k for k, v in (("root", ctx.expect_root), ("head", ctx.expect_head)) if v]
+    ord_note = ""
+    if ordn:
+        ord_note = (f"; the declared ordinal {ordn['field']!r} runs {ordn.get('start', 1)} to {want - 1} "
+                    f"without a gap (a removal with the survivors renumbered leaves no gap and is "
+                    f"detectable only against a head held from after it)")
     if anchored:
         res.ok("VLC-L1-1", "chain consistent AND its " + " and ".join(anchored) +
-                           " equal the value(s) supplied independently of the log")
+                           " equal the value(s) supplied independently of the log" + ord_note)
     else:
         res.ok("VLC-L1-1", "chain consistent from the root the log states; a complete "
                            "rewrite is detectable only against an independently held root or head "
-                           "(--expect-root / --expect-head)")
+                           "(--expect-root / --expect-head)" + ord_note)
     _l1_declared(ad, res)
     return prev.hex()
 
@@ -2271,6 +2303,26 @@ def validate_adapter(ad):
             except ValueError as e:
                 raise AdapterError(f"integrity.verifier_key: {e}")
     elif integ["mechanism"] != "none":
+        # EXT-035, 1.4.10-draft: integrity.ordinal, opt-in.
+        o = integ.get("ordinal")
+        if o is not None:
+            need(isinstance(o, dict) and isinstance(o.get("field"), str),
+                 "integrity.ordinal must be an object with a string 'field'")
+            need(isinstance(o.get("start", 1), int) and not isinstance(o.get("start", 1), bool),
+                 "integrity.ordinal.start must be a JSON integer")
+            need(o.get("end_marker_field") is None or isinstance(o.get("end_marker_field"), str),
+                 "integrity.ordinal.end_marker_field must be a string")
+            need(set(o) <= {"field", "start", "end_marker_field", "note"},
+                 f"integrity.ordinal has unknown key(s) {sorted(set(o) - {'field', 'start', 'end_marker_field', 'note'})}")
+            # An ordinal the hash does not cover can be rewritten without breaking
+            # a link, so walking it would report a sequence nothing binds.
+            if integ["mechanism"] == "sha256-canonical-fields":
+                need(o["field"] in (integ.get("hash_fields") or []),
+                     "integrity.ordinal.field must be one of integrity.hash_fields: an ordinal the "
+                     "hash does not cover is not bound by the chain")
+            need(integ["mechanism"] != "sha256-hex-join",
+                 "integrity.ordinal is not available under sha256-hex-join: the hash covers the "
+                 "content digest only, so no ordinal is bound by the chain")
         need(isinstance(integ.get("hash_field"), str), "integrity.hash_field (a string) is required")
         root = integ.get("root", {})
         need(isinstance(root, dict) and root.get("kind", "zero") in ROOT_KINDS,
