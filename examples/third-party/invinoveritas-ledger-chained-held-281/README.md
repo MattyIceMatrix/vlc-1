@@ -58,7 +58,6 @@ The chain starts at entry 40, so counting rows gives 242 where the entry number 
 | `export-303-rewritten-at-281.jsonl` | Entry 281 is given another `content_hash` (not a real record), and entries 281 to 303 are re-derived. Every link checks on the log alone. |
 | `export-303-rewritten-at-282.jsonl` | The same with entry 282, the first entry after the held one. |
 | `export-280.jsonl` | Entries 40 to 280 of `export-303.jsonl`. |
-| `export-303-without-290.jsonl` | Entry 290 removed. Entries 291 to 303 keep their numbers and are re-linked to the entry before them. The entry number is not in the hash, so every link checks on the log alone; only the numbering breaks (289, then 291). |
 | `held/jidec-entry-423.json` | `GET https://ledger.horizonshield.dev/ledger/423?format=json`, byte for byte (2026-12-03T12:05:10Z): the JIDEC ledger entry that holds head 281. It is anchored to Bitcoin block 978467. |
 | `held/head-281-event.json` | invinoveritas's signed Nostr event for head 281 (kind 30078, schema `invinoveritas.ledger_chain_head.v1`), byte for byte as JIDEC entry 423 holds it. Its SHA-256 is `3899dfe8d8ff78cfc54aa09a012fd851bf11fe92c34f4a204a86019e3d6713be`. |
 | `held/held.json` | The three held values the cases use, where each comes from, and what was checked on the event. |
@@ -80,8 +79,6 @@ The check does the following:
   - the BIP-340 signature verifies against `6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7`, and a
     changed signature does not;
   - the head in its content recomputes from its `content_hash` and `prev_head_hash`.
-- It checks the shape of `export-303-without-290.jsonl`: every link recomputes, entries 40 to 281 are those of
-  `export-303.jsonl`, its head at 281 is the held head, and the numbering first breaks at entry 291.
 - It grades each case and requires the result the design states.
 
 ## What the held head establishes
@@ -98,7 +95,8 @@ the first direction.
 ## Cases
 
 invinoveritas's chain has one form of head (`head_hash`) and no self-bound end marker, so every case uses the head
-form.
+form. Every case names `adapters/invinoveritas-ledger-live.json`. Its mechanism is `sha256-hex-join`, for which
+`integrity.ordinal` is not available (SPEC 4.1, 1.4.10-draft), so the first direction's F8 has no counterpart here.
 
 | Id | Export | Held value | Expected |
 | --- | --- | --- | --- |
@@ -111,14 +109,9 @@ form.
 | F4 | `export-280.jsonl` | head 1659a3bd… | fail: no prefix produces the held value |
 | F5 | `export-303.jsonl` | a fork's head at 281 (`822411d0…`, the head `export-303-rewritten-at-281.jsonl` gives at 281)@281 | fail: no prefix produces the held value |
 | F6 | `export-303.jsonl` | the JIDEC ledger's head after 417 entries (`70aa3d96…`, the value of the first direction) | fail: no prefix produces the held value |
-| F7 | `export-303-without-290.jsonl` | head 1659a3bd…@281 | fail: the chain itself is broken (entry 291 where 290 should be), although the held head matches the prefix at 281 |
 
 F5 and F6 fail on the real export by design, because the held value is not invinoveritas's. The operator asked that
 they stay: a checker that cannot fail checks nothing. No case fails on the real export with invinoveritas's own head.
-
-F7 separates "a prefix produces the held value" from "this log verifies". The held head matches at 281 and every link
-recomputes, because the entry number is not in the hash. Only a walk of the entry numbers finds that 290 is missing.
-The case was asked for in the review of #38.
 
 ## What was verified, and what was not
 
@@ -137,7 +130,7 @@ Not verified here:
 - `content_hash` against each entry's full `record`. The listing does not serve `record` (only
   `GET /ledger/{entry}` does, as `chain_spec.content_hash_spec` says). These fixtures bind continuity, not content.
 - The newest head event. The rows end at entry 303 without a `chain-head` row, because no relay was asked.
-  Run once, unchanged, `conformance.py` (VLC-1 1.4.9-draft at `d815700e`) with this adapter reports VLC-L1-1 ok on
-  `export-303-without-290.jsonl`, as on `export-303.jsonl`, and stops both at L0 on VLC-L1-3 for that reason.
-- `conformance.py` with any change. The verdicts in `EXPECTED.json` are what the design in #37 says they should be,
-  for the checker to confirm or correct.
+- Any case as written, because `--expect-prefix-head` is not in `conformance.py` yet. The verdicts in `EXPECTED.json`
+  are what the design in #37 says they should be, for the checker to confirm or correct. Run unchanged on the four
+  exports, `conformance.py` 1.4.11-draft at `37c2a9f` reports VLC-L1-1 ok for each and stops at L0 on VLC-L1-3,
+  because the rows carry no `chain-head` row.

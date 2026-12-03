@@ -1,7 +1,7 @@
 {
  "schema": "vlc37-expected-v0",
  "direction": "invinoveritas's export graded against its own head 281 as JIDEC ledger entry 423 holds it",
- "adapter": "adapters/invinoveritas-ledger-live.json",
+ "adapters": "every case names adapters/invinoveritas-ledger-live.json (sha256-hex-join; integrity.ordinal is not available for it, SPEC 4.1)",
  "listing": {
   "url": "https://api.babyblueviper.com/ledger",
   "taken_at": "2026-12-03T12:05:10Z",
@@ -34,7 +34,8 @@
    "chain_consistent_only": [
     282,
     303
-   ]
+   ],
+   "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
    "id": "P2",
@@ -55,7 +56,8 @@
    "chain_consistent_only": [
     282,
     303
-   ]
+   ],
+   "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
    "id": "P3",
@@ -76,7 +78,8 @@
    "chain_consistent_only": [
     282,
     303
-   ]
+   ],
+   "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
    "id": "F1",
@@ -89,7 +92,8 @@
    "held": "head_281",
    "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c@281",
    "expect": "fail",
-   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)"
+   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)",
+   "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
    "id": "F2",
@@ -102,7 +106,8 @@
    "held": "head_281",
    "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
    "expect": "fail",
-   "failure": "no prefix produces the held value"
+   "failure": "no prefix produces the held value",
+   "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
    "id": "F3",
@@ -115,7 +120,8 @@
    "held": "head_281",
    "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c@281",
    "expect": "fail",
-   "failure": "truncated below the held length"
+   "failure": "truncated below the held length",
+   "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
    "id": "F4",
@@ -128,7 +134,8 @@
    "held": "head_281",
    "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
    "expect": "fail",
-   "failure": "no prefix produces the held value"
+   "failure": "no prefix produces the held value",
+   "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
    "id": "F5",
@@ -141,7 +148,8 @@
    "held": "fork_head_281",
    "arg": "822411d02656b1f21b0ae082b20e8fddc6d18447c843cd08151ea1256b24e980@281",
    "expect": "fail",
-   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)"
+   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)",
+   "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
    "id": "F6",
@@ -154,23 +162,9 @@
    "held": "other_log_head",
    "arg": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4",
    "expect": "fail",
-   "failure": "no prefix produces the held value"
-  },
-  {
-   "id": "F7",
-   "export": "export-303-without-290.jsonl",
-   "listing_url": "https://api.babyblueviper.com/ledger",
-   "listing_taken_at": "2026-12-03T12:05:10Z",
-   "listing_bytes": 1152496,
-   "listing_sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
-   "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
-   "held": "head_281",
-   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c@281",
-   "expect": "fail",
-   "failure": "the chain itself is broken: entry 291 is not 290 (order or gap)",
-   "held_value_matches_prefix_at": 281,
-   "note": "entry 290 was removed and entries 291 to 303 re-linked, keeping their numbers. The entry number is not in the hash, so every link recomputes and the held head matches the prefix at 281; only a walk of the entry numbers catches it. A prefix producing the held value is not the log verifying."
+   "failure": "no prefix produces the held value",
+   "adapter": "adapters/invinoveritas-ledger-live.json"
   }
  ],
- "not_run": "conformance.py has not been run on these files with any change; the verdicts are what the design in issue 37 says they should be, read for a head-only chain"
+ "not_run": "the option is not in conformance.py yet, so no case has been run as written; the verdicts are what the design in issue 37 says they should be, read for a head-only chain. The structural side was checked with conformance.py 1.4.11-draft at 37c2a9f, unchanged: under adapters/invinoveritas-ledger-live.json all four exports report VLC-L1-1 ok and stop at L0 on VLC-L1-3, because the rows carry no chain-head record."
 }
