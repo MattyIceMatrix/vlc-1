@@ -1,0 +1,131 @@
+{
+ "schema": "vlc37-expected-v0",
+ "adapter": "adapters/jidec-ledger-chained.json",
+ "option": "--expect-prefix-head HEX[@N] (proposed in issue 37; not in conformance.py yet)",
+ "marker_recipe": "sha256(canon({n, schema: \"jidec-head-v1\", prev_entry_sha256: head, head})), n = the last entry's n, head = that entry's entry_sha256",
+ "cases": [
+  {
+   "id": "P1",
+   "export": "export-424.jsonl",
+   "held": "marker_417",
+   "arg": "2bd0370734df8672752f52b088df34c844712c6d05874abb32274f1a282370cf@417",
+   "expect": "pass",
+   "matched_at": 417,
+   "anchored_by_held_value": [
+    1,
+    417
+   ],
+   "chain_consistent_only": [
+    418,
+    424
+   ]
+  },
+  {
+   "id": "P2",
+   "export": "export-424.jsonl",
+   "held": "head_417",
+   "arg": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4@417",
+   "expect": "pass",
+   "matched_at": 417,
+   "anchored_by_held_value": [
+    1,
+    417
+   ],
+   "chain_consistent_only": [
+    418,
+    424
+   ]
+  },
+  {
+   "id": "P3",
+   "export": "export-424.jsonl",
+   "held": "head_417",
+   "arg": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4",
+   "expect": "pass",
+   "matched_at": 417,
+   "note": "without @N the report names the length at which the held head matched",
+   "anchored_by_held_value": [
+    1,
+    417
+   ],
+   "chain_consistent_only": [
+    418,
+    424
+   ]
+  },
+  {
+   "id": "P4",
+   "export": "export-424-rewritten-at-418.jsonl",
+   "held": "marker_417",
+   "arg": "2bd0370734df8672752f52b088df34c844712c6d05874abb32274f1a282370cf@417",
+   "expect": "pass",
+   "matched_at": 417,
+   "note": "entry 418 was rewritten and the chain re-derived; the held value cannot see it, so the report must say that records 418 to 424 are chain-consistent and bound only by the log's own end marker",
+   "anchored_by_held_value": [
+    1,
+    417
+   ],
+   "chain_consistent_only": [
+    418,
+    424
+   ]
+  },
+  {
+   "id": "F1",
+   "export": "export-424-rewritten-at-417.jsonl",
+   "held": "marker_417",
+   "arg": "2bd0370734df8672752f52b088df34c844712c6d05874abb32274f1a282370cf@417",
+   "expect": "fail",
+   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)"
+  },
+  {
+   "id": "F2",
+   "export": "export-424-rewritten-at-417.jsonl",
+   "held": "head_417",
+   "arg": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4",
+   "expect": "fail",
+   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)"
+  },
+  {
+   "id": "F3",
+   "export": "export-416.jsonl",
+   "held": "marker_417",
+   "arg": "2bd0370734df8672752f52b088df34c844712c6d05874abb32274f1a282370cf@417",
+   "expect": "fail",
+   "failure": "truncated below the held length"
+  },
+  {
+   "id": "F4",
+   "export": "export-416.jsonl",
+   "held": "head_417",
+   "arg": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4@417",
+   "expect": "fail",
+   "failure": "truncated below the held length"
+  },
+  {
+   "id": "F5",
+   "export": "export-416.jsonl",
+   "held": "head_417",
+   "arg": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4",
+   "expect": "fail",
+   "failure": "no prefix produces the held value"
+  },
+  {
+   "id": "F6",
+   "export": "export-424.jsonl",
+   "held": "fork_marker_417",
+   "arg": "e75e1eda9f35faa2c6d6e3facffbdb2820d41d71e6061266e89c0569bff78adb@417",
+   "expect": "fail",
+   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)"
+  },
+  {
+   "id": "F7",
+   "export": "export-424.jsonl",
+   "held": "other_log_head",
+   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
+   "expect": "fail",
+   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)"
+  }
+ ],
+ "not_run": "conformance.py has not been run on these files with any change; the verdicts are what the design in issue 37 says they should be"
+}
