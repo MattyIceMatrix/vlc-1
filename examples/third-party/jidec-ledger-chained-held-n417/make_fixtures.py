@@ -62,6 +62,18 @@ WITNESSED_SCHEMA = "invinoveritas.witnessed_claim.v1"
 OTHER_LOG_HEAD = "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c"
 
 
+# The sentences conformance.py 1.4.12-draft prints for VLC-L1-1 when --expect-prefix-head fails.
+def no_prefix(value, n=None):
+    where = "at length %d" % n if n is not None else "at any length"
+    return ("no prefix produces the held value %s... %s: the log was rewritten at or below the held length, or it is "
+            "a different log" % (value[:16], where))
+
+
+def truncated(n, total):
+    return "truncated below the held length: the value was held at length %d and the export holds %d record(s)" % (
+        n, total)
+
+
 def canon(o):
     return json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
@@ -378,24 +390,23 @@ def build():
                   "say that records 418 to 424 are chain-consistent and bound only by the log's own end marker",
              **anchored),
         dict(id="F1", export="export-424-rewritten-at-417.jsonl", held="marker_417", arg=held["marker"] + "@417",
-             expect="fail", failure="no prefix produces the held value (rewritten at or below the held length, or a "
-                                    "different log)"),
+             expect="fail", failure=no_prefix(held["marker"], HELD_N)),
         dict(id="F2", export="export-424-rewritten-at-417.jsonl", held="head_417", arg=held["head"],
-             expect="fail", failure="no prefix produces the held value (rewritten at or below the held length, or a "
-                                    "different log)"),
+             expect="fail", failure=no_prefix(held["head"])),
         dict(id="F3", export="export-416.jsonl", held="marker_417", arg=held["marker"] + "@417", expect="fail",
-             failure="truncated below the held length"),
+             failure=truncated(HELD_N, HELD_N - 1)),
         dict(id="F4", export="export-416.jsonl", held="head_417", arg=held["head"] + "@417", expect="fail",
-             failure="truncated below the held length"),
+             failure=truncated(HELD_N, HELD_N - 1)),
         dict(id="F5", export="export-416.jsonl", held="head_417", arg=held["head"], expect="fail",
-             failure="no prefix produces the held value"),
+             failure=no_prefix(held["head"])),
         dict(id="F6", export=BASE, held="fork_marker_417", arg=fork_marker + "@417", expect="fail",
-             failure="no prefix produces the held value (rewritten at or below the held length, or a different log)"),
+             failure=no_prefix(fork_marker, HELD_N)),
         dict(id="F7", export=BASE, held="other_log_head", arg=OTHER_LOG_HEAD, expect="fail",
-             failure="no prefix produces the held value (rewritten at or below the held length, or a different log)"),
+             failure=no_prefix(OTHER_LOG_HEAD)),
         dict(id="F8", export=GAP, held="marker_417", arg=held["marker"] + "@417", expect="fail",
-             failure="VLC-L1-1: record %d carries n %d where %d is expected (the declared ordinal breaks after the "
-                     "held length)" % (GONE - 1, GONE + 1, GONE),
+             failure="record %d carries n %d where %d is expected: the declared ordinal does not run 1, 2, ... without a "
+                     "gap or a repeat, so a record was removed, inserted or reordered and the later links re-derived"
+                     % (GONE - 1, GONE + 1, GONE),
              held_value_matches_prefix_at=HELD_N,
              note="entry %d was removed and entries %d to %d re-linked, keeping their n, and the end marker was "
                   "re-derived for n %d. Every link and the marker recompute and the held value matches the prefix "
@@ -418,14 +429,16 @@ def build():
         "adapters": "every case names %s (VLC-1 1.4.10-draft, EXT-035). Under %s every verdict is the same except "
                     "F8, which passes at %d there because that adapter declares no ordinal." % (ADAPTER, ADAPTER_PLAIN,
                                                                                                 HELD_N),
-        "option": "--expect-prefix-head HEX[@N] (proposed in issue 37; not in conformance.py yet)",
+        "option": "--expect-prefix-head HEX[@N] (VLC-1 1.4.12-draft, EXT-036, issue 37). N is a length in records; "
+                  "this ledger numbers its entries from 1, so the length is also the entry number n.",
         "marker_recipe": "sha256(canon({n, schema: \"jidec-head-v1\", prev_entry_sha256: head, head})), n = the last "
                          "entry's n, head = that entry's entry_sha256",
         "cases": cases,
-        "not_run": "the option is not in conformance.py yet, so no case has been run as written; the verdicts are what "
-                   "the design in issue 37 says they should be. The structural side was checked with conformance.py "
-                   "1.4.11-draft at 37c2a9f, unchanged: under %s every export grades structural L1 except %s "
-                   "(VLC-L1-1 at record %d), and under %s all six grade L1." % (ADAPTER, GAP, GONE - 1, ADAPTER_PLAIN),
+        "run": "every case was run as written with conformance.py 1.4.12-draft at a3fa8c2, under both adapters. Under %s "
+               "every verdict, matched_at, anchored_by_held_value and chain_consistent_only is as stated here, and "
+               "each failure is the sentence the checker prints for VLC-L1-1. Under %s the same holds except F8, "
+               "which passes at %d. selftest.sh runs all thirteen under both adapters." % (ADAPTER, ADAPTER_PLAIN,
+                                                                                           HELD_N),
     }
     files["EXPECTED.json"] = (json.dumps(expected, indent=1, ensure_ascii=True) + "\n").encode()
 
