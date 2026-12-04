@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Document | VLC-1 |
-| Version | 1.4.11-draft |
+| Version | 1.4.12-draft |
 | Date | 2026-09-12 |
 | Revision history | Annex F |
 | Status | Draft for public comment. Free to implement, free to cite, no licence required. |
@@ -307,6 +307,23 @@ checker, not a finding about the log.
   keys with no character above U+FFFF -- and SHALL treat a record outside it
   as carrying no recomputable binding rather than risk a wrong grade;
   producers in this family refuse to seal such values themselves.
+
+- **A head held at an earlier length** *(added in 1.4.12-draft, issue 37; draft;
+  adds no requirement)*: VLC-L1-1 detects a rewrite only against a root or head
+  held independently of the log. Under `merkle-tlog` a root held at an earlier
+  tree size may be supplied. The hash-chain mechanisms accepted only the final
+  head, so a head a peer held when the log was shorter could be used only
+  against an export cut at that length by hand. A verifier MAY now supply such
+  a value with its length. The running head after exactly that many records
+  SHALL equal it; or, where the adapter's end marker is bound by the chain, the
+  end marker as it stood after that many records, rebuilt by the adapter's own
+  recipe. Without a length, some prefix SHALL produce it and the report SHALL
+  name the length. Otherwise VLC-L1-1 fails, naming which: no prefix produces
+  the value, or the export is shorter than the held length.
+  **What this does not establish.** The held value anchors the records up to
+  its length and nothing after. Later records remain chain-consistent and
+  bound only by the log's own end marker, and the report SHALL say so. A
+  rewrite, a removal or an insertion after the held length is invisible to it.
 
 - **Declared ordinal, `integrity.ordinal`** *(added in 1.4.10-draft, EXT-035;
   draft; opt-in; adds no requirement to VLC-L1-1..4)*: a chain whose every link
@@ -956,6 +973,7 @@ resolves to the newest; the version DOI below pins a particular text.
 | 1.4.9-draft | 2026-11-28 | pending | **No normative requirement changed; one optional declaration field added.** `loss.refused_complete_since_field` (windowed mode, under VLC-L2-5): the ordinal from which every refusal in a window is counted, for a ledger whose first declared window starts before refusals were counted. Rules as the JIDEC operator named them (PR #12): a JSON integer with `from <= v <= to + 1`; only the first window may have `v > from`; the window still closes as before. The span `from..v-1` makes no refusal claim and is reported as a boundary stated in the declaration, not as a loss. An absent field reads as `from`, the meaning a declaration had before. Requires `refused_field`. No existing adapter's result moves. |
 | 1.4.10-draft | 2026-12-03 | pending | **No normative requirement changed; one opt-in adapter key added (EXT-035).** `integrity.ordinal` (SS4.1): where the adapter declares the producer's record number, the L1 walk reads it with the links, so a record removed with the later links re-derived and the numbering left as issued fails VLC-L1-1. Raised by fixtures contributed in #38: the unchanged checker gave a byte-identical report for an honest export and one with a record deleted. The limit is stated in the report and asserted in the self-test: a removal with the survivors renumbered passes, and only a head held from after it catches that. New adapter variant `jidec-ledger-chained-ordinal`; `jidec-ledger-chained` and every other adapter grade as before. Controls in `examples/third-party/ordinal-walk/`. |
 | 1.4.11-draft | 2026-12-03 | pending | **No normative requirement changed; the reference journals are re-captured and one adapter now declares the ordinal.** EXT-035 closed in the sensor: it numbers every chained record from 1, inside the chained text (octa-sentinel `5cf116f`). The four reference journals and both agent transcripts were re-captured with it on live eBPF tracepoints (Linux 6.18) and replace the old ones; the originals are kept byte-for-byte in `examples/reference-impl/pre-EXT-035/` and grade as published under the new `adapters/observer-unnumbered.json`. `adapters/observer.json` now declares `integrity.ordinal` on `seq`, so a record removed from a reference journal with the chain and HEAD re-derived grades L0 where it graded L4 / L5. All four re-captures score structural L4 / attested L5; the honest witness pair reconciles and the spoofed pair raises the substitution signature. The ordinal walk is ported to the live checker (`worker/core.mjs`), which serves `observer-unnumbered` as well. Unlike the 2026-09-21 re-capture, these were not made on a GitHub-hosted runner: the session could not dispatch the workflow, so its steps were run by hand in the maintainer's session sandbox. |
+| 1.4.12-draft | 2026-12-04 | pending | **No normative requirement changed; one verifier option added (issue 37).** `--expect-prefix-head HEX[@N]` (SS4.1): a head held independently of the log at an earlier length, for the hash-chain mechanisms, as `--expect-root` already allows under `merkle-tlog`. Two forms: the running head after N records, and, under `sha256-canonical-fields` with a chain-bound end marker, the end marker rebuilt as it stood after N records. Two named failures: no prefix produces the value; the export is shorter than the held length. The report states the limit on every pass: records after the held length are chain-consistent only. Proposed by the JIDEC ledger's operator, whose 13 contributed cases (PR 38) are the acceptance test and run in the self-test under both JIDEC adapters. Opt-in: a report gains the `prefix_head` key only when the option is used. Not in the live checker. |
 
 The 1.1.1 entry is kept in the normative document rather than in a release note
 on purpose. `VLC-E-2` says an incomplete citation is worse than none; a

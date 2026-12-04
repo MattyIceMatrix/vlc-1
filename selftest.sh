@@ -1334,6 +1334,55 @@ for p in (a, b, c): os.unlink(p)
 sys.exit(0 if res == (0, 4, 4) else 1)
 PYR
 
+hr; echo "A HEAD HELD AT AN EARLIER LENGTH (1.4.12-draft, issue 37) -- --expect-prefix-head"
+python3 - <<'PYP' && ok "all 13 contributed cases under both JIDEC adapters: verdict, matched length and the anchored / chain-consistent-only ranges" || bad "the --expect-prefix-head cases in examples/third-party/jidec-ledger-chained-held-n417 do not hold"
+import json, subprocess, sys
+D = "examples/third-party/jidec-ledger-chained-held-n417/"
+cases = json.load(open(D + "EXPECTED.json"))["cases"]
+assert len(cases) == 13
+bad = 0
+for ad in ("adapters/jidec-ledger-chained-ordinal.json", "adapters/jidec-ledger-chained.json"):
+    for c in cases:
+        r = subprocess.run([sys.executable, "./conformance.py", "--log", D + c["export"], "--adapter", ad,
+                            "--expect-prefix-head", c["arg"], "--json"], capture_output=True, text=True)
+        d = json.loads(r.stdout)
+        got = "pass" if d["requirements"]["VLC-L1-1"]["status"] == "PASS" else "fail"
+        # F8 is the removal that keeps its numbering: only an adapter that declares the ordinal fails it
+        want = "pass" if (c["id"] == "F8" and "ordinal" not in ad) else c["expect"]
+        pr = d["anchors"]["prefix_head"]
+        if got != want:
+            bad += 1
+        elif got == "pass" and "matched_at" in c and (pr["matched_at"], pr["anchored_by_held_value"], pr["chain_consistent_only"]) != \
+                (c["matched_at"], c["anchored_by_held_value"], c["chain_consistent_only"]):
+            bad += 1
+        elif got == "fail" and pr.get("matched_at") is not None and c["id"] != "F8":
+            bad += 1
+sys.exit(1 if bad else 0)
+PYP
+JD=examples/third-party/jidec-ledger-chained-held-n417
+PM=2bd0370734df8672752f52b088df34c844712c6d05874abb32274f1a282370cf
+$C --log $JD/export-424.jsonl --adapter $JO --expect-prefix-head "$PM@417" 2>/dev/null | grep -q "NOT by the held value" && ok "a passing prefix anchor says the later records are not anchored by it" || bad "the report no longer states the limit of a prefix anchor"
+$C --log $JD/export-416.jsonl --adapter $JO --expect-prefix-head "$PM@417" 2>/dev/null | grep -q "truncated below the held length" && ok "an export shorter than the held length: 'truncated below the held length'" || bad "truncation below the held length is not named"
+$C --log $JD/export-424-rewritten-at-417.jsonl --adapter $JO --expect-prefix-head "$PM@417" 2>/dev/null | grep -q "no prefix produces the held value" && ok "a rewrite at the held length: 'no prefix produces the held value'" || bad "a rewrite at the held length is not named"
+# Without the option nothing moves: the same export grades as it did, and the report gains no key.
+python3 - <<'PYQ' && ok "without the option: no prefix_head key in any report, and the head form works under another mechanism (observer)" || bad "the prefix option leaks into reports that did not ask for it, or fails under sha256-chain-prefix"
+import json, subprocess, sys
+def rep(*extra):
+    r = subprocess.run([sys.executable, "./conformance.py", "--log", "examples/reference-impl/kernel-witness-L5.jsonl",
+                        "--adapter", "adapters/observer.json", "--json", *extra], capture_output=True, text=True)
+    return json.loads(r.stdout)
+h10 = [json.loads(l) for l in open("examples/reference-impl/kernel-witness-L5.jsonl")][10]["h"]
+a = rep()
+b = rep("--expect-prefix-head", h10 + "@10")
+c = rep("--expect-prefix-head", h10)
+d = rep("--expect-prefix-head", h10 + "@11")
+ok = ("prefix_head" not in a["anchors"] and b["anchors"]["prefix_head"]["matched_at"] == 10
+      and c["anchors"]["prefix_head"]["matched_at"] == 10 and b["structural_level"] == a["structural_level"]
+      and d["requirements"]["VLC-L1-1"]["status"] == "FAIL")
+sys.exit(0 if ok else 1)
+PYQ
+if $C --log examples/L0-plain.jsonl --adapter adapters/tessera-live.json --expect-prefix-head "$PM" >/dev/null 2>&1; then bad "merkle-tlog accepted --expect-prefix-head"; else ok "under merkle-tlog the option is refused and points at --expect-root"; fi
+
 hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
