@@ -20,5 +20,16 @@
   },
   "migrations": [
     { "tag": "v1-signups", "new_sqlite_classes": ["Signups"] }
-  ]
+  ],
+  // 2026-12-04, additive: Workers Builds runs `npx wrangler preview` on every
+  // non-production branch, and that command refuses to run without this block
+  // ("Your Wrangler configuration needs a `previews` block"). Every same-repo
+  // branch PR had failed its "Workers Builds: vlc-1" check for that reason while
+  // main, which runs `wrangler deploy`, passed. The contents are what wrangler
+  // 4.171.0 asked for. The SIGNUPS Durable Object is deliberately not listed:
+  // wrangler does not carry it into previews, so a preview serves the checker
+  // and the pages but its signup endpoints have no storage behind them.
+  "previews": {
+    "send_email": [{ "name": "EMAIL" }]
+  }
 }
