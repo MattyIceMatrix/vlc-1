@@ -48,7 +48,8 @@ Entry 40's chain block also carries `prev_head_hash_note` (a sentence naming the
 in `invinoveritas-ledger-live-full.jsonl`. The rows are written as compact JSON with the keys in the order above, one
 per line.
 
-The chain starts at entry 40, so counting rows gives 242 where the entry number is 281; N in HEX@N is the entry number.
+The chain starts at entry 40, so counting rows gives 242 where the entry number is 281. `--expect-prefix-head` takes N
+in HEX@N as a length in records, so the cases hold the head at entry 281 as `@242`.
 
 ## Files
 
@@ -61,7 +62,7 @@ The chain starts at entry 40, so counting rows gives 242 where the entry number 
 | `held/jidec-entry-423.json` | `GET https://ledger.horizonshield.dev/ledger/423?format=json`, byte for byte (2026-12-03T12:05:10Z): the JIDEC ledger entry that holds head 281. It is anchored to Bitcoin block 978467. |
 | `held/head-281-event.json` | invinoveritas's signed Nostr event for head 281 (kind 30078, schema `invinoveritas.ledger_chain_head.v1`), byte for byte as JIDEC entry 423 holds it. Its SHA-256 is `3899dfe8d8ff78cfc54aa09a012fd851bf11fe92c34f4a204a86019e3d6713be`. |
 | `held/held.json` | The three held values the cases use, where each comes from, and what was checked on the event. |
-| `EXPECTED.json` | The cases and the verdict the design in #37 gives each. The listing's URL, time, size and SHA-256 are at its top and in every case. |
+| `EXPECTED.json` | The cases and the verdict `conformance.py` 1.4.12-draft gives each. The listing's URL, time, size and SHA-256 are at its top and in every case. |
 | `make_fixtures.py` | Builds everything above and checks it, using the standard library only. |
 | `SHA256SUMS` | SHA-256 of every file here. |
 
@@ -79,7 +80,7 @@ The check does the following:
   - the BIP-340 signature verifies against `6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7`, and a
     changed signature does not;
   - the head in its content recomputes from its `content_hash` and `prev_head_hash`.
-- It grades each case and requires the result the design states.
+- It grades each case as `--expect-prefix-head` defines it, and requires the result stated before grading.
 
 ## What the held head establishes
 
@@ -100,15 +101,18 @@ form. Every case names `adapters/invinoveritas-ledger-live.json`. Its mechanism 
 
 | Id | Export | Held value | Expected |
 | --- | --- | --- | --- |
-| P1 | `export-303.jsonl` | head 1659a3bd…@281 | pass, matched at 281 |
-| P2 | `export-303.jsonl` | head 1659a3bd… | pass, and the report names 281 |
-| P3 | `export-303-rewritten-at-282.jsonl` | head 1659a3bd…@281 | pass the anchor at 281; records 282 to 303 are chain-consistent and bound only by the log itself |
-| F1 | `export-303-rewritten-at-281.jsonl` | head 1659a3bd…@281 | fail: no prefix produces the held value |
+| P1 | `export-303.jsonl` | head 1659a3bd…@242 (entry 281) | pass, matched at length 242: entries 40 to 281 anchored, 282 to 303 chain-consistent only |
+| P2 | `export-303.jsonl` | head 1659a3bd… | pass, and the report names length 242 (entry 281) |
+| P3 | `export-303-rewritten-at-282.jsonl` | head 1659a3bd…@242 | pass the anchor at 242; records 243 to 264 (entries 282 to 303) are chain-consistent and bound only by the log itself |
+| F1 | `export-303-rewritten-at-281.jsonl` | head 1659a3bd…@242 | fail: no prefix produces the held value |
 | F2 | `export-303-rewritten-at-281.jsonl` | head 1659a3bd… | fail: no prefix produces the held value |
-| F3 | `export-280.jsonl` | head 1659a3bd…@281 | fail: truncated below the held length |
+| F3 | `export-280.jsonl` | head 1659a3bd…@242 | fail: truncated below the held length (the export holds 241 records) |
 | F4 | `export-280.jsonl` | head 1659a3bd… | fail: no prefix produces the held value |
-| F5 | `export-303.jsonl` | a fork's head at 281 (`822411d0…`, the head `export-303-rewritten-at-281.jsonl` gives at 281)@281 | fail: no prefix produces the held value |
+| F5 | `export-303.jsonl` | a fork's head at entry 281 (`822411d0…`, the head `export-303-rewritten-at-281.jsonl` gives there)@242 | fail: no prefix produces the held value |
 | F6 | `export-303.jsonl` | the JIDEC ledger's head after 417 entries (`70aa3d96…`, the value of the first direction) | fail: no prefix produces the held value |
+
+Each failure in `EXPECTED.json` is the full sentence `conformance.py` 1.4.12-draft prints for VLC-L1-1; the table
+shortens them.
 
 F5 and F6 fail on the real export by design, because the held value is not invinoveritas's. The operator asked that
 they stay: a checker that cannot fail checks nothing. No case fails on the real export with invinoveritas's own head.
@@ -119,7 +123,7 @@ Verified, by `make_fixtures.py --check`:
 - Every link of every export recomputes.
 - The real export reaches the held head at entry 281.
 - The held event's id and signature verify.
-- The verdicts agree with the design.
+- The verdicts agree with those stated before grading.
 
 Negative controls of the grader, run once by hand, all fail on the chain itself:
 - a `content_hash` edited without re-deriving;
@@ -130,7 +134,8 @@ Not verified here:
 - `content_hash` against each entry's full `record`. The listing does not serve `record` (only
   `GET /ledger/{entry}` does, as `chain_spec.content_hash_spec` says). These fixtures bind continuity, not content.
 - The newest head event. The rows end at entry 303 without a `chain-head` row, because no relay was asked.
-- Any case as written, because `--expect-prefix-head` is not in `conformance.py` yet. The verdicts in `EXPECTED.json`
-  are what the design in #37 says they should be, for the checker to confirm or correct. Run unchanged on the four
-  exports, `conformance.py` 1.4.11-draft at `37c2a9f` reports VLC-L1-1 ok for each and stops at L0 on VLC-L1-3,
-  because the rows carry no `chain-head` row.
+
+Run as written with `conformance.py` 1.4.12-draft at `a3fa8c2`: every case gives the verdict, matched length and
+ranges in `EXPECTED.json`, and each failure is the sentence the checker prints for VLC-L1-1. The prefix verdict is
+VLC-L1-1's. With or without the option, every export grades structural L0 on VLC-L1-3, because the rows carry no
+`chain-head` row.

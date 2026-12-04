@@ -44,13 +44,15 @@
  "values": {
   "head_281": {
    "value": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
-   "at": 281,
+   "at": 242,
+   "entry": 281,
    "form": "head",
    "from": "invinoveritas's signed head event 7206f1679cc35f8f9373cd9d8edd54d0baceeb004c08d68639ad2ca4600dbd9d for its entry 281, as JIDEC ledger entry 423 holds it (held/head-281-event.json)"
   },
   "fork_head_281": {
    "value": "822411d02656b1f21b0ae082b20e8fddc6d18447c843cd08151ea1256b24e980",
-   "at": 281,
+   "at": 242,
+   "entry": 281,
    "form": "head",
    "from": "the head at entry 281 of export-303-rewritten-at-281.jsonl: a fork no prefix of export-303.jsonl produces (made here, nobody signed it)"
   },

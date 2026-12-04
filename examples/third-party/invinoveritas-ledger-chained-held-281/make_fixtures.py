@@ -37,6 +37,7 @@ ENTRY423_URL = "https://ledger.horizonshield.dev/ledger/423?format=json"
 GENESIS_TEXT = "invinoveritas-ledger-genesis:before-entry-40"
 FIRST = 40
 HELD_N = 281
+HELD_LEN = HELD_N - FIRST + 1  # 242: --expect-prefix-head takes N as a length in records, and the chain starts at entry 40
 HELD_HEAD = "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c"
 SIGNER = "6786e18a864893a900bd9858e650f67ccc3513f248fed374b591e2ff6922fbb7"
 HEAD_SCHEMA = "invinoveritas.ledger_chain_head.v1"
@@ -44,8 +45,9 @@ CHAIN_NAME = "invinoveritas-verdict-ledger:api.babyblueviper.com/ledger"
 EVENT_SHA256 = "3899dfe8d8ff78cfc54aa09a012fd851bf11fe92c34f4a204a86019e3d6713be"
 EVENT_ID = "7206f1679cc35f8f9373cd9d8edd54d0baceeb004c08d68639ad2ca4600dbd9d"
 JIDEC_HEAD_417 = "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4"
-# What the design in issue #37 says each case must give, written before grading (the grader below must agree).
-INTENDED = {"P1": ("pass", 281), "P2": ("pass", 281), "P3": ("pass", 281), "F1": ("fail", "no prefix"), "F2": ("fail", "no prefix"),
+# What VLC-1 1.4.12-draft's --expect-prefix-head must give each case, written before grading (the grader below must
+# agree). matched_at is a length in records: 242 is entry 281.
+INTENDED = {"P1": ("pass", 242), "P2": ("pass", 242), "P3": ("pass", 242), "F1": ("fail", "no prefix"), "F2": ("fail", "no prefix"),
             "F3": ("fail", "truncated"), "F4": ("fail", "no prefix"), "F5": ("fail", "no prefix"), "F6": ("fail", "no prefix")}
 
 
@@ -238,26 +240,40 @@ def rewritten(rows, at):
     return out
 
 
-def grade(rows, value, at):
-    """The design proposed in VLC-1 issue #37, read for a head-only chain: the held value must be the head some prefix
-    gives; with @N it must be the head at entry N. Entry numbers are the log's own (the chain starts at entry 40)."""
+def no_prefix(value, n=None):
+    where = "at length %d" % n if n is not None else "at any length"
+    return ("no prefix produces the held value %s... %s: the log was rewritten at or below the held length, or it is "
+            "a different log" % (value[:16], where))
+
+
+def truncated(n, total):
+    return "truncated below the held length: the value was held at length %d and the export holds %d record(s)" % (
+        n, total)
+
+
+def grade(rows, value, n):
+    """--expect-prefix-head HEX[@N] as VLC-1 1.4.12-draft defines it, for a head-only chain. N is a length in records:
+    the held value must be the running head after exactly N rows, or, without N, after some prefix (the longest one
+    that gives it). The chain starts at entry 40, so length L ends at entry L + 39. The failure sentences are the ones
+    the checker prints for VLC-L1-1."""
     probs, heads = walk(rows)
     if probs:
         return {"result": "fail", "failure": "the chain itself does not recompute: " + probs[0]}
-    last = rows[-1]["entry"] if rows else None
-    if at is not None:
-        if last is None or last < at:
-            return {"result": "fail", "failure": "truncated below the held length"}
-        if heads[at] == value:
-            return {"result": "pass", "matched_at": at, "anchored_by_held_value": [FIRST, at],
-                    "chain_consistent_only": [at + 1, last] if last > at else None}
-        return {"result": "fail", "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)"}
-    hit = [n for n, h in heads.items() if h == value]
-    if hit:
-        n = hit[0]
-        return {"result": "pass", "matched_at": n, "anchored_by_held_value": [FIRST, n],
-                "chain_consistent_only": [n + 1, last] if last > n else None}
-    return {"result": "fail", "failure": "no prefix produces the held value"}
+    total = len(rows)
+    by_len = [heads[r["entry"]] for r in rows]
+    if n is not None:
+        if n > total:
+            return {"result": "fail", "failure": truncated(n, total)}
+        hit = n if by_len[n - 1] == value else None
+    else:
+        hit = next((k for k in range(total, 0, -1) if by_len[k - 1] == value), None)
+    if hit is None:
+        return {"result": "fail", "failure": no_prefix(value, n)}
+    entries = "entries %d to %d are anchored by the held value" % (FIRST, FIRST + hit - 1)
+    if hit < total:
+        entries += "; entries %d to %d are chain-consistent only" % (FIRST + hit, FIRST + total - 1)
+    return {"result": "pass", "matched_at": hit, "anchored_by_held_value": [1, hit],
+            "chain_consistent_only": [hit + 1, total] if hit < total else None, "entries": entries}
 
 
 # ---------------------------------------------------------------- build
@@ -288,9 +304,9 @@ def build():
              "held/head-281-event.json": raw_event.encode("utf-8")}
     fork = walk(r_at)[1][HELD_N]
     values = {
-        "head_281": {"value": HELD_HEAD, "at": HELD_N, "form": "head",
+        "head_281": {"value": HELD_HEAD, "at": HELD_LEN, "entry": HELD_N, "form": "head",
                      "from": "invinoveritas's signed head event %s for its entry 281, as JIDEC ledger entry 423 holds it (held/head-281-event.json)" % EVENT_ID},
-        "fork_head_281": {"value": fork, "at": HELD_N, "form": "head",
+        "fork_head_281": {"value": fork, "at": HELD_LEN, "entry": HELD_N, "form": "head",
                           "from": "the head at entry 281 of %s: a fork no prefix of %s produces (made here, nobody signed it)" % ("export-%d-rewritten-at-%d.jsonl" % (last, HELD_N), base)},
         "other_log_head": {"value": JIDEC_HEAD_417, "at": None, "form": "head",
                            "from": "the JIDEC ledger's running head after 417 entries, as invinoveritas's signed witnessed_claim event f548a0e4... holds it (the value of the first direction): a value from another log"}}
@@ -321,12 +337,12 @@ def build():
     expected = {"schema": "vlc37-expected-v0", "direction": "invinoveritas's export graded against its own head 281 as JIDEC ledger entry 423 holds it",
                 "adapters": "every case names %s (sha256-hex-join; integrity.ordinal is not available for it, SPEC 4.1)" % ADAPTER,
                 "listing": LISTING, "held_head_281": HELD_HEAD,
-                "option": "--expect-prefix-head HEX[@N] (proposed in issue 37; not in conformance.py yet)",
-                "entry_numbers": "the chain starts at entry 40, so counting rows gives 242 where the entry number is 281; N in HEX@N is the entry number",
+                "option": "--expect-prefix-head HEX[@N] (VLC-1 1.4.12-draft, EXT-036, issue 37). N is a length in records.",
+                "entry_numbers": "the chain starts at entry 40, so length L ends at entry L + 39: the head at entry 281 is the running head at length 242, the N these cases pass",
                 "rows": "%s: one row per chained entry of the listing, {class: ledger-entry, entry, content_hash, prev_head_hash, head_hash} from its chain block; entry 40's prev_head_hash_note is not in the row" % BASE,
                 "chain_rule": "head_hash = sha256(content_hash + '|' + prev_head_hash); entry 40 links to sha256('%s')" % GENESIS_TEXT,
                 "cases": cases,
-                "not_run": "the option is not in conformance.py yet, so no case has been run as written; the verdicts are what the design in issue 37 says they should be, read for a head-only chain. The structural side was checked with conformance.py 1.4.11-draft at 37c2a9f, unchanged: under %s all four exports report VLC-L1-1 ok and stop at L0 on VLC-L1-3, because the rows carry no chain-head record." % ADAPTER}
+                "run": "every case was run as written with conformance.py 1.4.12-draft at a3fa8c2 under %s: every verdict, matched_at, anchored_by_held_value and chain_consistent_only is as stated here, and each failure is the sentence the checker prints for VLC-L1-1. The prefix verdict is VLC-L1-1's. With or without the option, every export grades structural L0 on VLC-L1-3, because the rows carry no chain-head record." % ADAPTER}
     files["EXPECTED.json"] = (json.dumps(expected, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
     return files, {"rows": len(rows), "first": rows[0]["entry"], "last": last, "fork_head_281": fork}
 

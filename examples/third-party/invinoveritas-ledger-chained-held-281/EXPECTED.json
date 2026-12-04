@@ -10,8 +10,8 @@
   "kept_by": "HORIZON SHIELD's evidence copy (see README.md); not in this folder"
  },
  "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
- "option": "--expect-prefix-head HEX[@N] (proposed in issue 37; not in conformance.py yet)",
- "entry_numbers": "the chain starts at entry 40, so counting rows gives 242 where the entry number is 281; N in HEX@N is the entry number",
+ "option": "--expect-prefix-head HEX[@N] (VLC-1 1.4.12-draft, EXT-036, issue 37). N is a length in records.",
+ "entry_numbers": "the chain starts at entry 40, so length L ends at entry L + 39: the head at entry 281 is the running head at length 242, the N these cases pass",
  "rows": "export-303.jsonl: one row per chained entry of the listing, {class: ledger-entry, entry, content_hash, prev_head_hash, head_hash} from its chain block; entry 40's prev_head_hash_note is not in the row",
  "chain_rule": "head_hash = sha256(content_hash + '|' + prev_head_hash); entry 40 links to sha256('invinoveritas-ledger-genesis:before-entry-40')",
  "cases": [
@@ -24,17 +24,18 @@
    "listing_sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
    "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
    "held": "head_281",
-   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c@281",
+   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c@242",
    "expect": "pass",
-   "matched_at": 281,
+   "matched_at": 242,
    "anchored_by_held_value": [
-    40,
-    281
+    1,
+    242
    ],
    "chain_consistent_only": [
-    282,
-    303
+    243,
+    264
    ],
+   "entries": "entries 40 to 281 are anchored by the held value; entries 282 to 303 are chain-consistent only",
    "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
@@ -48,15 +49,16 @@
    "held": "head_281",
    "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
    "expect": "pass",
-   "matched_at": 281,
+   "matched_at": 242,
    "anchored_by_held_value": [
-    40,
-    281
+    1,
+    242
    ],
    "chain_consistent_only": [
-    282,
-    303
+    243,
+    264
    ],
+   "entries": "entries 40 to 281 are anchored by the held value; entries 282 to 303 are chain-consistent only",
    "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
@@ -68,17 +70,18 @@
    "listing_sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
    "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
    "held": "head_281",
-   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c@281",
+   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c@242",
    "expect": "pass",
-   "matched_at": 281,
+   "matched_at": 242,
    "anchored_by_held_value": [
-    40,
-    281
+    1,
+    242
    ],
    "chain_consistent_only": [
-    282,
-    303
+    243,
+    264
    ],
+   "entries": "entries 40 to 281 are anchored by the held value; entries 282 to 303 are chain-consistent only",
    "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
@@ -90,9 +93,9 @@
    "listing_sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
    "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
    "held": "head_281",
-   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c@281",
+   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c@242",
    "expect": "fail",
-   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)",
+   "failure": "no prefix produces the held value 1659a3bdc027ac29... at length 242: the log was rewritten at or below the held length, or it is a different log",
    "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
@@ -106,7 +109,7 @@
    "held": "head_281",
    "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
    "expect": "fail",
-   "failure": "no prefix produces the held value",
+   "failure": "no prefix produces the held value 1659a3bdc027ac29... at any length: the log was rewritten at or below the held length, or it is a different log",
    "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
@@ -118,9 +121,9 @@
    "listing_sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
    "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
    "held": "head_281",
-   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c@281",
+   "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c@242",
    "expect": "fail",
-   "failure": "truncated below the held length",
+   "failure": "truncated below the held length: the value was held at length 242 and the export holds 241 record(s)",
    "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
@@ -134,7 +137,7 @@
    "held": "head_281",
    "arg": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
    "expect": "fail",
-   "failure": "no prefix produces the held value",
+   "failure": "no prefix produces the held value 1659a3bdc027ac29... at any length: the log was rewritten at or below the held length, or it is a different log",
    "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
@@ -146,9 +149,9 @@
    "listing_sha256": "7fc577b8170a7367aa19c8cc42ab5f56311442135c8864181071d4a980f5be3b",
    "held_head_281": "1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c",
    "held": "fork_head_281",
-   "arg": "822411d02656b1f21b0ae082b20e8fddc6d18447c843cd08151ea1256b24e980@281",
+   "arg": "822411d02656b1f21b0ae082b20e8fddc6d18447c843cd08151ea1256b24e980@242",
    "expect": "fail",
-   "failure": "no prefix produces the held value (rewritten at or below the held length, or a different log)",
+   "failure": "no prefix produces the held value 822411d02656b1f2... at length 242: the log was rewritten at or below the held length, or it is a different log",
    "adapter": "adapters/invinoveritas-ledger-live.json"
   },
   {
@@ -162,9 +165,9 @@
    "held": "other_log_head",
    "arg": "70aa3d96221d4c250f3b5150eccfad9a60ca94a364408eb64d3ab10686aeb9e4",
    "expect": "fail",
-   "failure": "no prefix produces the held value",
+   "failure": "no prefix produces the held value 70aa3d96221d4c25... at any length: the log was rewritten at or below the held length, or it is a different log",
    "adapter": "adapters/invinoveritas-ledger-live.json"
   }
  ],
- "not_run": "the option is not in conformance.py yet, so no case has been run as written; the verdicts are what the design in issue 37 says they should be, read for a head-only chain. The structural side was checked with conformance.py 1.4.11-draft at 37c2a9f, unchanged: under adapters/invinoveritas-ledger-live.json all four exports report VLC-L1-1 ok and stop at L0 on VLC-L1-3, because the rows carry no chain-head record."
+ "run": "every case was run as written with conformance.py 1.4.12-draft at a3fa8c2 under adapters/invinoveritas-ledger-live.json: every verdict, matched_at, anchored_by_held_value and chain_consistent_only is as stated here, and each failure is the sentence the checker prints for VLC-L1-1. The prefix verdict is VLC-L1-1's. With or without the option, every export grades structural L0 on VLC-L1-3, because the rows carry no chain-head record."
 }
