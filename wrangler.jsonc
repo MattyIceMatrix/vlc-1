@@ -1,5 +1,10 @@
 // Deploys the public VLC-1 page (docs/index.html) as a static Worker.
 // Cloudflare Workers Builds runs `npx wrangler deploy` on every push to main.
+// On every other branch it runs `npx wrangler versions upload` (set in the
+// dashboard, 2026-12-04): the version is uploaded and nothing is deployed.
+// Before that date the branch command was `npx wrangler preview`, which needs
+// a `previews` block this file does not have, so every same-repo branch PR
+// showed a failed "Workers Builds: vlc-1" check while main passed.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "vlc-1",
