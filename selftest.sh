@@ -1359,6 +1359,35 @@ for ad in ("adapters/jidec-ledger-chained-ordinal.json", "adapters/jidec-ledger-
             bad += 1
 sys.exit(1 if bad else 0)
 PYP
+python3 - <<'PYV' && ok "all 9 cases of the other direction (invinoveritas against its head held by JIDEC, PR 39): verdict, matched length, ranges and failure sentence" || bad "the --expect-prefix-head cases in examples/third-party/invinoveritas-ledger-chained-held-281 do not hold"
+import json, subprocess, sys
+D = "examples/third-party/invinoveritas-ledger-chained-held-281/"
+cases = json.load(open(D + "EXPECTED.json"))["cases"]
+assert len(cases) == 9
+bad = 0
+for c in cases:
+    r = subprocess.run([sys.executable, "./conformance.py", "--log", D + c["export"], "--adapter",
+                        "adapters/invinoveritas-ledger-live.json", "--expect-prefix-head", c["arg"], "--json"],
+                       capture_output=True, text=True)
+    d = json.loads(r.stdout)
+    q = d["requirements"]["VLC-L1-1"]
+    got = "pass" if q["status"] == "PASS" else "fail"
+    pr = d["anchors"]["prefix_head"]
+    if got != c["expect"]:
+        bad += 1
+    elif got == "pass" and (pr["matched_at"], pr["anchored_by_held_value"], pr["chain_consistent_only"]) != \
+            (c["matched_at"], c["anchored_by_held_value"], c["chain_consistent_only"]):
+        bad += 1
+    elif got == "fail" and c["failure"] not in json.dumps(q):
+        bad += 1
+sys.exit(1 if bad else 0)
+PYV
+IV=examples/third-party/invinoveritas-ledger-chained-held-281
+IH=1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c
+# An entry number passed as a length: still a failure, and the failure says which length the value IS at.
+if $C --log $IV/export-303.jsonl --adapter adapters/invinoveritas-ledger-live.json --expect-prefix-head "$IH@281" 2>/dev/null | grep "VLC-L1-1" | grep -q "running head at length 242, not 281"; then ok "an entry number passed as a length fails and names the length the value is at"; else bad "a wrong length no longer names where the held value does match"; fi
+[ "$($C --log $IV/export-303.jsonl --adapter adapters/invinoveritas-ledger-live.json --expect-prefix-head "$IH@281" --json 2>/dev/null | python3 -c "import json,sys;print(json.load(sys.stdin)['requirements']['VLC-L1-1']['status'])")" = "FAIL" ] && ok "naming the right length in the message does not turn the failure into a pass" || bad "a wrong asserted length passed"
+
 JD=examples/third-party/jidec-ledger-chained-held-n417
 PM=2bd0370734df8672752f52b088df34c844712c6d05874abb32274f1a282370cf
 $C --log $JD/export-424.jsonl --adapter $JO --expect-prefix-head "$PM@417" 2>/dev/null | grep -q "NOT by the held value" && ok "a passing prefix anchor says the later records are not anchored by it" || bad "the report no longer states the limit of a prefix anchor"

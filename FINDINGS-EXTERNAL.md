@@ -1108,3 +1108,27 @@ as "obtained independently of the log". The option checks arithmetic. Where
 the value came from is the verifier's assertion, as with `--expect-head`.
 
 Not ported to the live checker.
+
+### EXT-036 — the other direction, 2026-12-04
+
+PR 39 supplied the reverse case: invinoveritas's ledger against its own signed
+head for entry 281, as the JIDEC ledger holds it in entry 423. Nine cases, all
+as stated under 1.4.12-draft, now in the self-test. Verified independently:
+the chain recomputes over 264 rows; the Nostr event's id and BIP-340 signature
+verify; and the JIDEC entry that holds the event has the same claim hash as
+entry 423 of the JIDEC export merged from PR 38, so the two directions are
+bound to each other inside this repository.
+
+Two things that review surfaced.
+
+**These exports grade L0.** The rows carry no end marker, so VLC-L1-3 fails
+with or without the option. The prefix verdict is VLC-L1-1's alone. An anchor
+that holds is not a level.
+
+**N is a count of records, and that is easy to get wrong.** This chain starts
+at entry 40, so the head at entry 281 is the head at length 242. Passing 281
+failed with "rewritten at or below the held length, or it is a different log",
+which is false and sends the reader the wrong way. It still fails; the message
+now adds where the value does match and that N is a count, not an entry
+number. Taking an entry number directly, where an adapter declares the field,
+is left open.

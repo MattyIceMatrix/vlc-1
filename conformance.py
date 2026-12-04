@@ -1124,9 +1124,19 @@ def _check_prefix_head(ctx, ad, body, heads, raws, end, link_field, ordn):
     """
     want_hex, n = ctx.expect_prefix
     total = len(body)
+    def elsewhere():
+        """A length was asserted and is wrong, but the value IS this log's head
+        at another length. Still a failure. The commonest cause is an entry
+        number passed as a length on a chain that does not start at 1
+        (reviewing PR 39: entry 281 is length 242), and "truncated" or
+        "rewritten" would send the reader the wrong way."""
+        other = [k for k in range(1, total + 1) if heads[k - 1].hex() == want_hex]
+        return (f". The value is this log's running head at length {other[0]}, not {n}: N is a count of "
+                f"records, not an entry number") if other else ""
+
     if n is not None and n > total:
         return (f"truncated below the held length: the value was held at length {n} and the export "
-                f"holds {total} record(s)")
+                f"holds {total} record(s)") + elsewhere()
 
     def marker_at(k):
         em = ad["integrity"].get("end_marker") or {}
@@ -1163,8 +1173,11 @@ def _check_prefix_head(ctx, ad, body, heads, raws, end, link_field, ordn):
                 break
     if hit is None:
         where = f"at length {n}" if n is not None else "at any length"
-        return (f"no prefix produces the held value {want_hex[:16]}... {where}: the log was rewritten at or "
-                f"below the held length, or it is a different log")
+        why = (f"no prefix produces the held value {want_hex[:16]}... {where}: the log was rewritten at or "
+               f"below the held length, or it is a different log")
+        if n is not None:
+            why += elsewhere()
+        return why
     ctx.prefix_result = {"value": want_hex, "requested_n": n, "matched_at": hit, "form": form,
                          "anchored_by_held_value": [1, hit],
                          "chain_consistent_only": [hit + 1, total] if hit < total else None}
