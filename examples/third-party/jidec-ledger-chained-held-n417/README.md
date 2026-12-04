@@ -1,6 +1,6 @@
 # JIDEC ledger: a head held at an earlier length (fixtures for issue #37)
 
-Fixtures for the proposed `--expect-prefix-head HEX[@N]`: the JIDEC ledger's export through n 424, graded against a
+Fixtures for `--expect-prefix-head HEX[@N]` (VLC-1 1.4.12-draft, EXT-036): the JIDEC ledger's export through n 424, graded against a
 value another public log signed when the JIDEC ledger stood at n 417. Adapter: `adapters/jidec-ledger-chained-ordinal.json`
 for every case (see Cases).
 
@@ -77,7 +77,8 @@ and `HEAD_SCHEMA` in `workers/hs-ledger/nenrin/survive-v0/verify_chain.py` (line
 
 ## Cases
 
-Marker-form cases carry `@N`, as the design requires. Every case names `adapters/jidec-ledger-chained-ordinal.json`
+Marker-form cases carry `@N`, as the option requires. N is a length in records; the JIDEC ledger numbers its entries
+from 1, so here the length is also the entry number n. Every case names `adapters/jidec-ledger-chained-ordinal.json`
 (VLC-1 1.4.10-draft, EXT-035), the variant that declares the ledger's `n` as its ordinal. Under
 `adapters/jidec-ledger-chained.json`, which declares none, every verdict is the same except F8, which passes at 417.
 
@@ -96,6 +97,9 @@ Marker-form cases carry `@N`, as the design requires. Every case names `adapters
 | F6 | `export-424.jsonl` | a fork's marker at 417 (the marker `export-424-rewritten-at-417.jsonl` gives at 417)@417 | fail VLC-L1-1: no prefix produces the held value |
 | F7 | `export-424.jsonl` | invinoveritas's own head 281 (`1659a3bd…ad8c`, kept in JIDEC entry 423) | fail VLC-L1-1: no prefix produces the held value |
 | F8 | `export-424-without-420.jsonl` | marker 2bd03707…@417 | fail VLC-L1-1: record 419 carries n 421 where 420 is expected, although the held value matches the prefix at 417 |
+
+Each failure in `EXPECTED.json` is the full sentence `conformance.py` 1.4.12-draft prints for VLC-L1-1; the table
+shortens them.
 
 P1 and P4 hold for records 1 to 417 only: records 418 to 424 are chain-consistent and bound only by the log's own end
 marker. P4 is the control that keeps the report saying so, because the rewrite at 418 is invisible to a value held at
@@ -124,15 +128,17 @@ recompute, lines 1 to 417 are those of `export-424.jsonl` byte for byte, and the
 n 423; every export but `export-424-without-420.jsonl` has no break at all. Both files are byte for byte the ones a
 separate script builds.
 
-Run unchanged on every export: `conformance.py` 1.4.11-draft at `37c2a9f`. Under
-`adapters/jidec-ledger-chained-ordinal.json` all six grade structural L1 except `export-424-without-420.jsonl`, which
-fails VLC-L1-1 ("record 419 carries n 421 where 420 is expected"). Under `adapters/jidec-ledger-chained.json` all six
-grade L1, the renumbered file included. Before 1.4.10-draft the unchanged checker gave `export-424-without-420.jsonl`
-and `export-424.jsonl` the same report (EXT-035).
+Run as written: every case, with `conformance.py` 1.4.12-draft at `a3fa8c2`, under both adapters. Under
+`adapters/jidec-ledger-chained-ordinal.json` every verdict, matched length and anchored / chain-consistent-only range is
+as `EXPECTED.json` states, and each failure is the sentence the checker prints. Under `adapters/jidec-ledger-chained.json`
+the same holds except F8, which passes at 417. `selftest.sh` runs all thirteen under both adapters.
 
-Not run: any case as written, because `--expect-prefix-head` is not in `conformance.py` yet. The verdicts in
-`EXPECTED.json` are what the design in #37 says they should be, for your checker to confirm or correct. These files are
-third-party examples with stated expectations until the option lands.
+Run without the option, on every export, with the same checker: under `adapters/jidec-ledger-chained-ordinal.json` all six
+grade structural L1 except `export-424-without-420.jsonl`, which fails VLC-L1-1 ("record 419 carries n 421 where 420 is
+expected"). Under `adapters/jidec-ledger-chained.json` all six grade L1, the renumbered file included. Before
+1.4.10-draft the unchanged checker gave `export-424-without-420.jsonl` and `export-424.jsonl` the same report (EXT-035).
+
+These files are a third-party example with stated expectations; since 1.4.12-draft the checker confirms every one.
 
 The same cases in the other direction (invinoveritas's export against its head 281 as JIDEC entry 423 holds it) are
 proposed in #39, with its operator's agreement.
