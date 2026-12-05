@@ -28,6 +28,11 @@ operator; the rest are independent producers scored by this project, **not confi
 - **Bifrost** fixed an unauthenticated log delete upstream (maximhq/bifrost PR #7913, from issue #7769) after it was
   reported from a VLC-1 scoring run.
 - The OpenShell finding is linked to NVIDIA/OpenShell #3817.
+- **agentgateway** closed the report as completed (agentgateway/agentgateway issue #3710): a maintainer
+  first explained that hiding the reason from the client is intended and that the internal error
+  message probably should not hide it, then on 2026-10-26 marked the issue "fixed by" their pull
+  request #2162. Read from the issue thread on 2026-12-05. This project has not re-run the capture
+  against a release carrying the fix, so the published score for 1.5.0 stands as it was.
 
 ## What this does not show
 
