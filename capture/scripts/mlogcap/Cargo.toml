@@ -1,0 +1,14 @@
+# mlogcap -- capture harness for moss-piglet/metamorphic-log (see src/main.rs).
+# Built only on a GitHub-hosted runner by capture/scripts/metamorphic-log.sh, which
+# checks the library out at a pinned commit next to this crate and copies the
+# library's own Cargo.lock here first, so its dependencies resolve to the versions
+# its authors locked.
+[package]
+name = "mlogcap"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+metamorphic-log = { path = "../metamorphic-log-src" }
+metamorphic-crypto = "0.11.0"
