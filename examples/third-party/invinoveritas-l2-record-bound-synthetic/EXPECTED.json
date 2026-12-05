@@ -1,0 +1,142 @@
+{
+  "trail-counts-both.jsonl (negative-control adapter)": {
+    "fails": [
+      "VLC-L2-3",
+      "VLC-L3-1a",
+      "VLC-L3-6",
+      "VLC-L4-1",
+      "VLC-L5-1",
+      "VLC-L5-3",
+      "VLC-L5-4",
+      "VLC-L5-5",
+      "VLC-L5-6"
+    ],
+    "structural_level": 1
+  },
+  "trail-counts-edited.jsonl": {
+    "fails": [
+      "VLC-L1-1"
+    ],
+    "structural_level": 0
+  },
+  "trail-counts-on-line.jsonl": {
+    "fails": [
+      "VLC-L1-1",
+      "VLC-L2-2",
+      "VLC-L2-5",
+      "VLC-L2-6",
+      "VLC-L3-1a",
+      "VLC-L3-6",
+      "VLC-L4-1",
+      "VLC-L5-1",
+      "VLC-L5-3",
+      "VLC-L5-4",
+      "VLC-L5-5",
+      "VLC-L5-6"
+    ],
+    "structural_level": 0
+  },
+  "trail-hidden-drop.jsonl": {
+    "fails": [
+      "VLC-L2-2",
+      "VLC-L2-5",
+      "VLC-L2-6",
+      "VLC-L3-1a",
+      "VLC-L3-6",
+      "VLC-L4-1",
+      "VLC-L5-1",
+      "VLC-L5-3",
+      "VLC-L5-4",
+      "VLC-L5-5",
+      "VLC-L5-6"
+    ],
+    "structural_level": 1
+  },
+  "trail-line-numbers-changed.jsonl": {
+    "fails": [
+      "VLC-L3-1a",
+      "VLC-L3-6",
+      "VLC-L4-1",
+      "VLC-L5-1",
+      "VLC-L5-3",
+      "VLC-L5-4",
+      "VLC-L5-5",
+      "VLC-L5-6"
+    ],
+    "structural_level": 2
+  },
+  "trail-no-bytes.jsonl": {
+    "fails": [
+      "VLC-L2-1",
+      "VLC-L2-2",
+      "VLC-L2-5",
+      "VLC-L3-1a",
+      "VLC-L3-6",
+      "VLC-L4-1",
+      "VLC-L5-1",
+      "VLC-L5-3",
+      "VLC-L5-4",
+      "VLC-L5-5",
+      "VLC-L5-6"
+    ],
+    "structural_level": 1
+  },
+  "trail-tail-gap.jsonl": {
+    "fails": [
+      "VLC-L2-2",
+      "VLC-L2-5",
+      "VLC-L2-6",
+      "VLC-L3-1a",
+      "VLC-L3-6",
+      "VLC-L4-1",
+      "VLC-L5-1",
+      "VLC-L5-3",
+      "VLC-L5-4",
+      "VLC-L5-5",
+      "VLC-L5-6"
+    ],
+    "structural_level": 1
+  },
+  "trail-tail.jsonl": {
+    "fails": [
+      "VLC-L3-1a",
+      "VLC-L3-6",
+      "VLC-L4-1",
+      "VLC-L5-1",
+      "VLC-L5-3",
+      "VLC-L5-4",
+      "VLC-L5-5",
+      "VLC-L5-6"
+    ],
+    "structural_level": 2
+  },
+  "trail-undercount.jsonl": {
+    "fails": [
+      "VLC-L2-2",
+      "VLC-L2-5",
+      "VLC-L2-6",
+      "VLC-L3-1a",
+      "VLC-L3-6",
+      "VLC-L4-1",
+      "VLC-L5-1",
+      "VLC-L5-3",
+      "VLC-L5-4",
+      "VLC-L5-5",
+      "VLC-L5-6"
+    ],
+    "structural_level": 1
+  },
+  "trail.jsonl": {
+    "fails": [
+      "VLC-L3-1a",
+      "VLC-L3-6",
+      "VLC-L4-1",
+      "VLC-L5-1",
+      "VLC-L5-3",
+      "VLC-L5-4",
+      "VLC-L5-5",
+      "VLC-L5-6"
+    ],
+    "structural_level": 2
+  }
+}

@@ -1215,6 +1215,28 @@ case "$R21" in
   *) bad "jidec-l2-real-shape-synthetic: $R21" ;;
 esac
 
+# 1.4.13-draft, EXT-037: record binding under sha256-hex-join, and VLC-L2-3
+# earning its pass there. Synthetic, in the invinoveritas ledger's chain shape;
+# ten cases, each asserted by the script.
+R21B=$(python3 examples/third-party/invinoveritas-l2-record-bound-synthetic/build_and_check.py 2>&1 | tr -d '\r' | tail -1) || true
+case "$R21B" in
+  "all ten verdicts as expected") ok "record binding under sha256-hex-join: honest L2, undercount, hidden drop, tail gap, edited bytes, counts on the line, line numbers changed, no bytes, counts read from the line (EXT-037)" ;;
+  *) bad "invinoveritas-l2-record-bound-synthetic: $R21B" ;;
+esac
+python3 - <<'PYX' && ok "record_binding under sha256-hex-join is refused unless the digest is the content field" || bad "a record binding with an unhashed digest was accepted under sha256-hex-join"
+import json, sys, tempfile, os
+sys.path.insert(0, ".")
+from conformance import check
+ad = json.load(open("adapters/invinoveritas-ledger-l2.json"))
+ad["record_binding"]["digest_field"] = "some_other_digest"
+p = os.path.join(tempfile.mkdtemp(), "a.json"); json.dump(ad, open(p, "w"))
+try:
+    check("examples/third-party/invinoveritas-l2-record-bound-synthetic/trail.jsonl", p)
+except Exception as e:
+    sys.exit(0 if "content_field" in str(e) else 1)
+sys.exit(1)
+PYX
+
 hr
 echo "22. TAMPER CAMPAIGN -- every systematic edit, with and without the held head (tools/tamper_campaign.py)"
 # Delete / swap / duplicate / edit / truncate every record, and the same resealed with this checker's own

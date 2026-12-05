@@ -1132,3 +1132,58 @@ which is false and sends the reader the wrong way. It still fails; the message
 now adds where the value does match and that N is a count, not an entry
 number. Taking an entry number directly, where an adapter declares the field,
 is left open.
+
+## EXT-037 — a declaration outside the hash was reported as bound
+
+Found by the maintainer on 2026-12-05 while building the L2 adapter promised
+to the invinoveritas ledger's operator on PR 3. Not externally reported; filed
+here because it concerns a third party's chain type and was disclosed to them
+on that thread the same day.
+
+`sha256-hex-join` hashes the previous head and one field, the content digest:
+`head_hash = sha256(content_hash + "|" + prev_head_hash)`. A window
+declaration's interval and counts, written on the export line, are covered by
+nothing. VLC-L2-3 asks whether the declaration is integrity-bound, and in
+windowed mode the test was that each declaration record carries a hash. Under
+this mechanism every record does, so the requirement passed with the counts
+unbound.
+
+**No wrong level was issued.** No adapter combined this mechanism with
+windowed declarations, and a separate rule (every interior record must be the
+link class, because the class is unhashed too) already refused such a log at
+VLC-L1-1. The pass was unearned all the same, and it would have become a wrong
+L2 the day that rule was relaxed.
+
+Closed in 1.4.13-draft, in two parts.
+
+- VLC-L2-3 now fails under this mechanism unless the interval and counts are
+  read from the bound record. The failure names the fields read from the line.
+- Record binding is defined for this mechanism when the digest field is the
+  content field. The ledger's published recipe makes that possible without any
+  change to its chain: `content_hash` is the SHA-256 of
+  `json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(",", ":"))`,
+  so an export that carries that string lets the checker verify the bytes and
+  read the declaration from them.
+
+A correction to what was first posted on PR 3: that comment said the operator
+would need to publish the recipe or carry the bytes. The recipe is already
+published in `chain_spec`; the bytes can be added by whoever builds the export.
+The only thing that has to come from the operator is the checkpoint entry
+itself.
+
+Worked example, synthetic and not endorsed by the operator:
+`examples/third-party/invinoveritas-l2-record-bound-synthetic/`, ten cases,
+in the self-test. Honest two-window and honest-with-tail reach structural L2;
+an undercounted window, an in-window removal and a tail gap do not; changed
+checkpoint bytes are refused at the binding; counts written only on the line
+fail; the same chain exported without bytes grades L1 as it does today.
+
+**The numbering, closed the same day.** As first written the adapter read the
+entry number from the export line, which the hash does not cover, and said so.
+The operator replied on PR 3 within the hour: every chained entry's record has
+an `entry` member, covered by `content_hash`, equal to the entry number
+(checked by them at entries 40, 45, 100 and 300). The adapter now reads
+`@record.entry`. A tenth case changes every line's number and leaves the
+records alone; the grade does not move. The operator also accepted the
+proposed schema name and field names. On the log alone the whole file is still
+re-derivable, as at L1.
