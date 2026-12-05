@@ -1,0 +1,14 @@
+{"buffer":"bounded-queue-8192","class":"EPOCH_START","hash":"172c95df0ee79a76572ccccefc305cfdff15d202d4fd73b0a7b4758a28279067","on_full":"drop_counted","producer":"synthetic-agent/0.1","synthetic":true}
+{"class":"tool_call","hash":"bec8e43bbb332aaa61eb6eb320a51fb58d15007d4bf6669a3146ef5244c74649","seq":0,"tool":"read_file","ts":1790000000,"verdict":"allow"}
+{"class":"tool_call","hash":"177370719339a24d4642552f622944be8cc698e5e38c0602d4024e375217362f","seq":1,"tool":"read_file","ts":1790000002,"verdict":"allow"}
+{"class":"tool_call","hash":"947f7276d60c2f77471a842c2787932711ac5f6a40bde135e03259c22390100c","seq":2,"tool":"read_file","ts":1790000004,"verdict":"allow"}
+{"class":"tool_call","hash":"680c8734ba673208161a34a0137e3907526c6f3e705baebfe3288892c9879691","seq":3,"tool":"read_file","ts":1790000006,"verdict":"allow"}
+{"class":"tool_call","hash":"e374a9980fa0d65c7608c1cd646eba8422b0ab9308b0f60c56cf009891cc8cf6","seq":4,"tool":"search","ts":1790000008,"verdict":"allow"}
+{"class":"tool_call","hash":"f959f1e487218ba5e018a590194202b6f3ce2193856dc1288bff2b391b7ddc95","seq":5,"tool":"write_file","ts":1790000010,"verdict":"allow"}
+{"class":"tool_call","hash":"ebbb36af2cd231b2cfaa62908f61d783a33dd9204e163ce14b463871ab0681e0","seq":6,"tool":"summarise","ts":1790000012,"verdict":"allow"}
+{"class":"tool_call","hash":"83977b7d1d831a60bca11b5dd7b38177dea4197f82493b159586be01d06e77b2","seq":7,"tool":"read_file","ts":1790000014,"verdict":"allow"}
+{"class":"tool_call","hash":"eb7077cc6113139421fce04f299e7c6e148b044b6fad9c850b7bc5564918f133","seq":8,"tool":"read_file","ts":1790000016,"verdict":"allow"}
+{"class":"tool_call","hash":"82b89ecb4f65937204d7a99f4e459ba475e79db67d12ff4b0aaf133e12e76ef7","seq":9,"tool":"summarise","ts":1790000018,"verdict":"allow"}
+{"class":"tool_call","hash":"9be4435ae43494e6c167d163f9fccf2216c4f55aa71d9e6402809a9baa8fb01a","seq":10,"tool":"search","ts":1790000020,"verdict":"allow"}
+{"class":"tool_call","hash":"76d516a9f4b6b29c35024dd797b1d8168716f6b90f0dff1eb83fb775ebd002d0","seq":11,"tool":"read_file","ts":1790000022,"verdict":"allow"}
+{"class":"END","hash":"c7e0a24e04a635ef09a69d85e9a93073e97b6b26dd29aaf22d0f1431699333d1","head":"76d516a9f4b6b29c35024dd797b1d8168716f6b90f0dff1eb83fb775ebd002d0","lost_total":0,"records":12}

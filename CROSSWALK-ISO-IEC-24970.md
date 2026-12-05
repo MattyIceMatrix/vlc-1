@@ -74,7 +74,7 @@ A producer does not change its log format to be scored. It writes an adapter
 | `policy` | the digest of the monitoring or oversight rule set, if recorded per decision |
 | `independence` | where the log is held relative to the AI system that writes it |
 
-The 25 adapters in `adapters/`, for formats scored from public documentation and
+The adapters in `adapters/` (30 on 5 December 2026), for formats scored from public documentation and
 from live captures, show the pattern (`THIRD-PARTY.md`).
 
 ## Questions the FDIS text would settle

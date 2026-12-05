@@ -11,6 +11,12 @@
     "run_worker_first": ["/api/*"]
   },
   "workers_dev": true,
+  // 2026-12-05, additive: Workers Builds runs `npx wrangler preview` on every
+  // branch other than main, and that command refuses to run without this
+  // block, so every pull request showed a failed "Workers Builds: vlc-1"
+  // check. It is empty on purpose: a preview does not inherit the mail or
+  // signup bindings below, so a branch preview cannot send email.
+  "previews": {},
   // 2026-11-25, additive: outbound mail via Cloudflare Email Sending
   // (sending domain mail.moore-labs.com, onboarded in the dashboard).
   // Used for double opt-in confirmations and operator notifications.

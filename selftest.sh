@@ -1435,6 +1435,23 @@ PYQ
 if $C --log examples/L0-plain.jsonl --adapter adapters/tessera-live.json --expect-prefix-head "$PM" >/dev/null 2>&1; then bad "merkle-tlog accepted --expect-prefix-head"; else ok "under merkle-tlog the option is refused and points at --expect-root"; fi
 
 hr
+echo "23. BEHAVIOUR BASELINE -- a companion tool, not a level: an intact log of an agent that has drifted (tools/behaviour_baseline.py)"
+# Synthetic. The drifting run uses only actions the approved runs contain, every one allowed, and its log
+# grades exactly as theirs do. The tool must say OUTSIDE_BASELINE for it, WITHIN_BASELINE for an unchanged
+# run, and must refuse any verdict over a log that fails the checker.
+R23=$(python3 examples/behaviour-baseline-synthetic/build_and_check.py 2>&1 | tr -d '\r') || true
+case "$R23" in
+  *"all nine verdicts as expected"*) ok "nine synthetic cases: unchanged, drifted inside approval, new action, refusals, order, cut log, too short, half length, one baseline run" ;;
+  *) bad "the behaviour-baseline cases do not hold: $(printf '%s' "$R23" | tail -1)" ;;
+esac
+BB=examples/behaviour-baseline-synthetic
+RC23=0
+python3 tools/behaviour_baseline.py --adapter adapters/generic-appjsonl.json --baseline $BB/baseline-1.jsonl $BB/baseline-2.jsonl $BB/baseline-3.jsonl --candidate $BB/candidate-drifting-inside-approval.jsonl --action-fields tool --decision-field verdict >/dev/null 2>&1 || RC23=$?; [ "$RC23" = 1 ] && ok "exit 1 for a run outside its baseline" || bad "the drifting run did not exit 1"
+RC23=0
+python3 tools/behaviour_baseline.py --adapter adapters/generic-appjsonl.json --baseline $BB/baseline-1.jsonl $BB/baseline-2.jsonl $BB/baseline-3.jsonl --candidate $BB/candidate-record-removed.jsonl --action-fields tool --decision-field verdict >/dev/null 2>&1 || RC23=$?; [ "$RC23" = 2 ] && ok "exit 2, no verdict, over a log the checker fails: the record is the floor" || bad "a behaviour verdict was given over a broken log"
+git diff --quiet -- $BB 2>/dev/null && ok "the committed synthetic logs are exactly what the builder writes" || bad "the builder no longer reproduces the committed synthetic logs"
+
+hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
 exit $FAIL

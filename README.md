@@ -200,6 +200,15 @@ python3 witness/reconcile.py \
   --scope   witness/scope-demo.json
 ```
 
+## A complete log of an agent that has changed (added 2026-12-05)
+
+A log can be complete and unedited while the agent that wrote it has drifted:
+every action permitted, nothing missing, and a different mix of work from the
+one that was approved. VLC-1 does not measure that. A draft companion tool,
+`tools/behaviour_baseline.py`, compares a run against approved runs and refuses
+to give any verdict over a log that fails the checker. It is not a conformance
+level. → [**BEHAVIOUR-BASELINE.md**](BEHAVIOUR-BASELINE.md)
+
 ## Scoring other people's logs
 
 [`THIRD-PARTY.md`](THIRD-PARTY.md) scores eight formats. Six are scored from their
