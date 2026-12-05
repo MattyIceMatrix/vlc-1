@@ -1,0 +1,238 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+$ git clone -q https://github.com/moss-piglet/metamorphic-log /tmp/tmp.1Pmf5S5me9/metamorphic-log-src
+[exit 0]
+$ git -C /tmp/tmp.1Pmf5S5me9/metamorphic-log-src checkout -q c4217f8
+[exit 0]
+library commit: c4217f8dc105308a871984349ee57a54c7855b77 2026-08-05T16:55:44-04:00 poprf: oblivious CONIKS index derivation via RFC 9497 (0.5.0) (#45)
+version = "0.5.0"
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded argon2 v0.5.3
+  Downloaded aes v0.9.1
+  Downloaded generic-array v0.14.7
+  Downloaded aead v0.6.1
+  Downloaded version_check v0.9.5
+  Downloaded cpufeatures v0.2.17
+  Downloaded autocfg v1.5.1
+  Downloaded der v0.8.0
+  Downloaded ctutils v0.4.2
+  Downloaded x25519-dalek v2.0.1
+  Downloaded cmov v0.5.4
+  Downloaded zeroize v1.9.0
+  Downloaded zeroize_derive v1.5.0
+  Downloaded ghash v0.6.0
+  Downloaded opaque-debug v0.3.1
+  Downloaded ml-dsa v0.1.1
+  Downloaded spki v0.8.0
+  Downloaded digest v0.11.3
+  Downloaded x448 v0.14.0-pre.12
+  Downloaded inout v0.1.4
+  Downloaded ed25519-dalek v2.2.0
+  Downloaded block-buffer v0.12.1
+  Downloaded block-buffer v0.10.4
+  Downloaded thiserror v2.0.18
+  Downloaded keccak v0.2.0
+  Downloaded const-oid v0.9.6
+  Downloaded serdect v0.4.3
+  Downloaded spki v0.7.3
+  Downloaded digest v0.10.7
+  Downloaded ecdsa v0.17.0-rc.22
+  Downloaded getrandom v0.4.3
+  Downloaded num-traits v0.2.19
+  Downloaded polyval v0.7.1
+  Downloaded cpufeatures v0.3.0
+  Downloaded serde v1.0.228
+  Downloaded ed25519 v2.2.3
+  Downloaded primefield v0.14.0
+  Downloaded quote v1.0.46
+  Downloaded serde_derive v1.0.228
+  Downloaded ed448-goldilocks v0.14.0-pre.15
+  Downloaded hkdf v0.13.0
+  Downloaded sha3 v0.11.0
+  Downloaded syn v2.0.118
+  Downloaded thiserror-impl v2.0.18
+  Downloaded subtle v2.6.1
+  Downloaded base64ct v1.8.3
+  Downloaded group v0.14.0
+  Downloaded cfg-if v1.0.4
+  Downloaded signature v3.0.0
+  Downloaded sec1 v0.8.1
+  Downloaded hybrid-array v0.4.12
+  Downloaded crypto_secretbox v0.1.1
+  Downloaded crypto-common v0.1.7
+  Downloaded p256 v0.14.0-rc.14
+  Downloaded rand_core v0.6.4
+  Downloaded inout v0.2.2
+  Downloaded universal-hash v0.5.1
+  Downloaded primeorder v0.14.0-rc.14
+  Downloaded hash2curve v0.14.0
+  Downloaded sha2 v0.10.9
+  Downloaded password-hash v0.5.0
+  Downloaded base16ct v1.0.0
+  Downloaded rustc_version v0.4.1
+  Downloaded crypto_box v0.9.1
+  Downloaded ff v0.14.0
+  Downloaded aes-gcm v0.11.0
+  Downloaded const-oid v0.10.2
+  Downloaded base64 v0.22.1
+  Downloaded getrandom v0.2.17
+  Downloaded pkcs8 v0.11.0
+  Downloaded salsa20 v0.10.2
+  Downloaded sha2 v0.11.0
+  Downloaded sponge-cursor v0.1.0
+  Downloaded der v0.7.10
+  Downloaded module-lattice v0.2.3
+  Downloaded poly1305 v0.8.0
+  Downloaded crypto-bigint v0.7.5
+  Downloaded cipher v0.5.2
+  Downloaded p521 v0.14.0-rc.14
+  Downloaded curve25519-dalek-derive v0.1.1
+  Downloaded libc v0.2.186
+  Downloaded aead v0.5.2
+  Downloaded shake v0.1.0
+  Downloaded proc-macro2 v1.0.106
+  Downloaded cipher v0.4.4
+  Downloaded ctr v0.10.1
+  Downloaded rfc6979 v0.6.0-pre.0
+  Downloaded ed448 v0.5.0
+  Downloaded semver v1.0.28
+  Downloaded metamorphic-crypto v0.11.0
+  Downloaded hmac v0.13.0
+  Downloaded typenum v1.20.1
+  Downloaded unicode-ident v1.0.24
+  Downloaded crypto-common v0.2.2
+  Downloaded elliptic-curve v0.14.0
+  Downloaded curve25519-dalek v4.1.3
+  Downloaded signature v2.2.0
+  Downloaded kem v0.3.0
+  Downloaded cpubits v0.1.1
+  Downloaded serde_core v1.0.228
+  Downloaded blake2 v0.10.6
+  Downloaded rand_core v0.10.1
+  Downloaded universal-hash v0.6.1
+  Downloaded ml-kem v0.3.2
+  Downloaded pkcs8 v0.10.2
+   Compiling proc-macro2 v1.0.106
+   Compiling quote v1.0.46
+   Compiling unicode-ident v1.0.24
+   Compiling typenum v1.20.1
+   Compiling libc v0.2.186
+   Compiling cfg-if v1.0.4
+   Compiling subtle v2.6.1
+   Compiling cmov v0.5.4
+   Compiling ctutils v0.4.2
+   Compiling rand_core v0.10.1
+   Compiling getrandom v0.4.3
+   Compiling const-oid v0.10.2
+   Compiling syn v2.0.118
+   Compiling version_check v0.9.5
+   Compiling autocfg v1.5.1
+   Compiling generic-array v0.14.7
+   Compiling getrandom v0.2.17
+   Compiling rand_core v0.6.4
+   Compiling cpubits v0.1.1
+   Compiling ff v0.14.0
+   Compiling base16ct v1.0.0
+   Compiling num-traits v0.2.19
+   Compiling group v0.14.0
+   Compiling cpufeatures v0.2.17
+   Compiling cpufeatures v0.3.0
+   Compiling semver v1.0.28
+   Compiling keccak v0.2.0
+   Compiling sponge-cursor v0.1.0
+   Compiling rustc_version v0.4.1
+   Compiling opaque-debug v0.3.1
+   Compiling thiserror v2.0.18
+   Compiling curve25519-dalek v4.1.3
+   Compiling signature v2.2.0
+   Compiling base64ct v1.8.3
+   Compiling ed25519 v2.2.3
+   Compiling base64 v0.22.1
+   Compiling password-hash v0.5.0
+   Compiling zeroize_derive v1.5.0
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling thiserror-impl v2.0.18
+   Compiling zeroize v1.9.0
+   Compiling hybrid-array v0.4.12
+   Compiling der v0.8.0
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling inout v0.1.4
+   Compiling digest v0.10.7
+   Compiling cipher v0.4.4
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling crypto-bigint v0.7.5
+   Compiling inout v0.2.2
+   Compiling digest v0.11.3
+   Compiling hmac v0.13.0
+   Compiling spki v0.8.0
+   Compiling pkcs8 v0.11.0
+   Compiling hkdf v0.13.0
+   Compiling sec1 v0.8.1
+   Compiling elliptic-curve v0.14.0
+   Compiling signature v3.0.0
+   Compiling primefield v0.14.0
+   Compiling rfc6979 v0.6.0-pre.0
+   Compiling shake v0.1.0
+   Compiling universal-hash v0.6.1
+   Compiling cipher v0.5.2
+   Compiling universal-hash v0.5.1
+   Compiling poly1305 v0.8.0
+   Compiling polyval v0.7.1
+   Compiling primeorder v0.14.0-rc.14
+   Compiling ecdsa v0.17.0-rc.22
+   Compiling hash2curve v0.14.0
+   Compiling ed448 v0.5.0
+   Compiling sha2 v0.11.0
+   Compiling salsa20 v0.10.2
+   Compiling module-lattice v0.2.3
+   Compiling aead v0.5.2
+   Compiling ed448-goldilocks v0.14.0-pre.15
+   Compiling crypto_secretbox v0.1.1
+   Compiling ghash v0.6.0
+   Compiling ctr v0.10.1
+   Compiling aes v0.9.1
+   Compiling sha3 v0.11.0
+   Compiling aead v0.6.1
+   Compiling kem v0.3.0
+   Compiling sha2 v0.10.9
+   Compiling blake2 v0.10.6
+   Compiling argon2 v0.5.3
+   Compiling ed25519-dalek v2.2.0
+   Compiling x448 v0.14.0-pre.12
+   Compiling ml-kem v0.3.2
+   Compiling aes-gcm v0.11.0
+   Compiling p256 v0.14.0-rc.14
+   Compiling p521 v0.14.0-rc.14
+   Compiling crypto_box v0.9.1
+   Compiling ml-dsa v0.1.1
+   Compiling x25519-dalek v2.0.1
+   Compiling metamorphic-crypto v0.11.0
+   Compiling metamorphic-log v0.5.0 (/tmp/tmp.1Pmf5S5me9/metamorphic-log-src)
+   Compiling mlogcap v0.1.0 (/tmp/tmp.1Pmf5S5me9/mlogcap)
+    Finished `release` profile [optimized] target(s) in 27.93s
+[mlogcap build exit 0]
+$ mlogcap build
+[exit 0]
+checkpoint.round1:
+vlc-1.capture/metamorphic-log-live
+3
+kzLkjzcovrz5fAsasQTav1D6Gdx32Y6mMJ/FOYrF4LU=
+
+— vlc-1.capture/metamorphic-log-live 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
+— vlc-1.capture/metamorphic-log-live kQ/zZwRpNZmpBllG21Nu8UKw/Q8W6mDYDMtC/oJ4GAOaFBzee4F2aYjKmFYJAWspVgCrbO2+860BjFF0NzKvUtLvhwc=
+checkpoint:
+vlc-1.capture/metamorphic-log-live
+6
+MBZPYi9FovxXktySorWCRNifA43eH1T6mrwyOhAYdAo=
+
+— vlc-1.capture/metamorphic-log-live bCZJWAJd7A5bErzObMPOPgiufbiiVDz8/vLFlVwQkXVKZX/xWk/+1cuWGdYQYvPv1RfYuCGRo/NUT6c9KY8nOwF5VkcD8cnPk6LnHi6F7HPctkeCWHewnG/chMZ0sQr8DSeb7rKzUssQ2xBp6QpVAeEVA8LzIoZoJol1GTmDqCL6JdI6mThgJoe5pNVgp8if3aDafHc5h+f23P8+ydB5+5daz3N9gTQM+VbPfje0TxvN4HsMc0v5QqB26ukrgAIlOG9CsYynl2yiodBWUa6Xvc9Jv4SPJvU6pWvgBaNzat1IgpQeerPwhJdGiKwQhjZudibXuOcnz3UpYRqu1AhbesOfh4RT0AS8/UrVa57GhZdsxCjdYJPGrFG1gJrErlTyAc5vHRgJfp8hdgtvQTlR4BwKC6Evz+bW3MK9uEWDn/n0ik/z9y03wYYRl3JypJCn8q3Fwddd2IGIEH721n5dYOieAJMUtYRmmF47pRJo+4lvo4NRMdlaCvh42VAG8HpCJiH0xtJ0dPSk3j4RDtiekfRaZSKJ9R9wiNC5TSf1bVn1jfGC3CT1iU84XBGP2WTw/1RhIsXRkkOOyqG6j5p6o8fsfMdy4p1lid89KJNFVzEzkXbBR93JWTNsyjTbI7eHDdwSdAdedEed9lZYccGIY5Ruf3qvfe+n53VTa+78yvz71DzlmfA7ZaG4TEGEFJPr9dTK/UFoHQ6xqner/PL8DUfJO4gXu7+AuC5iTjG55CaFpV1Z0ovlHhRQxdKF70nsMGVp35XIXwXgYplAq0YSGWWFgeYi0PxU/Xw4dg3Wg7ngUcWNH86eM1aHziSfxolkvj3AOKCM5KOgCPvWyalhpC3L8mlGP06CxND4J3Jq3B1/1XQRPHoOwP43oJzuSXSXPV+d+9PFORYDe5eFgpslX5ruFBe3IZxnnw1gV50KHdpipZLw/4TNF67Gj731knVd7b4y3ZEg1YDi4LkSTgRy4NuMq92/cktpgm4VkQJn+mMgoqNYT1563pgWFPsI/P2+vZbOtsky+NuNOeSxovXmamWSavuH2WLo1EquhLhuoZoFZ2PrvNt7/gEPC0WlJoFWOaYU9uKDzoBW/8+XuooPMtP0TrOp57iwzVeyiMCBllXKtL/0EXZ6TY1wYPgIFxSbXVyjxtUBQXRqQeqLAnPY9W3dKgnQfBxp4o2hy1lnYTBXUjIKtzmcvvxUeq/uolmMCUVu7ryw5N664l8fGhynCmKY5E8mIs2iRr9zHoI/c/Ay6Xu0N+rAiBVGWPCX5X1yqZO2KAu2NuIm4JmXpxX4TFxPF0dNxlplFdZ5AY67cQkD6twQY2O18sB5Hbsgj2p6wklrrTqWg7kg/r4TeDi6WohHyS/EGaoZP+h++bdZAZi9NbPbk0POwXh9YdW3ok1tLS4XWaTUJuzVjVEdPcD0vhOaZRO3s5PUzCcCJRfh9Ya1OKYWvBfoo7AejkWFfx+GpYkAiOa9u8IJ4EVO2JMwvhj23twtovmV/ltWCwaREiKBdU09EQ5IzCx+PEdipQjmeIoBVGXtgnC9D6LKniS+JTIQSpNkdHKJBkNr7Hwb15q4RXOwXecTcRDuDFxhsOzI5VIUUzGxdqK+/0RrPfZzAxzDIQAeMiXWkiv21TS+1N8vC4p/VX3fNzwTXTtbrP77hNfdWT8++qclnjpv37b6P3LUwoTIQTC48Uz1lyU008FhYtYU65fP/o8/nPEro+7UOCMrHrLx6d65lA87OLGaMv8AhC7W+uD4KHdo4FKoY/k9l/QjCs4F+NREAvp15Idmv1I8cRVi3XhEP/9NLB7tKCMHbCepTfNfZAjM36qF878iWlZOkqs2REVNaw4X41tXLqK7DU6xADw/2RrSkfJtbHJJrG/pob8AQ9CZYIbR9Q1cEgNGTHyAhSsrHBppapiMS7nKWXl/6G5oGP6azVYmg7c7CIY4DSTzJ1e8j0hw2Wm6eR63wz895jImTrKGYVAMRDMpfDNQ086M4N/aFfSeNyw1kbI0DRKmOrkXHzRWxS+w0bkn4X7gmBQgFCrxAylBdleKiZ51TKLbr8ZQu7I+g/TjpdNUhF1YELoxJg90doBHzP2z+TU+8TkaqQp1NLNOVJRyAM+cou7GJoY+sOUh9Behb5WLM0x8eTWA7qMlCXZCilV96EhJZVlvKzFDb96TGrlW1JXvBxbbjRkcpRw34x5WYEhiI+borPgL+MF3jzB7awwsV41w06L07GGrEV6Dn+D1mjObmFYEhhd6+opcgJaAcCATFWoQIGAPsxakBINQHj1836vKnNCasZGQwkXdxBZIwqRTM73D1bU706g9fdJs0z7VuL5MBP6KQ0oasBsZk3sf6iQyit7ufMapnwtDqNuzkgs6hqj7jIc5VwldBafEetm5fVTw8mOgTofHjY3rjxFzca/0kFobUcL1T3hlzCikzPi5kZwNPHnY+v2fklPk7hytLiRHtroQzeHhsBY69J6eNwco0AdLF8yfrpEmNmisR89SAonJUV4V+rB9EmgQJ14qzreylpAAVDiqvV41MkwlONUgS/Gn76Aemc2HhdnFwEamGEsJRWM3spx9/uNA/KE/6OUA4aHC++Gwjz0DicBT9Z9ftYnMkFfLGSj5BHbpXP748UJ1YAJygscUiIHgCHFJJa+GuLZv/7YjRe8VbJrvEr26jXCN5XH139YRg5ZsxYgmESAWOJBCtZ7yt2HJOpX5gBhzH29B860J1qxTxPY8Nqu+Mq08kUGtuKY78jyiuLrSZ3PzwZDApLBXg9LpmTLff2opuVb1wsg9mhrFTvMHON9vjbGY83pKhyHqcUaGJJJjefnDxf3bdgAo+1y0G38ajKlPI9uJLOJVA6jzP39f5nSQW38rQ+gEH1+xURrkKCw4bEM3jfz1/k6VVe99VQGY8H2EdLxlCGDY1EOarruOczVxGRRGOFqmJ/CduP7Yw6d1e7R7HNc2+yeembw5CvhTTbzK1Y4xLxlRQevhPiJd5aUeVofq4XZmD0ExGmHob+ZWT0J/vZfiIhWYJVUBQ0zGwyQTF1d/bnTdWkID2odagJ31vTGqdXlwPRDQC/b2UMtjIi1vF6hDiPa8iG/wjpA7ELszKSyjhT+u0SixAKdwL/hkPlhO4dJe6w8BQdzE7S9Uk7Dzc1ECisNeulPHZUT5f8V8N3wG7lkGtY0i8cu18W39UWpEJfOKJM4TIy09DRFdBe3QJYxEh/7jse/miGtpcuNqmI8xHud7yxVDVhK65pKJJcxvjiArqJtN5RNVp8rFgr1z75JVErbSAi/8h5auFInplTKtpDz/D4b6UCzxwZdpf5kMn92Tij+ZC6Q2ALx6Ks73EvdgsOKOgnBKeHA32a48YKQHmGf2ddNTW3hKJPIJJuIa6t8NJJBgmzqFEf2Ilp1ruvN2/aWiI/aVonTcK62Uxk48cR1jW0U58PHvZSeOLbawxbmQR7C7Ki5v/Prd0sJ1+9bzsVeR5Y4TQU6QqubUpVdt0nPzuli+QmjYnBAqR0DgecnfNTQtdJHK+WQdQRQ/Rml/bPMphZjhiFc53lftidgWx/9bQKn32NRJg9/YUx35RKp7cPHO0feTFjWKrqZVF0laaH6KcW3uUr5ulB9NqZCxwZ6jrQh3BhEJm1rTqBFlVqbHtVMdBrddpDlIjwAyJMD5A4+vRdPr/xe7jhRoNaZW69V9RK1dhX7zehmnm5qTzQySM7bTTcgeLa+ZPyf9Zgwm9AJuYFSxwbV5LhA4djeFRC23mf04iyEsq3cwzxyWhI1SRy3bYiFAgjTWuvsgfxsBSjfAWFl1czml2q8Ob3YFpD+bFDfxa22RYthO8V9BRPOOj3wBu/j+RpoTceS8pF0HItaVJkYpHF8q7Hqcoza1gudG3YLYFwyNeUR98HoUoDW7FPBn+PCHcOm9BYRGQBCtzrpS7QBpJ8hDpkJKkJYO/y09rNl6b58WTEiXPGYI2nYAeQk945O+S7WvMeMZ2/JTe5zVNsFATWtV/ModWY8+t9E6Mu4NmqtJbuQfuB01mGTvZbA0q1v3wJ9bLdJWQCUYce5kI1ZuFm0vnRLktvni0VqUNe6pZ7BpVk4/xexmJl8WYb7GJob2SI6VifUC7uFxjb1onfAu2X1M5yhUZGzxK2W/3d1rUNcKlgopmdD4v4Gzb1rlHVLmvzLOsmEOSSsCfjDRad534vBbReHZInKs1LFzC+UXqLW6n1c2bDDZS1MI9sRb7EjlOqGKfgK4JWstf8UrwsLbAkjUeR4EDJyRQtwMhHqH6ZU0X3kVTfcDL0gBSxoQTjU8hoByhXY4Ozs/MSwhZq+hvYKkfCwFpcidUoy8AAgvnZMZvcFtOp2pi+67nkaHzO2pOCUSIHl9s1rzjmY2sW7l+UjbT9GkfLxmgWP4BeOJ/9iof+uI0nmdUB3aYBseIJPN5X5ebI6esAUYNZekruH8CiU1VW98fqLHBzY4g7/QChxXdHiVxs0HLUNggdn09QAAAAAAAAAAAAAABQ0WHCQs
+— vlc-1.capture/metamorphic-log-live kQ/zZ88GJk/VfjVtuo4AJtSzHOwQGAj/gdxyQB+Zhwb4jYkx2jnKXeRnae8nP7UsDoeETIYF+ymzOkhXI5bg/Jcw7w8=
+$ mlogcap verify
+[exit 0]
+flipped byte 275 of /tmp/tmp.b8qRYy2XmP/log/tile/entries/000.p/6
+$ mlogcap verify (tampered copy: tile/entries/000.p/6)
+[exit 1 -- 1 is the expected result: the tampered entry must fail]
+runner: Linux 7.0.0-1020-azure x86_64; Ubuntu 26.04.1 LTS; 2026-12-05T21:49:16Z
