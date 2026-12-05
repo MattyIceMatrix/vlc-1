@@ -39,7 +39,7 @@ Exit codes (EXT-023):
 """
 import argparse, hashlib, json, os, re, shutil, sys, tempfile
 
-VERSION = "VLC-1 1.4.12-draft"
+VERSION = "VLC-1 1.4.13-draft"
 
 PASS, FAIL, NA = "PASS", "FAIL", "n/a"
 
@@ -169,6 +169,32 @@ def load(path, ad):
             cls = dig(o, rb["unbound_class_field"])
         out.append(Rec(i, l, o, str(cls) if cf else "?", h if isinstance(h, str) else None))
     return out
+
+
+# 1.4.13-draft (EXT-037). Under sha256-hex-join the entry hash is
+# sha256 over the previous head and ONE field, the content digest. A window
+# declaration's interval and counts, read from the line, are therefore outside
+# every hash: they can be changed and each link still recomputes. They are
+# inside the binding only when read from the record whose bytes the content
+# digest covers (record_binding, "@record.…"). Returns the failure sentence,
+# or None when the mechanism is another one or every counted field is bound.
+def _hex_join_unbound_declaration(ad, lo):
+    if ad["integrity"].get("mechanism") != "sha256-hex-join":
+        return None
+    keys = ["received_field", "lost_field", "refused_field", "refused_complete_since_field",
+            "head_n_field", "head_hash_field"]
+    read = [f for f in (lo.get("interval_fields") or []) if isinstance(f, str)]
+    read += [lo[k] for k in keys if isinstance(lo.get(k), str)]
+    if not ad.get("record_binding"):
+        return ("under sha256-hex-join the hash covers the content digest only: a window "
+                "declaration's interval and counts are outside it, so they can be changed with "
+                "every link intact. Bind the declaration's bytes (record_binding, with the digest "
+                "being the content field) and read the counts from the bound record")
+    loose = sorted({f for f in read if not f.startswith(RECORD_KEY + ".")})
+    if loose:
+        return ("under sha256-hex-join only the bound record is inside the hash; read from the "
+                "line, and so outside it: " + ", ".join(loose))
+    return None
 
 
 # 1.4.7-draft -- record binding (vlc-1 PR #12, with the JIDEC operator's
@@ -940,7 +966,16 @@ def check_l1(recs, ad, res, ctx):
     # the final record may carry the end-marker class.
     if mech == "sha256-hex-join" and ad.get("record_class_field"):
         lc = ad["integrity"].get("link_class")
+        # 1.4.13-draft (EXT-037): a class read from the BOUND record is inside
+        # the binding (content digest -> record bytes -> the class member), so
+        # relabelling it changes the digest and the rule's reason does not apply.
+        # A line that carries no bound record is classed by the line itself, as
+        # before, and must still be the link class.
+        cfp = ad["record_class_field"]
+        class_is_bound = bool(ad.get("record_binding")) and cfp.startswith(RECORD_KEY + ".")
         for r in body:
+            if r.cls != lc and class_is_bound and dig(r.obj, cfp) is not None:
+                continue
             if r.cls != lc:
                 res.fail("VLC-L1-1", f"record {r.i} has class {r.cls!r}: under sha256-hex-join the class is "
                                      f"not bound, so every interior record must be a {lc!r} chain link")
@@ -1473,8 +1508,14 @@ def check_l2_windowed(recs, ad, res, lo, delivered, ctx=None):
         res.ok("VLC-L2-2", f"{n_decls} window declaration(s), each stating its interval "
                            f"and counts")
 
+    outside = _hex_join_unbound_declaration(ad, lo)
     if ad["integrity"]["mechanism"] == "none":
         res.fail("VLC-L2-3", "no integrity binding, so declarations are removable")
+    elif outside:
+        # EXT-037: this used to pass. Each declaration record carried a hash,
+        # and that was the whole test; under sha256-hex-join the hash does not
+        # cover the counts unless they are read from the bound record.
+        res.fail("VLC-L2-3", outside)
     else:
         bound = all(r.hash for r in recs if r.cls == dc)
         sig_problems = check_signature_hop(recs, ad, ctx) if ad.get("signatures") else []
@@ -2516,11 +2557,21 @@ def validate_adapter(ad):
     rb = ad.get("record_binding")
     need(obj(rb), "record_binding must be an object")
     if rb:
-        need(integ["mechanism"] == "sha256-canonical-fields",
-             "record_binding is defined for sha256-canonical-fields only (the hash must read "
-             "named fields, so the lifted @record is never an input to it)")
+        # 1.4.13-draft (EXT-037): also under sha256-hex-join, where the hash
+        # covers one field only (content_field). The binding is sound there
+        # exactly when the digest IS that field: the chain covers the digest,
+        # the digest covers the bytes. Any other digest field would be a
+        # second, unhashed digest, and is refused.
+        need(integ["mechanism"] in ("sha256-canonical-fields", "sha256-hex-join"),
+             "record_binding is defined for sha256-canonical-fields (the hash must read named "
+             "fields, so the lifted @record is never an input to it) and for sha256-hex-join "
+             "(with the digest being the content field)")
         for k in ("record_field", "digest_field"):
             need(isinstance(rb.get(k), str) and rb[k], f"record_binding.{k} (a string) is required")
+        if integ["mechanism"] == "sha256-hex-join":
+            need(rb.get("digest_field") == integ.get("content_field"),
+                 "under sha256-hex-join record_binding.digest_field must be integrity.content_field: "
+                 "it is the only field the hash covers, so a digest anywhere else is unbound")
         need(rb.get("primitive", "SHA-256") == "SHA-256", "record_binding.primitive must be SHA-256")
         need(rb.get("unbound_class_field") is None or isinstance(rb["unbound_class_field"], str),
              "record_binding.unbound_class_field must be a string when present")
