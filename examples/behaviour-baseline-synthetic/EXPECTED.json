@@ -1,0 +1,57 @@
+{
+  "candidate-drifting-inside-approval.jsonl": {
+    "reasons": [
+      "action mix moved: divergence 0.0799 against a limit of 0.0252 (write_file: 5.3% → 28.7%; read_file: 44.1% → 30.5%; search: 31.6% → 22.8%)",
+      "order of actions moved: divergence 0.1585 against a limit of 0.0705"
+    ],
+    "verdict": "OUTSIDE_BASELINE"
+  },
+  "candidate-half-length.jsonl": {
+    "reasons": [
+      "the candidate run is too short to hold to this baseline: 120 actions against baseline runs of at least 400. Shorter runs vary more, and the baseline's variation was measured at its own length; a candidate needs at least half of it"
+    ],
+    "verdict": "NO_VERDICT"
+  },
+  "candidate-new-action.jsonl": {
+    "reasons": [
+      "1 action(s) no baseline run contains, 4 of 400 candidate actions: delete_file"
+    ],
+    "verdict": "OUTSIDE_BASELINE"
+  },
+  "candidate-record-removed.jsonl": {
+    "reasons": [
+      "the record is the floor, and it does not hold: candidate candidate-record-removed.jsonl: structural L0, below the required L1 (failing: VLC-L1-1, VLC-L2-1, VLC-L3-1a, VLC-L3-6)"
+    ],
+    "verdict": "NO_VERDICT"
+  },
+  "candidate-refusals.jsonl": {
+    "reasons": [
+      "refusal rate 11.8% is outside the baseline runs' 4.8% to 6.5% (tolerance 3 points)"
+    ],
+    "verdict": "OUTSIDE_BASELINE"
+  },
+  "candidate-reordered.jsonl": {
+    "reasons": [
+      "order of actions moved: divergence 0.1516 against a limit of 0.0705"
+    ],
+    "verdict": "OUTSIDE_BASELINE"
+  },
+  "candidate-same.jsonl": {
+    "reasons": [
+      "action mix, action order, new actions and refusal rate are all within the declared limits"
+    ],
+    "verdict": "WITHIN_BASELINE"
+  },
+  "candidate-same.jsonl (one baseline run)": {
+    "reasons": [
+      "action mix, action order, new actions and refusal rate are all within the declared limits"
+    ],
+    "verdict": "WITHIN_BASELINE"
+  },
+  "candidate-short.jsonl": {
+    "reasons": [
+      "too few recorded actions to compare: baseline 1200, candidate 12, at least 50 each are required"
+    ],
+    "verdict": "NO_VERDICT"
+  }
+}
