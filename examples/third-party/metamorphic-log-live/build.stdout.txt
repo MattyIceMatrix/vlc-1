@@ -1,0 +1,14 @@
+verifier key (Ed25519 line): vlc-1.capture/metamorphic-log-live+910ff367+AXgne6LP4LfztkNb/kNsK8VYep62xtT/fvD8LC2xDipQ
+verifier key (hybrid line): 2748 characters, in log.hybrid.vkey
+/tmp/tmp.qOyjNvHSvQ/r1/a -> index 0
+/tmp/tmp.qOyjNvHSvQ/r1/b -> index 1
+/tmp/tmp.qOyjNvHSvQ/r1/c -> index 2
+wrote tile/0/000.p/3 (3 hashes)
+wrote tile/entries/000.p/3 (3 entries)
+checkpoint at size 3, root 9332e48f3728bebcf97c0b1ab104dabf50fa19dc77d98ea6309fc5398ac5e0b5
+/tmp/tmp.qOyjNvHSvQ/r2/d -> index 3
+/tmp/tmp.qOyjNvHSvQ/r2/e -> index 4
+/tmp/tmp.qOyjNvHSvQ/r2/f -> index 5
+wrote tile/0/000.p/6 (6 hashes)
+wrote tile/entries/000.p/6 (6 entries)
+checkpoint at size 6, root 30164f622f45a2fc5792dc92a2b58244d89f038dde1f54fa9abc323a1018740a

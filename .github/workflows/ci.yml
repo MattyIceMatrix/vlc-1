@@ -63,6 +63,8 @@ jobs:
                    falco-live:falco-live-full:0:0 falco-live:falco-live-scrubbed:0:0 \
                    falco-live:falco-live-default:0:0 \
                    tessera-live:tessera-live-full:1:1 tessera-live:tessera-live-scrubbed:0:0 \
+                   metamorphic-log-live:metamorphic-log-live-full:1:1 \
+                   metamorphic-log-live:metamorphic-log-live-scrubbed:0:0 \
                    invinoveritas-ledger-live:invinoveritas-ledger-live-full:0:0 \
                    invinoveritas-ledger-live:invinoveritas-ledger-live-truncated:0:0; do
             IFS=: read -r n f ws wa <<< "$a"
@@ -167,6 +169,30 @@ jobs:
           if python3 $t/verify_tlog.py jsonl examples/third-party/tessera-live-scrubbed.jsonl $t/log.vkey > /dev/null; then
             echo "FAIL  tessera-live: scrubbed JSONL verified"; bad=1
           else echo "ok    tessera-live: scrubbed JSONL rejected outside the checker"; fi
+          # metamorphic-log (Rust, dual-line signed checkpoints), captured 2026-12-05: the
+          # second tile log under merkle-tlog, and the first the mechanism was not written
+          # from. Same assertions as Tessera, with the same converter and verifier.
+          m=examples/third-party/metamorphic-log-live
+          mlv() { python3 conformance.py --log "$m-$1.jsonl" --adapter adapters/metamorphic-log-live.json --json \
+                  | python3 -c "import json,sys;r=json.load(sys.stdin);print(r['structural_level'],r['requirements']['VLC-L1-1']['status'])"; }
+          full=$(mlv full); scr=$(mlv scrubbed)
+          if [ "${scr%% *}" -lt "${full%% *}" ] && [ "${scr#* }" = FAIL ] && [ "${full#* }" = PASS ]; then
+            echo "ok    metamorphic-log-live: scrubbed (L${scr%% *}, VLC-L1-1 FAIL) scores lower than full (L${full%% *})"
+          else echo "FAIL  metamorphic-log-live: scrubbed '$scr' does not score lower than full '$full'"; bad=1; fi
+          MR1=9332e48f3728bebcf97c0b1ab104dabf50fa19dc77d98ea6309fc5398ac5e0b5
+          MH6=30164f622f45a2fc5792dc92a2b58244d89f038dde1f54fa9abc323a1018740a
+          if python3 conformance.py --log $m-full.jsonl --adapter adapters/metamorphic-log-live.json \
+               --expect-root $MR1 --expect-head $MH6 --expect-structural 1 > /dev/null \
+             && ! python3 conformance.py --log $m-full.jsonl --adapter adapters/metamorphic-log-live.json \
+               --expect-head $MR1 --expect-structural 1 > /dev/null 2>&1; then
+            echo "ok    metamorphic-log-live: held checkpoints (size 3 as root, size 6 as head) anchor it; size 3 as head refused"
+          else echo "FAIL  metamorphic-log-live: held-checkpoint anchoring"; bad=1; fi
+          if python3 $t/verify_tlog.py log $m/log $m/log.vkey $m/checkpoint.round1 > /dev/null \
+             && python3 $t/verify_tlog.py jsonl $m-full.jsonl $m/log.vkey > /dev/null \
+             && python3 $m/replay_proofs.py > /dev/null \
+             && ! python3 $t/verify_tlog.py jsonl $m-scrubbed.jsonl $m/log.vkey > /dev/null; then
+            echo "ok    metamorphic-log-live: log, proofs and full JSONL verify outside the checker and the library; scrubbed rejected"
+          else echo "FAIL  metamorphic-log-live: verification outside the checker"; bad=1; fi
           # The invinoveritas ledger chain (head = sha256(content_hash|prev_head)) is also
           # checked outside conformance.py, which recomputes it (sha256-hex-join) but does not
           # verify the head event's signature: the full file verifies against its signed
