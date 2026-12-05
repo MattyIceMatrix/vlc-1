@@ -1,0 +1,5 @@
+./checkpoint
+./tile/0/000.p/3
+./tile/0/000.p/6
+./tile/entries/000.p/3
+./tile/entries/000.p/6

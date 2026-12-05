@@ -1,0 +1,32 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+$ git clone -q https://github.com/moss-piglet/metamorphic-log /tmp/tmp.1Pmf5S5me9/metamorphic-log-src
+[exit 0]
+$ git -C /tmp/tmp.1Pmf5S5me9/metamorphic-log-src checkout -q c4217f8
+[exit 0]
+library commit: c4217f8dc105308a871984349ee57a54c7855b77 2026-08-05T16:55:44-04:00 poprf: oblivious CONIKS index derivation via RFC 9497 (0.5.0) (#45)
+version = "0.5.0"
+    Finished `release` profile [optimized] target(s) in 27.93s
+[mlogcap build exit 0]
+$ mlogcap build
+[exit 0]
+checkpoint.round1:
+vlc-1.capture/metamorphic-log-live
+3
+kzLkjzcovrz5fAsasQTav1D6Gdx32Y6mMJ/FOYrF4LU=
+
+— vlc-1.capture/metamorphic-log-live bCZJWAJvaYPyiAO4xO1eaIV+RKDBCvc5RsgS/82ggHylKnlKwloS1nAgEalgMjgcwu3Kx20TLXixoyx7c/z ...[hybrid signature line shortened here; the full note is in the checkpoint files]
+— vlc-1.capture/metamorphic-log-live kQ/zZwRpNZmpBllG21Nu8UKw/Q8W6mDYDMtC/oJ4GAOaFBzee4F2aYjKmFYJAWspVgCrbO2+860BjFF0NzKvUtLvhwc=
+checkpoint:
+vlc-1.capture/metamorphic-log-live
+6
+MBZPYi9FovxXktySorWCRNifA43eH1T6mrwyOhAYdAo=
+
+— vlc-1.capture/metamorphic-log-live bCZJWAJd7A5bErzObMPOPgiufbiiVDz8/vLFlVwQkXVKZX/xWk/+1cuWGdYQYvPv1RfYuCGRo/NUT6c9KY8 ...[hybrid signature line shortened here; the full note is in the checkpoint files]
+— vlc-1.capture/metamorphic-log-live kQ/zZ88GJk/VfjVtuo4AJtSzHOwQGAj/gdxyQB+Zhwb4jYkx2jnKXeRnae8nP7UsDoeETIYF+ymzOkhXI5bg/Jcw7w8=
+$ mlogcap verify
+[exit 0]
+flipped byte 275 of /tmp/tmp.b8qRYy2XmP/log/tile/entries/000.p/6
+$ mlogcap verify (tampered copy: tile/entries/000.p/6)
+[exit 1 -- 1 is the expected result: the tampered entry must fail]
+runner: Linux 7.0.0-1020-azure x86_64; Ubuntu 26.04.1 LTS; 2026-12-05T21:49:16Z
