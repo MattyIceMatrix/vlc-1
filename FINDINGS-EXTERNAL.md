@@ -1172,16 +1172,18 @@ The only thing that has to come from the operator is the checkpoint entry
 itself.
 
 Worked example, synthetic and not endorsed by the operator:
-`examples/third-party/invinoveritas-l2-record-bound-synthetic/`, nine cases,
+`examples/third-party/invinoveritas-l2-record-bound-synthetic/`, ten cases,
 in the self-test. Honest two-window and honest-with-tail reach structural L2;
 an undercounted window, an in-window removal and a tail gap do not; changed
 checkpoint bytes are refused at the binding; counts written only on the line
 fail; the same chain exported without bytes grades L1 as it does today.
 
-**Limit that remains.** The entry number is read from the line and is not
-hashed. With a head held independently of the file the record set is fixed, so
-a changed number can make an honest export fail but cannot hide a missing
-record. On the log alone the whole file is re-derivable, as at L1. If the
-operator's records carry their own entry number, reading it from the bound
-record would close this, and the adapter should then be changed to do so.
-
+**The numbering, closed the same day.** As first written the adapter read the
+entry number from the export line, which the hash does not cover, and said so.
+The operator replied on PR 3 within the hour: every chained entry's record has
+an `entry` member, covered by `content_hash`, equal to the entry number
+(checked by them at entries 40, 45, 100 and 300). The adapter now reads
+`@record.entry`. A tenth case changes every line's number and leaves the
+records alone; the grade does not move. The operator also accepted the
+proposed schema name and field names. On the log alone the whole file is still
+re-derivable, as at L1.

@@ -52,6 +52,19 @@
     ],
     "structural_level": 1
   },
+  "trail-line-numbers-changed.jsonl": {
+    "fails": [
+      "VLC-L3-1a",
+      "VLC-L3-6",
+      "VLC-L4-1",
+      "VLC-L5-1",
+      "VLC-L5-3",
+      "VLC-L5-4",
+      "VLC-L5-5",
+      "VLC-L5-6"
+    ],
+    "structural_level": 2
+  },
   "trail-no-bytes.jsonl": {
     "fails": [
       "VLC-L2-1",

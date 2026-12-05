@@ -18,7 +18,7 @@ when the line carries the record's canonical bytes and the checker verifies
 that their SHA-256 is content_hash (record binding, extended to this mechanism
 in 1.4.13-draft, EXT-037). The chain itself does not change.
 
-Self-check builds nine trails and asserts each verdict:
+Self-check builds ten trails and asserts each verdict:
 
   trail.jsonl                    honest, two windows              -> structural L2
   trail-tail.jsonl               honest + 3 entries after the
@@ -34,6 +34,9 @@ Self-check builds nine trails and asserts each verdict:
   trail-counts-on-line.jsonl     the same counts written on the
                                  line, not in the record          -> VLC-L1-1 fails: an unbound
                                                                      class cannot be a declaration
+  trail-line-numbers-changed     the line's entry numbers changed,
+                                 the records untouched            -> structural L2: the number
+                                                                     is read from the bound record
   trail-no-bytes.jsonl           the honest chain exported
                                  without record_canonical         -> structural L1, as today
   (adapter variant)              counts read from the line with
@@ -74,22 +77,28 @@ class Ledger:
     def __init__(self):
         self.entries = []
 
+    # Every record carries its own entry number, as the live ledger's records do
+    # (operator, vlc-1 PR 3, 2026-12-05): it is inside content_hash, so the
+    # adapter reads the number from the bound record, not from the line.
+    def _next(self):
+        return FIRST + len(self.entries)
+
     def verdict(self, i):
-        self.entries.append({"synthetic": True, "kind": "pre_action_verdict", "subject": f"synthetic decision {i}",
-                             "verdict": "allow" if i % 3 else "refuse"})
+        self.entries.append({"entry": self._next(), "synthetic": True, "kind": "pre_action_verdict",
+                             "subject": f"synthetic decision {i}", "verdict": "allow" if i % 3 else "refuse"})
 
     def checkpoint(self, frm, to, received, refused, lost):
-        self.entries.append({"schema": CHECKPOINT, "synthetic": True,
+        self.entries.append({"entry": self._next(), "schema": CHECKPOINT, "synthetic": True,
                              "production_count": {"from": frm, "to": to, "received": received,
                                                   "refused": refused, "lost": lost}})
 
-    def lines(self, with_bytes=True, numbers=None):
+    def lines(self, with_bytes=True):
         prev, out = ROOT, []
-        for k, rec in enumerate(self.entries):
+        for rec in self.entries:
             text = canonical(rec)
             ch = sha(text)
             head = sha(ch + "|" + prev)
-            line = {"class": "ledger-entry", "entry": numbers[k] if numbers else FIRST + k,
+            line = {"class": "ledger-entry", "entry": rec["entry"],
                     "content_hash": ch, "prev_head_hash": prev, "head_hash": head}
             if with_bytes:
                 line["record_canonical"] = text
@@ -166,18 +175,16 @@ def main():
     results["trail-undercount.jsonl"] = {"structural_level": s, "fails": sorted(fails)}
 
     L = honest()
-    numbers = [FIRST + k for k in range(len(L.entries))]
-    del L.entries[2]; del numbers[2]                      # entry 42 gone, survivors keep their numbers
-    lines, head = L.lines(numbers=numbers)
+    del L.entries[2]                                      # entry 42 gone, survivors keep their numbers
+    lines, head = L.lines()
     s, fails, rep = grade(write("trail-hidden-drop.jsonl", lines), head)
     print(f"hidden drop:       structural L{s}  fails {sorted(f for f in fails if 'L2' in f)}")
     assert s < 2, "an undeclared in-window drop must fail even with the chain re-derived"
     results["trail-hidden-drop.jsonl"] = {"structural_level": s, "fails": sorted(fails)}
 
     L = honest(tail=3)
-    numbers = [FIRST + k for k in range(len(L.entries))]
-    del L.entries[-2]; del numbers[-2]                    # a middle tail entry gone
-    lines, head = L.lines(numbers=numbers)
+    del L.entries[-2]                                     # a middle tail entry gone
+    lines, head = L.lines()
     s, fails, rep = grade(write("trail-tail-gap.jsonl", lines), head)
     print(f"tail gap:          structural L{s}  fails {sorted(f for f in fails if 'L2' in f)}")
     assert s < 2, "a gap in the undeclared tail must fail"
@@ -205,6 +212,14 @@ def main():
     assert s < 2, "counts written on the line are outside the hash and must not reach L2"
     results["trail-counts-on-line.jsonl"] = {"structural_level": s, "fails": sorted(fails)}
 
+    lines, head = honest().lines()
+    for line in lines[:-1]:
+        line["entry"] = line["entry"] + 1000                # the line's number is not what is read
+    s, fails, rep = grade(write("trail-line-numbers-changed.jsonl", lines), head)
+    print(f"line numbers off:  structural L{s}")
+    assert s >= 2, "the entry number is read from the bound record; the line's copy decides nothing"
+    results["trail-line-numbers-changed.jsonl"] = {"structural_level": s, "fails": sorted(fails)}
+
     lines, head = honest().lines(with_bytes=False)
     s, fails, rep = grade(write("trail-no-bytes.jsonl", lines), head)
     print(f"no bytes carried:  structural L{s}")
@@ -231,7 +246,7 @@ def main():
     results["trail-counts-both.jsonl (negative-control adapter)"] = {"structural_level": s, "fails": sorted(fails)}
 
     json.dump(results, open(os.path.join(HERE, "EXPECTED.json"), "w"), indent=2, sort_keys=True)
-    print("all nine verdicts as expected")
+    print("all ten verdicts as expected")
 
 
 if __name__ == "__main__":

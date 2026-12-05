@@ -1217,10 +1217,10 @@ esac
 
 # 1.4.13-draft, EXT-037: record binding under sha256-hex-join, and VLC-L2-3
 # earning its pass there. Synthetic, in the invinoveritas ledger's chain shape;
-# nine cases, each asserted by the script.
+# ten cases, each asserted by the script.
 R21B=$(python3 examples/third-party/invinoveritas-l2-record-bound-synthetic/build_and_check.py 2>&1 | tr -d '\r' | tail -1) || true
 case "$R21B" in
-  "all nine verdicts as expected") ok "record binding under sha256-hex-join: honest L2, undercount, hidden drop, tail gap, edited bytes, counts on the line, no bytes, counts read from the line (EXT-037)" ;;
+  "all ten verdicts as expected") ok "record binding under sha256-hex-join: honest L2, undercount, hidden drop, tail gap, edited bytes, counts on the line, line numbers changed, no bytes, counts read from the line (EXT-037)" ;;
   *) bad "invinoveritas-l2-record-bound-synthetic: $R21B" ;;
 esac
 python3 - <<'PYX' && ok "record_binding under sha256-hex-join is refused unless the digest is the content field" || bad "a record binding with an unhashed digest was accepted under sha256-hex-join"
