@@ -16,6 +16,10 @@ throwaway container. They contain file paths (`/usr/lib/python3.11/...`),
 process ids and session ids, and no credentials, hostnames or personal data.
 Read one before publishing if you want to be sure — they are plain JSON lines.
 
+Since 2026-12-06 the files in that folder are captures from a GitHub-hosted
+runner (`examples/reference-impl/PROVENANCE-2026-12-06.txt`); the paths in
+them are that runner's. Earlier captures are kept in its subfolders.
+
 ## 2. Push
 
 Use `push-to-github.sh`, which sits one level up — beside this directory, not
