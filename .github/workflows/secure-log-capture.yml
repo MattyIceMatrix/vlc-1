@@ -1,0 +1,59 @@
+name: secure-log-capture
+# A live capture of one more record format, scored against VLC-1. Runs ONLY on branch
+# capture/secure-log and ONLY on GitHub-hosted runners.
+#   secure-log  an audit log written by tegmentum/secure-log at a pinned commit, in its
+#               own SQLite store: hash-chained CBOR entries, Merkle-sealed segments,
+#               Ed25519-signed checkpoints (capture/scripts/secure-log.sh,
+#               capture/scripts/seclogcap, capture/scripts/secure-log-export.py)
+# The capture job, which builds and runs third-party code, has read-only access to this
+# repository. Only the collect job, which runs none of it, can write: it commits the
+# results to capture/runs/ on this branch.
+on:
+  push:
+    branches: [capture/secure-log]
+    paths: ['.github/workflows/secure-log-capture.yml', 'capture/scripts/secure-log.sh',
+            'capture/scripts/seclogcap/**', 'capture/scripts/secure-log-export.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/capture/secure-log'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: capture secure-log
+        env:
+          OUT: ${{ github.workspace }}/out
+        run: |
+          mkdir -p "$OUT"
+          timeout 900 bash capture/scripts/secure-log.sh || echo "script exit $?" >> "$OUT/secure-log/steps.txt"
+          echo "runner: $(uname -srm); $(lsb_release -ds 2>/dev/null); $(date -u +%FT%TZ)" >> "$OUT/secure-log/steps.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cap-secure-log
+          path: out/
+          if-no-files-found: warn
+  collect:
+    needs: capture
+    if: always() && github.ref == 'refs/heads/capture/secure-log'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: capture/secure-log }
+      - uses: actions/download-artifact@v4
+        with: { path: dl, pattern: cap-*, merge-multiple: true }
+      - name: commit results
+        run: |
+          D=capture/runs/run-$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$D"
+          cp -r dl/. "$D/" 2>/dev/null || true
+          find "$D" -type f -size +5M -print -delete
+          git config user.name "secure-log-capture"; git config user.email "actions@users.noreply.github.com"
+          git add capture/runs && git commit -q -m "capture: secure-log run $(basename "$D")" && git push -q origin HEAD:capture/secure-log

@@ -1,0 +1,15 @@
+# seclogcap -- capture harness for tegmentum/secure-log (see src/main.rs).
+# Built only on a GitHub-hosted runner by capture/scripts/secure-log.sh, which checks
+# the library out at a pinned commit next to this crate.
+[package]
+name = "seclogcap"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+secure-log = { path = "../secure-log-src/crates/secure-log" }
+secure-log-sqlite = { path = "../secure-log-src/crates/secure-log-sqlite" }
+ed25519-dalek = "2"
