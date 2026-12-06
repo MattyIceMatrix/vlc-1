@@ -197,7 +197,8 @@ jobs:
           # 2026-12-06 under sha256-cbor-fields (1.4.14-draft). The level assertions are in
           # selftest.sh; here, the checks that run outside the checker.
           s=examples/third-party/secure-log-live
-          if python3 examples/cbor_fields_cases.py > /dev/null && python3 $s/verify_seclog.py > /dev/null; then
+          if python3 examples/cbor_fields_cases.py > /dev/null && python3 $s/checkpoint_cases.py > /dev/null \
+             && python3 $s/verify_seclog.py > /dev/null; then
             echo "ok    secure-log-live: mechanism cases pass; entries, roots, checkpoints and signatures verify outside the checker"
           else echo "FAIL  secure-log-live: mechanism cases or verify_seclog.py"; bad=1; fi
           # The invinoveritas ledger chain (head = sha256(content_hash|prev_head)) is also

@@ -43,34 +43,40 @@ signatures. It agrees with the library on the log and on all three controls.
 ## Score
 
 ```sh
-H=$(tail -1 examples/third-party/secure-log-live-sealed.jsonl | python3 -c "import json,sys;print(json.load(sys.stdin)['last_entry_hash'])")
 A="--adapter adapters/secure-log-live.json --json"
 python3 conformance.py --log examples/third-party/secure-log-live-sealed.jsonl $A
-python3 conformance.py --log examples/third-party/secure-log-live-sealed.jsonl $A --expect-head $H
-python3 conformance.py --log examples/third-party/secure-log-live-scrubbed.jsonl $A --expect-head $H
+python3 conformance.py --log examples/third-party/secure-log-live-scrubbed.jsonl $A
 python3 conformance.py --log examples/third-party/secure-log-live-with-tail.jsonl $A
+python3 examples/third-party/secure-log-live/checkpoint_cases.py
 python3 examples/third-party/secure-log-live/verify_seclog.py
 ```
 
 | File | Score | Why |
 | --- | --- | --- |
-| `-sealed` (entries 1 to 6, then the last signed checkpoint), log alone | **L0** | VLC-L1-1 and VLC-L1-2 pass. VLC-L1-3 is not established: the checkpoint names the head but is not a link in the chain |
-| `-sealed`, against the signed head (`--expect-head`) | **L1** | the tail is anchored by the head the checkpoint signs |
+| `-sealed` (entries 1 to 6, then the last signed checkpoint) | **L1** | the chain recomputes, and the checker verifies the checkpoint's Ed25519 signature, the range it covers and its Merkle root |
 | `-scrubbed` (entry 3 removed) | L0 | VLC-L1-1 fails: `seqno` jumps from 2 to 4 |
 | `-with-tail` (all seven entries, nothing after them) | L0 | VLC-L1-3 fails: no end marker |
 
-**Why L0 and L1 are both stated.** The checker grades what the delivered file proves
-on its own. A signed checkpoint proves more than a line in a file only to a reader
-who verifies the signature under a key they trust, and VLC-1's checker does not
-verify this signature under the `sha256-cbor-fields` mechanism. `verify_seclog.py`
-does. So the honest statement is the pair: L0 on the log alone, one requirement
-short; L1 once the signed head is taken as held. In this capture the same job held
-the key, so that head is independent of nothing here. In a deployment where the key
-sits in a keystore the logger cannot read, it would be.
+**How the checkpoint is read.** It is not a link in the entry chain, so the checker
+treats it as a signed checkpoint (VLC-1 1.4.15-draft): it rebuilds the signed message,
+verifies the signature under the key in the adapter, never the one the log line
+repeats, requires the signed range to end at the last delivered entry with none
+missing, and recomputes the Merkle root. `checkpoint_cases.py` attacks it ten ways.
+Dropping the last entry and rewriting the checkpoint to match, the case a plain end
+marker cannot detect, fails here because no one without the key can re-sign it.
+
+Under 1.4.14-draft, one day earlier, the checker did not read the signature and this
+same file scored L0 on the log alone and L1 only against a head supplied by hand. The
+history row in `SPEC.md` records the change.
+
+In this capture the same job held the signing key. The signature therefore shows the
+checkpoint is the one that job signed, and nothing about anyone else. That is
+VLC-L5-1, which fails here.
 
 **Above L1** it stops where Tessera and metamorphic-log stop: no loss declaration
-(VLC-L2-1, VLC-L2-5), no coverage or policy binding (L3, L4), and in this capture
-one party held everything (VLC-L5-1).
+(VLC-L2-1, VLC-L2-5), no coverage or policy binding (L3, L4), and one party held
+everything (VLC-L5-1). The signed `seq_end` is not taken as a produced count: the
+checker reads a count only from a marker the chain itself binds.
 
 ## Three things the capture shows
 
@@ -99,6 +105,7 @@ inclusion proofs still pass, because they read the stored entry hash. Only
 `build.stdout.txt` what the library assigned · `verify*.jsonl` the library's
 verification of the log and of each control · `schema.sql` the store's schema ·
 `steps.txt` the runner's step log with compile lines removed ·
-`seclogcap.Cargo.lock` the resolved dependencies · `verify_seclog.py`.
+`seclogcap.Cargo.lock` the resolved dependencies · `verify_seclog.py` ·
+`checkpoint_cases.py`.
 The database file itself and the exports of the three control copies are on the
 capture branch.
