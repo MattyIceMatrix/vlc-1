@@ -1,0 +1,66 @@
+{
+  "name": "metamorphic-log-live",
+  "producer": "metamorphic-log 0.5.0 (github.com/moss-piglet/metamorphic-log, commit c4217f8, Rust; metamorphic-crypto 0.11.0), driven by this repository's capture harness capture/scripts/mlogcap on a GitHub-hosted ubuntu-26.04 runner with rustc 1.100.1; a C2SP tlog-tiles log -- entry bundle, level-0 hash tile and a dual-line signed checkpoint (C2SP signed note: one hybrid post-quantum line and one classical Ed25519 line under the same key name). The library is a verification core that ships no storage: the tree, roots, proofs, checkpoint, signatures, verifier keys and tile coordinates are the library's; reading the entries and writing the tile bytes to files is the harness's. This is not Metamorphic's or Mosslet's own log",
+  "description": "A live capture, 2026-12-05, and a second positive control for integrity beside tessera-live: the same six audit statements appended in two rounds (3 + 3), with the signed checkpoint kept after each. On the runner, metamorphic-log's own verifier accepted both checkpoints under the Ed25519 key alone, under the hybrid key alone and under both; recomputed the signed root from the hash tile through its TileReader read path; and verified an inclusion proof for every entry and a consistency proof from the size-3 checkpoint to the size-6 one (verify.jsonl). Flipping one byte of one entry made that entry's inclusion proof fail and nothing else (verify-tampered.jsonl). Outside the library, examples/third-party/tessera-live/verify_tlog.py (standard library only) verifies the Ed25519 line, the root over the entries and the level-0 tile, and replay_proofs.py verifies every proof again. metamorphic-log-live-scrubbed.jsonl removes the refused delete_file entry. Under merkle-tlog the full file passes L1 and the scrubbed file fails VLC-L1-1. The checker verifies the Ed25519 line only; it does not read the hybrid line, so this score says nothing about the post-quantum signature.",
+  "_basis": "Captured, not read from documentation: workflow .github/workflows/metamorphic-log-capture.yml, capture/scripts/metamorphic-log.sh and capture/scripts/mlogcap on branch capture/metamorphic-log, run run-20261205T214924Z; the log directory, both checkpoints, both verifier keys, the proof files and the harness output are copied to examples/third-party/metamorphic-log-live/. The capture job had read-only access to this repository. The signing key was generated inside the harness and never written. The library commit and version are from steps.txt; dependency versions from mlogcap.Cargo.lock, which started as the library's own Cargo.lock. The JSON lines were produced by examples/third-party/tessera-live/convert.py, unchanged, because both logs use the tlog-tiles layout. The verifier_key below is log.vkey as the capture wrote it: the Ed25519 key metamorphic-log derives from the composite key (VerifierKey::new_ed25519_from_hybrid).",
+  "record_class_field": "class",
+  "marker_classes": [],
+  "non_event_classes": [
+    "checkpoint"
+  ],
+  "integrity": {
+    "mechanism": "merkle-tlog",
+    "leaf_field": "data",
+    "leaf_encoding": "utf-8",
+    "index_field": "index",
+    "entry_class": "entry",
+    "end_marker": {
+      "class": "checkpoint",
+      "head_field": "root_hash",
+      "head_encoding": "base64",
+      "size_field": "size",
+      "note_field": "note"
+    },
+    "verifier_key": "vlc-1.capture/metamorphic-log-live+910ff367+AXgne6LP4LfztkNb/kNsK8VYep62xtT/fvD8LC2xDipQ",
+    "documented": true,
+    "documentation": "RFC 6962 section 2.1 Merkle Tree Hash (leaf = SHA-256(0x00 || entry), node = SHA-256(0x01 || left || right)); C2SP tlog-tiles, tlog-checkpoint and signed-note; recomputable with the Python standard library (conformance.py merkle-tlog, examples/third-party/tessera-live/verify_tlog.py, examples/third-party/metamorphic-log-live/replay_proofs.py)",
+    "primitive": "SHA-256 (tree), Ed25519 (the checkpoint signature line the checker verifies)",
+    "primitive_documented": true,
+    "note": "merkle-tlog recomputes the tree from the entries' `data` (UTF-8 bytes as stored in the entry bundle), requires each `index` to equal its leaf position, requires the checkpoint's size and root to equal the tree's and the ones in its note, and verifies the note's Ed25519 signature under the verifier key above. The note carries two signature lines under one key name; the checker matches a line by key name and key hash, so it verifies the Ed25519 line and passes over the hybrid line without reading it, as C2SP signed-note prescribes for a signature by an unknown key. The hybrid line was verified on the runner by metamorphic-log itself (verify.jsonl, keys \"hybrid\") and by nothing independent of it here. The key is the one the capture job generated; the same job held the signing key (see independence), so the signature establishes that the checkpoint is the one that job signed, not that anyone else vouched for it. A rewrite by the key holder is detectable only against a checkpoint held by someone else (--expect-head; --expect-root for an earlier size): here checkpoint.round1, root 9332e48f3728bebcf97c0b1ab104dabf50fa19dc77d98ea6309fc5398ac5e0b5 (hex) over the first three entries. Inclusion and consistency proofs are not read by the checker (it recomputes the whole tree instead); replay_proofs.py checks those."
+  },
+  "loss": {
+    "mode": "ordinal",
+    "ordinal_field": "index",
+    "produced": {
+      "kind": "field_of_end_marker",
+      "field": "size"
+    },
+    "note": "The signed checkpoint states the tree size, and the harness assigns indices contiguously from 0 (MerkleTree::push returns the index), so a delivered set that is short of the signed size is detectable: merkle-tlog recomputes the size and root the checkpoint states, so the produced count is read from a bound record. What the log cannot account for is an entry that was never appended: the library records nothing of a statement that did not reach push. (The library also has a Sequencer and dedup keys for ingestion; this capture did not use them.)"
+  },
+  "coverage": {
+    "mode": "none",
+    "note": "The log records what was submitted to it. It does not state what should have been submitted: the capture chose which six statements to append, and a statement never submitted leaves no trace."
+  },
+  "policy": {
+    "mode": "none",
+    "note": "The entries are opaque bytes to the Merkle layer (the library says so: a leaf is opaque, app-defined bytes). The capture wrote a decision and a rule name into each statement, but the log binds no policy over them. The library does have a signed per-namespace policy layer, about which signature suites a namespace declares; it is not a policy over what an agent may do, and this capture did not use it."
+  },
+  "independence": {
+    "mode": "self_reported",
+    "audited_process_can_write_records": true,
+    "boundary_statement": "In this capture the same runner job wrote the statements, held the signing key and could rewrite the log directory, so the log is independent of nothing it records. A transparency log's protection against its own operator comes from other parties holding checkpoints -- witnesses cosigning them, monitors checking consistency. metamorphic-log implements C2SP tlog-cosignature v1 witness lines (Ed25519 and ML-DSA-44) and a browser monitor; no witness was configured here, because a witness run by the same job would have been the same party again.",
+    "reconciliation": {
+      "bidirectional": false,
+      "scope_declared": false
+    }
+  },
+  "sources": [
+    "https://github.com/moss-piglet/metamorphic-log/tree/c4217f8",
+    "https://github.com/moss-piglet/metamorphic-log/blob/c4217f8/README.md",
+    "https://c2sp.org/tlog-tiles",
+    "https://c2sp.org/tlog-checkpoint",
+    "https://c2sp.org/signed-note",
+    "https://www.rfc-editor.org/rfc/rfc9162#section-2.1",
+    "https://github.com/MattyIceMatrix/vlc-1/tree/capture/metamorphic-log/capture/runs/run-20261205T214924Z/metamorphic-log"
+  ]
+}
