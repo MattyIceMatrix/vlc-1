@@ -1459,7 +1459,7 @@ if python3 examples/cbor_fields_cases.py > /dev/null 2>&1; then ok "sha256-cbor-
 else bad "sha256-cbor-fields: a synthetic case did not come out as stated (python3 examples/cbor_fields_cases.py)"; fi
 SLL=examples/third-party/secure-log-live
 SLH=$(python3 -c "import json,sys;print(json.loads(open('$SLL-sealed.jsonl').read().splitlines()[-1])['last_entry_hash'])")
-slv() { python3 conformance.py --log "$SLL-$1.jsonl" --adapter adapters/secure-log-live.json --json "${@:2}" \
+slv() { slf=$1; shift; python3 conformance.py --log "$SLL-$slf.jsonl" --adapter adapters/secure-log-live.json --json "$@" \
         | python3 -c "import json,sys;r=json.load(sys.stdin);q=r['requirements'];print(r['structural_level'],q['VLC-L1-1']['status'],q.get('VLC-L1-3',{}).get('status','-'))" | tr -d '\r'; }
 [ "$(slv sealed)" = "0 PASS FAIL" ] && ok "secure-log-live sealed, log alone: L0, VLC-L1-1 PASS, VLC-L1-3 not established" || bad "secure-log-live sealed, log alone: $(slv sealed)"
 [ "$(slv sealed --expect-head $SLH)" = "1 PASS PASS" ] && ok "secure-log-live sealed, against the signed head: L1" || bad "secure-log-live sealed with --expect-head: $(slv sealed --expect-head $SLH)"
