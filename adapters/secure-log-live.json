@@ -1,7 +1,7 @@
 {
   "name": "secure-log-live",
   "producer": "secure-log 0.1.1 (github.com/tegmentum/secure-log, commit 9216a66, Rust), writing to its own SQLite store (secure-log-sqlite), driven by this repository's capture harness capture/scripts/seclogcap on a GitHub-hosted ubuntu-26.04 runner with rustc 1.100.1. Hash-chained entries (SHA-256 over a deterministic CBOR array of twelve fields), Merkle-sealed segments and Ed25519-signed checkpoints. The library wrote and verified everything in the database; the harness supplied the statements and an Ed25519 signer behind the library's CheckpointSigner trait. One small run by this repository, not a deployment of tegmentum's and not confirmed by them",
-  "description": "A live capture, 2026-12-06. The same six audit statements as the Tessera and metamorphic-log captures, appended in two rounds, each round closed and signed as a segment, and a seventh statement left after the last segment. On the runner the library's own verifiers accepted the chain, both signed checkpoints and an inclusion proof for each sealed entry (verify.jsonl). Rewriting one payload failed verify_chain; removing an entry from a signed segment failed verify_chain and the checkpoint chain; removing the unsealed seventh entry left every library check passing (verify-tail-removed.jsonl). Outside the library, verify_seclog.py (standard library only) recomputes every entry hash, both Merkle roots, both checkpoint hashes and both Ed25519 signatures. Three files are scored. secure-log-live-sealed.jsonl is entries 1 to 6 followed by the last signed checkpoint: on the log alone it scores L0, with VLC-L1-1 and VLC-L1-2 passing and VLC-L1-3 not established; with the checkpoint's signed last_entry_hash supplied as --expect-head it scores L1. secure-log-live-scrubbed.jsonl removes the refused delete_file entry and fails VLC-L1-1. secure-log-live-with-tail.jsonl is all seven entries with no checkpoint after them and fails VLC-L1-3.",
+  "description": "A live capture, 2026-12-06. The same six audit statements as the Tessera and metamorphic-log captures, appended in two rounds, each round closed and signed as a segment, and a seventh statement left after the last segment. On the runner the library's own verifiers accepted the chain, both signed checkpoints and an inclusion proof for each sealed entry (verify.jsonl). Rewriting one payload failed verify_chain; removing an entry from a signed segment failed verify_chain and the checkpoint chain; removing the unsealed seventh entry left every library check passing (verify-tail-removed.jsonl). Outside the library, verify_seclog.py (standard library only) recomputes every entry hash, both Merkle roots, both checkpoint hashes and both Ed25519 signatures. Three files are scored. secure-log-live-sealed.jsonl is entries 1 to 6 followed by the last signed checkpoint and scores L1: the chain recomputes, and the checker verifies the checkpoint's Ed25519 signature under the key in this adapter (1.4.15-draft; under 1.4.14-draft the checker did not read the signature and the same file scored L0 on the log alone). secure-log-live-scrubbed.jsonl removes the refused delete_file entry and fails VLC-L1-1. secure-log-live-with-tail.jsonl is all seven entries with no checkpoint after them and fails VLC-L1-3.",
   "_basis": "Captured, not read from documentation: workflow .github/workflows/secure-log-capture.yml, capture/scripts/secure-log.sh, capture/scripts/seclogcap and capture/scripts/secure-log-export.py on branch capture/secure-log, run run-20261206T082310Z (the first run, run-20261206T082131Z, is kept on that branch; its tamper control changed a column's type and failed for the wrong reason, which the second run corrects). The capture job had read-only access to this repository. The signing seed was read from /dev/urandom inside the harness and never written. The JSON lines are the database's columns as the export script read them, bytes as lower-case hex; `version` is the library's ENTRY_VERSION constant (1), which the library hashes but does not store. The checkpoint line in the sealed and scrubbed files is the last segment's row; its `event_type` value `secure-log.checkpoint` is a label the export adds so the line has a class, and is not a library field.",
   "record_class_field": "event_type",
   "marker_classes": [
@@ -51,17 +51,62 @@
     "end_marker": {
       "class": "secure-log.checkpoint",
       "head_field": "last_entry_hash",
-      "self_bound": false
+      "self_bound": false,
+      "signed_checkpoint": {
+        "hash_fields": [
+          "version",
+          "stream_id",
+          "segment_id",
+          "seq_start",
+          "seq_end",
+          "merkle_root",
+          "last_entry_hash",
+          "prev_checkpoint_hash",
+          "boot_id",
+          "session_id",
+          "policy_hash",
+          "closed_at"
+        ],
+        "cbor_types": {
+          "version": "uint",
+          "stream_id": "text",
+          "segment_id": "uint",
+          "seq_start": "uint",
+          "seq_end": "uint",
+          "merkle_root": "bytes-hex",
+          "last_entry_hash": "bytes-hex",
+          "prev_checkpoint_hash": "bytes-hex",
+          "boot_id": "text",
+          "session_id": "text",
+          "policy_hash": "bytes-hex",
+          "closed_at": "text"
+        },
+        "signature_field": "signature",
+        "public_key": "5cceb6d92be0d1b207489ab772fc1a5c1a4ce9a051f7afd7951777bbee5d8f3d",
+        "constants": {
+          "policy_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "from_last_record": [
+          "boot_id",
+          "session_id"
+        ],
+        "range_fields": [
+          "seq_start",
+          "seq_end"
+        ],
+        "merkle_root_field": "merkle_root",
+        "note": "crates/secure-log/src/encoder.rs (encode_checkpoint) and native.rs (sign_segment): the signed message is SHA-256 over this array; boot_id and session_id are taken from the segment's last entry; policy_hash is 32 zero bytes at every call site at this commit. public_key is signer.pub as the capture wrote it."
+      }
     },
     "documented": true,
-    "documentation": "crates/secure-log/src/encoder.rs (CborEncoder::encode_entry: a CBOR array, RFC 8949 section 4.2.1 deterministic encoding, fixed field order, hashes and payload as byte strings) and crates/secure-log/src/hash.rs (SHA-256); recomputable with the Python standard library (conformance.py sha256-cbor-fields, examples/third-party/secure-log-live/verify_seclog.py)",
-    "primitive": "SHA-256 (entries, Merkle tree, checkpoint hash), Ed25519 (checkpoint signature, verified by verify_seclog.py, not by the checker)",
+    "documentation": "crates/secure-log/src/encoder.rs (CborEncoder::encode_entry: a CBOR array, RFC 8949 section 4.2.1 deterministic encoding, fixed field order, hashes and payload as byte strings) and crates/secure-log/src/hash.rs (SHA-256); recomputable with the Python standard library (conformance.py sha256-cbor-fields and its signed_checkpoint end marker, examples/third-party/secure-log-live/verify_seclog.py)",
+    "primitive": "SHA-256 (entries, Merkle tree, checkpoint hash), Ed25519 (checkpoint signature)",
     "primitive_documented": true,
-    "note": "sha256-cbor-fields (1.4.14-draft) recomputes each entry hash as SHA-256 over the deterministic CBOR array of the twelve declared fields in the library's order, checks that each prev_entry_hash is the hash of the entry before it, and walks seqno. The checkpoint is declared as an end marker that is NOT self-bound: its last_entry_hash names the head of the chain, but the checkpoint is not a link in the chain, so on the log alone a shortened log with a rewritten checkpoint line looks the same. What makes the checkpoint more than a line is its Ed25519 signature, which the checker does not verify under this mechanism; verify_seclog.py does. A reader who has verified that signature under a key they trust may supply the signed last_entry_hash as --expect-head (9b6af1e53ffb5b5ea547f3a99bcd86fe24c90ae60f6549c8ec35ba95f431b48f for this capture), and VLC-L1-3 then passes. In this capture the same job held the signing key, so that head is independent of nothing; see independence. The checker does not read the Merkle root, the checkpoint hash or the checkpoint chain."
+    "note": "sha256-cbor-fields (1.4.14-draft) recomputes each entry hash as SHA-256 over the deterministic CBOR array of the twelve declared fields in the library's order, checks that each prev_entry_hash is the hash of the entry before it, and walks seqno. The checkpoint is an end marker that is NOT a link in the chain. From 1.4.15-draft the checker verifies it as a signed checkpoint: it rebuilds the signed message (SHA-256 over the CBOR array of the twelve checkpoint fields, boot_id and session_id taken from the last entry, policy_hash as 32 zero bytes), verifies the Ed25519 signature under the public key declared here, requires seq_start..seq_end to end at the last delivered entry with none missing, and recomputes the Merkle root over those entries. The key is this adapter's, not the one the log line repeats. prev_checkpoint_hash is inside the signed message but the earlier checkpoint is not delivered in the sealed file, so the checkpoint chain is not walked by the checker; verify_seclog.py walks it. In this capture the same job held the signing key, so the signature shows the checkpoint is the one that job signed and nothing about anyone else; see independence. A reader holding the head independently may still supply it as --expect-head."
   },
   "loss": {
     "mode": "none",
-    "note": "Each signed checkpoint states seq_start and seq_end, and seqno is bound in every entry hash, so within a signed segment a missing entry is visible. That is integrity of what was sealed, not a loss declaration: no record states how many statements were offered to the log, refused, or dropped before append, and nothing covers entries appended after the last closed segment. In this capture the seventh entry was removed from a copy of the database and every library check still passed."
+    "note": "Each signed checkpoint states seq_start and seq_end, and seqno is bound in every entry hash, so within a signed segment a missing entry is visible, and the checker now refuses a signed range with an entry missing. That is integrity of what was sealed, not a loss declaration: no record states how many statements were offered to the log, refused, or dropped before append, and nothing covers entries appended after the last closed segment. In this capture the seventh entry was removed from a copy of the database and every library check still passed. The produced count is not read from the checkpoint: the checker takes a count only from an end marker bound by the chain, and declaring seq_end as one would be refused."
   },
   "coverage": {
     "mode": "none",

@@ -1452,19 +1452,20 @@ python3 tools/behaviour_baseline.py --adapter adapters/generic-appjsonl.json --b
 git diff --quiet -- $BB 2>/dev/null && ok "the committed synthetic logs are exactly what the builder writes" || bad "the builder no longer reproduces the committed synthetic logs"
 
 # 1.4.14-draft: sha256-cbor-fields. Synthetic cases (honest, each kind of break, the
-# type guards, a malformed adapter), then the live secure-log capture: the sealed file
-# is L0 on the log alone and L1 against the signed head, the scrubbed file fails
-# VLC-L1-1 either way, and the file with an unsealed tail fails VLC-L1-3.
+# type guards, a malformed adapter), then the live secure-log capture.
+# 1.4.15-draft: the capture's signed checkpoint is verified by the checker, so the sealed
+# file is L1 on the log alone; the scrubbed file fails VLC-L1-1, the file with an
+# unsealed tail fails VLC-L1-3, and ten cases attack the checkpoint.
 if python3 examples/cbor_fields_cases.py > /dev/null 2>&1; then ok "sha256-cbor-fields: eleven synthetic cases come out as stated"
 else bad "sha256-cbor-fields: a synthetic case did not come out as stated (python3 examples/cbor_fields_cases.py)"; fi
 SLL=examples/third-party/secure-log-live
-SLH=$(python3 -c "import json,sys;print(json.loads(open('$SLL-sealed.jsonl').read().splitlines()[-1])['last_entry_hash'])")
 slv() { slf=$1; shift; python3 conformance.py --log "$SLL-$slf.jsonl" --adapter adapters/secure-log-live.json --json "$@" \
         | python3 -c "import json,sys;r=json.load(sys.stdin);q=r['requirements'];print(r['structural_level'],q['VLC-L1-1']['status'],q.get('VLC-L1-3',{}).get('status','-'))" | tr -d '\r'; }
-[ "$(slv sealed)" = "0 PASS FAIL" ] && ok "secure-log-live sealed, log alone: L0, VLC-L1-1 PASS, VLC-L1-3 not established" || bad "secure-log-live sealed, log alone: $(slv sealed)"
-[ "$(slv sealed --expect-head $SLH)" = "1 PASS PASS" ] && ok "secure-log-live sealed, against the signed head: L1" || bad "secure-log-live sealed with --expect-head: $(slv sealed --expect-head $SLH)"
-case "$(slv scrubbed --expect-head $SLH)" in "0 FAIL "*) ok "secure-log-live scrubbed: VLC-L1-1 FAIL even against the signed head" ;; *) bad "secure-log-live scrubbed: $(slv scrubbed --expect-head $SLH)" ;; esac
+[ "$(slv sealed)" = "1 PASS PASS" ] && ok "secure-log-live sealed: L1 on the log alone, the signed checkpoint verified by the checker" || bad "secure-log-live sealed: $(slv sealed)"
+case "$(slv scrubbed)" in "0 FAIL "*) ok "secure-log-live scrubbed: VLC-L1-1 FAIL" ;; *) bad "secure-log-live scrubbed: $(slv scrubbed)" ;; esac
 [ "$(slv with-tail)" = "0 PASS FAIL" ] && ok "secure-log-live with an unsealed tail: VLC-L1-3 FAIL" || bad "secure-log-live with-tail: $(slv with-tail)"
+if python3 $SLL/checkpoint_cases.py > /dev/null 2>&1; then ok "secure-log-live: ten cases against the signed checkpoint come out as stated"
+else bad "secure-log-live: a checkpoint case did not come out as stated (python3 $SLL/checkpoint_cases.py)"; fi
 if python3 $SLL/verify_seclog.py > /dev/null 2>&1; then ok "secure-log-live: entries, Merkle roots, checkpoint hashes and Ed25519 signatures verify outside the checker and the library"
 else bad "secure-log-live: verify_seclog.py failed"; fi
 

@@ -39,7 +39,7 @@ Exit codes (EXT-023):
 """
 import argparse, hashlib, json, os, re, shutil, sys, tempfile
 
-VERSION = "VLC-1 1.4.14-draft"
+VERSION = "VLC-1 1.4.15-draft"
 
 PASS, FAIL, NA = "PASS", "FAIL", "n/a"
 
@@ -535,6 +535,12 @@ def _read_fields(ad):
                 # the verifier pins; neither needs to be in hash_fields
                 if p in ("record_binding.record_field", "signatures.sig_field"):
                     continue
+                # 1.4.15-draft: the fields of a signed checkpoint are read from the end
+                # marker and authenticated by its signature under the adapter's key (or,
+                # for the range and the Merkle root, by fields inside that signed message);
+                # the entry hash does not cover them and does not need to
+                if p == "integrity.end_marker.signed_checkpoint":
+                    continue
                 if (k == "field" or k.endswith("_field")) and isinstance(v, str):
                     out.append((p, v))
                 elif (k == "fields" or k.endswith("_fields")) and isinstance(v, list) \
@@ -965,6 +971,60 @@ def check_l1_merkle(recs, ad, res, ctx):
     return got.hex()
 
 
+def check_signed_checkpoint(end, body, ad, sc):
+    """1.4.15-draft. An end marker that is not a link in the chain but is SIGNED: the
+    producer's checkpoint over the head. Returns (True, note) or (False, why).
+    The signed message is SHA-256 over a deterministic CBOR array of the declared fields
+    (sha256-cbor-fields' encoding): each value read from the checkpoint record, except
+    the fields the adapter says the producer takes from the last entry it covers, and
+    the fields the adapter declares constant. The key is the ADAPTER's, never one the
+    log carries. Where the checkpoint states the range of ordinals it covers, that
+    range must end at the last delivered entry and every entry in it must be present;
+    where it states a Merkle root, the root is recomputed over those entries' hashes
+    (pairs as SHA-256(left || right), an odd node promoted unchanged)."""
+    last = body[-1].obj if body else {}
+    consts, borrowed = sc.get("constants") or {}, sc.get("from_last_record") or []
+    vals = []
+    for f in sc["hash_fields"]:
+        v = consts[f] if f in consts else (last.get(f) if f in borrowed else end.obj.get(f))
+        vals.append((v, sc["cbor_types"].get(f)))
+    enc = cbor_array(vals)
+    if enc is None:
+        return False, "the checkpoint's signed fields are not all present in their declared types"
+    sig = end.obj.get(sc["signature_field"])
+    if not isinstance(sig, str) or not re.fullmatch(r"[0-9a-f]{128}", sig):
+        return False, "the checkpoint carries no 64-byte lower-case hex signature"
+    if not ed25519_verify(bytes.fromhex(sc["public_key"]), hashlib.sha256(enc).digest(), bytes.fromhex(sig)):
+        return False, "the checkpoint's Ed25519 signature does not verify under the adapter's key"
+    rng = sc.get("range_fields")
+    if rng:
+        of = (ad["integrity"].get("ordinal") or {}).get("field")
+        lo, hi = end.obj.get(rng[0]), end.obj.get(rng[1])
+        ints = all(isinstance(x, int) and not isinstance(x, bool) for x in (lo, hi))
+        seg = [r for r in body if ints and isinstance(r.obj.get(of), int) and lo <= r.obj[of] <= hi]
+        if not ints or not seg or seg[-1] is not body[-1] or len(seg) != hi - lo + 1:
+            return False, ("the signed checkpoint covers a range that does not end at the last delivered "
+                           "entry, or an entry in it is missing")
+        mf = sc.get("merkle_root_field")
+        if mf:
+            try:
+                level = [bytes.fromhex(r.hash) for r in seg]
+            except (TypeError, ValueError):
+                return False, "an entry in the signed range carries no hash"
+            while len(level) > 1:
+                nxt = [hashlib.sha256(level[i] + level[i + 1]).digest() for i in range(0, len(level) - 1, 2)]
+                if len(level) % 2:
+                    nxt.append(level[-1])
+                level = nxt
+            if level[0].hex() != end.obj.get(mf):
+                return False, "the signed Merkle root is not the root of the entries the checkpoint covers"
+    return True, ("the checkpoint is not a link in the chain, but its Ed25519 signature verifies under the "
+                  "adapter's key over a message that names the recomputed head"
+                  + (", the range of entries it covers and their Merkle root" if rng and sc.get("merkle_root_field") else "")
+                  + "; dropping records from the tail and rewriting the checkpoint needs the signing key. "
+                  "Whether anyone but the logger holds that key is VLC-L5's question, not this one")
+
+
 def check_l1(recs, ad, res, ctx):
     mech = ad["integrity"]["mechanism"]
     if mech == "none":
@@ -1118,6 +1178,8 @@ def check_l1(recs, ad, res, ctx):
                 end_bound = True
                 prev = bytes.fromhex(h)
         ctx.end_bound = end_bound
+        signed = (check_signed_checkpoint(end, body, ad, em["signed_checkpoint"])
+                  if em.get("signed_checkpoint") else None)
         if ordn and ordn.get("end_marker_field"):
             last_ord = want - 1
             mk_ord = dig(end.obj, ordn["end_marker_field"])
@@ -1132,6 +1194,12 @@ def check_l1(recs, ad, res, ctx):
             res.fail("VLC-L1-3", "end marker head does not match the recomputed binding")
         elif end_bound:
             res.ok("VLC-L1-3", "end marker is bound by the chain and names the recomputed head")
+        elif signed is not None and signed[0]:
+            res.ok("VLC-L1-3", signed[1])
+        elif signed is not None:
+            # a declared signed checkpoint that does not verify is a failure even against
+            # a supplied head: the log presents a signature and it is wrong
+            res.fail("VLC-L1-3", signed[1])
         elif ctx.expect_head:
             # the final head is compared with the independent value below; a
             # mismatch there fails VLC-L1-1 and the level with it
@@ -2546,6 +2614,35 @@ def validate_adapter(ad):
         if integ["mechanism"] in ("sha256-prev-field", "sha256-canonical-fields", "sha256-chain-jcs-nested",
                                   "sha256-cbor-fields"):
             need(isinstance(integ.get("prev_field"), str), "integrity.prev_field (a string) is required")
+        sc = (integ.get("end_marker") or {}).get("signed_checkpoint")
+        if sc is not None:
+            need(integ["mechanism"] == "sha256-cbor-fields",
+                 "end_marker.signed_checkpoint is defined for sha256-cbor-fields")
+            need(isinstance(sc, dict) and isinstance(sc.get("hash_fields"), list) and sc["hash_fields"]
+                 and all(isinstance(f, str) and f for f in sc["hash_fields"]),
+                 "end_marker.signed_checkpoint.hash_fields must be a non-empty list of field names")
+            need(isinstance(sc.get("cbor_types"), dict) and set(sc["cbor_types"]) == set(sc["hash_fields"])
+                 and all(t in CBOR_TYPES for t in sc["cbor_types"].values()),
+                 f"end_marker.signed_checkpoint.cbor_types must give one of {CBOR_TYPES} for each hash field")
+            need(isinstance(sc.get("signature_field"), str), "end_marker.signed_checkpoint.signature_field is required")
+            need(isinstance(sc.get("public_key"), str) and re.fullmatch(r"[0-9a-f]{64}", sc["public_key"]),
+                 "end_marker.signed_checkpoint.public_key must be 64 lower-case hex characters (Ed25519)")
+            need(isinstance(sc.get("constants", {}), dict) and set(sc.get("constants", {})) <= set(sc["hash_fields"]),
+                 "end_marker.signed_checkpoint.constants must name fields in hash_fields")
+            need(isinstance(sc.get("from_last_record", []), list)
+                 and set(sc.get("from_last_record", [])) <= set(sc["hash_fields"]),
+                 "end_marker.signed_checkpoint.from_last_record must name fields in hash_fields")
+            rf = sc.get("range_fields")
+            need(rf is None or (isinstance(rf, list) and len(rf) == 2 and all(isinstance(x, str) for x in rf)
+                                and isinstance((integ.get("ordinal") or {}).get("field"), str)),
+                 "end_marker.signed_checkpoint.range_fields must be [first, last] and needs integrity.ordinal")
+            need(sc.get("merkle_root_field") is None or (isinstance(sc["merkle_root_field"], str) and rf),
+                 "end_marker.signed_checkpoint.merkle_root_field needs range_fields")
+            need(integ["end_marker"].get("self_bound", True) is False,
+                 "a signed checkpoint is not a chain link: declare end_marker.self_bound false")
+            need(set(sc) <= {"hash_fields", "cbor_types", "signature_field", "public_key", "constants",
+                             "from_last_record", "range_fields", "merkle_root_field", "note"},
+                 "end_marker.signed_checkpoint has an unknown key")
         if integ["mechanism"] == "sha256-cbor-fields":
             hfs, ct = integ.get("hash_fields"), integ.get("cbor_types")
             need(isinstance(hfs, list) and hfs and all(isinstance(f, str) and f for f in hfs),

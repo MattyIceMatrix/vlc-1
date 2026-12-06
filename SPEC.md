@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Document | VLC-1 |
-| Version | 1.4.14-draft |
+| Version | 1.4.15-draft |
 | Date | 2026-09-12 |
 | Revision history | Annex F |
 | Status | Draft for public comment. Free to implement, free to cite, no licence required. |
@@ -327,8 +327,23 @@ checker, not a finding about the log.
   encoded by a guess; the checker encodes no floats, negative integers, maps,
   tags or indefinite lengths. A producer's signed checkpoint that names the
   head but is not itself a link in the chain is declared as an end marker with
-  `self_bound: false`; its signature is not verified under this mechanism, and
-  VLC-L1-3 is established only against a head supplied with `--expect-head`.
+  `self_bound: false`. *(1.4.15-draft; adds no requirement)* The adapter MAY
+  further declare it a `signed_checkpoint`: the fields of the signed message in
+  order with their types, which of them the producer takes from the last entry
+  the checkpoint covers, which are constants, the signature field, and the
+  Ed25519 public key. The checker then rebuilds the message as SHA-256 over
+  the same deterministic CBOR array and verifies the signature under THE
+  ADAPTER'S key, never one the log carries. Where the checkpoint states the
+  range of ordinals it covers, that range SHALL end at the last delivered entry
+  with no entry in it missing; where it states a Merkle root, the root is
+  recomputed over those entries' hashes (pairs as SHA-256(left || right), an odd
+  node promoted unchanged). A checkpoint that verifies establishes VLC-L1-3 as a
+  signed tree head does under `merkle-tlog`: dropping records from the tail and
+  rewriting the checkpoint needs the signing key. A declared signed checkpoint
+  that does not verify fails VLC-L1-3 even against a supplied head. A count is
+  still not read from such a marker for VLC-L2-1, and who holds the key is
+  VLC-L5's question. Without `signed_checkpoint`, 1.4.14-draft behaviour is
+  unchanged: VLC-L1-3 is established only against `--expect-head`.
 
 - **A head held at an earlier length** *(added in 1.4.12-draft, issue 37; draft;
   adds no requirement)*: VLC-L1-1 detects a rewrite only against a root or head
@@ -998,6 +1013,7 @@ resolves to the newest; the version DOI below pins a particular text.
 | 1.4.12-draft | 2026-12-04 | pending | **No normative requirement changed; one verifier option added (issue 37).** `--expect-prefix-head HEX[@N]` (SS4.1): a head held independently of the log at an earlier length, for the hash-chain mechanisms, as `--expect-root` already allows under `merkle-tlog`. Two forms: the running head after N records, and, under `sha256-canonical-fields` with a chain-bound end marker, the end marker rebuilt as it stood after N records. Two named failures: no prefix produces the value; the export is shorter than the held length. The report states the limit on every pass: records after the held length are chain-consistent only. Proposed by the JIDEC ledger's operator, whose 13 contributed cases (PR 38) are the acceptance test and run in the self-test under both JIDEC adapters. Opt-in: a report gains the `prefix_head` key only when the option is used. Not in the live checker. |
 | 1.4.13-draft | 2026-12-05 | pending | **No normative requirement changed; one opt-in adapter form extended and one check corrected (EXT-037).** Record binding (`record_binding`, 1.4.7-draft) is now also defined under `sha256-hex-join`, on one condition: `digest_field` is `integrity.content_field`. That mechanism hashes the previous head and one field, the content digest, so the chain covers the digest and the digest covers the record bytes carried on the line; a digest in any other field is unhashed and the adapter is refused. A class read from the bound record (`@record.…`) is inside the binding, so the rule that every interior record be the link class applies only to lines that carry no bound record. **Corrected:** under `sha256-hex-join`, VLC-L2-3 passed for a windowed declaration whenever the declaration record carried a hash, although its interval and counts, read from the line, are outside every hash. It now fails unless they are read from the bound record. No issued result moves: no adapter combined this mechanism with windowed declarations, and the link-class rule already refused such a log at VLC-L1-1. Worked example `examples/third-party/invinoveritas-l2-record-bound-synthetic/` (synthetic; the operator accepted the checkpoint's names on PR 3 and has published no checkpoint; ten cases) and the proposed adapter `adapters/invinoveritas-ledger-l2.json`. The entry number is read from the bound record too (`@record.entry`; the operator confirmed on PR 3 that every chained record carries it), so the numbering is inside the hash. On the log alone the file is re-derivable, as at L1. Not in the live checker. |
 | 1.4.14-draft | 2026-12-06 | pending | **No normative requirement changed; one mechanism added to the reference checker.** `sha256-cbor-fields` (SS4.1): a hash over a deterministic CBOR array of the adapter's declared fields in the declared order, each with a declared type (`uint`, `text`, `bytes-hex`), with the carried predecessor link checked as under `sha256-canonical-fields`. Written for tegmentum/secure-log, the first producer scored whose entries are hashed as CBOR rather than JSON or raw text; before it the only honest declaration for such a log was `none`. A value outside its declared type has no recomputable binding. The producer's signed checkpoint is read as an end marker that is not self-bound, so on the log alone VLC-L1-3 is not established and the scored capture is L0 (L1 against the signed head supplied with `--expect-head`); the checker does not verify the checkpoint signature, the Merkle root or the checkpoint chain under this mechanism, and `examples/third-party/secure-log-live/verify_seclog.py` does. Cases: `examples/cbor_fields_cases.py`. No existing adapter, mechanism or verdict changes. |
+| 1.4.15-draft | 2026-12-06 | pending | **No normative requirement changed; one opt-in adapter form added.** Under `sha256-cbor-fields`, an end marker that is not a chain link may be declared a `signed_checkpoint` (SS4.1): the checker rebuilds the signed message, verifies its Ed25519 signature under the adapter's key, and checks the stated range and Merkle root against the delivered entries. Decided by the maintainer the same day 1.4.14-draft was merged: a signed checkpoint is treated as the signed tree head is under `merkle-tlog`, not as the unsigned-to-the-checker export marker is under `sha256-prev-join-raw`. Effect on the one adapter that declares it: the secure-log sealed capture goes from L0 on the log alone (L1 against a supplied head) to **L1 on the log alone**; it still fails VLC-L2-1, because a count is read only from a marker the chain binds. A declared signed checkpoint that does not verify fails VLC-L1-3 even with `--expect-head`. Cases: `examples/third-party/secure-log-live/checkpoint_cases.py`. No other adapter, mechanism or verdict changes. |
 
 The 1.1.1 entry is kept in the normative document rather than in a release note
 on purpose. `VLC-E-2` says an incomplete citation is worse than none; a
