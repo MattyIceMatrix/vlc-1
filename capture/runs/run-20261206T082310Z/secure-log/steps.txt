@@ -1,0 +1,191 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+$ git clone -q https://github.com/tegmentum/secure-log /tmp/tmp.2we2pfFQC3/secure-log-src
+[exit 0]
+$ git -C /tmp/tmp.2we2pfFQC3/secure-log-src checkout -q 9216a66fbd376f0aa8d5c209406f8873aa76a955
+[exit 0]
+library commit: 9216a66fbd376f0aa8d5c209406f8873aa76a955 2026-09-03T07:50:06-04:00 chore(deps): migrate sqlite-component-core pin from rev 44e71fe to tag v0.1.0
+version = "0.1.1"
+    Updating crates.io index
+    Updating git repository `https://github.com/tegmentum/sqlite-wasm.git`
+    Updating git submodule `https://github.com/tegmentum/sqlite-wit.git`
+     Locking 104 packages to highest compatible versions
+      Adding ed25519-dalek v2.2.0 (available: v3.0.0)
+      Adding generic-array v0.14.7 (available: v0.14.9)
+ Downloading crates ...
+  Downloaded aead v0.5.2
+  Downloaded block-buffer v0.10.4
+  Downloaded autocfg v1.5.1
+  Downloaded base64ct v1.8.3
+  Downloaded rustc_version v0.4.1
+  Downloaded anyhow v1.0.105
+  Downloaded cfg-if v1.0.5
+  Downloaded digest v0.10.7
+  Downloaded spki v0.7.3
+  Downloaded inout v0.1.4
+  Downloaded opaque-debug v0.3.1
+  Downloaded cpufeatures v0.2.17
+  Downloaded ed25519 v2.2.3
+  Downloaded zmij v1.0.23
+  Downloaded serde v1.0.229
+  Downloaded ciborium-ll v0.2.2
+  Downloaded crypto-common v0.1.7
+  Downloaded universal-hash v0.5.1
+  Downloaded version_check v0.9.5
+  Downloaded generic-array v0.14.7
+  Downloaded subtle v2.6.1
+  Downloaded pkcs8 v0.10.2
+  Downloaded curve25519-dalek-derive v0.1.1
+  Downloaded signature v2.2.0
+  Downloaded zeroize_derive v1.5.0
+  Downloaded ciborium-io v0.2.2
+  Downloaded chacha20 v0.9.1
+  Downloaded unicode-ident v1.0.27
+  Downloaded tracing-attributes v0.1.31
+  Downloaded thiserror v2.0.21
+  Downloaded itoa v1.0.19
+  Downloaded rand_core v0.6.4
+  Downloaded quote v1.0.47
+  Downloaded cipher v0.4.4
+  Downloaded sha2 v0.10.9
+  Downloaded poly1305 v0.8.0
+  Downloaded shlex v2.0.1
+  Downloaded thiserror-impl v2.0.21
+  Downloaded getrandom v0.2.17
+  Downloaded iana-time-zone v0.1.65
+  Downloaded semver v1.0.28
+  Downloaded ciborium v0.2.2
+  Downloaded pkg-config v0.3.34
+  Downloaded num-traits v0.2.19
+  Downloaded find-msvc-tools v0.1.17
+  Downloaded pin-project-lite v0.2.19
+  Downloaded zeroize v1.9.2
+  Downloaded proc-macro2 v1.0.107
+  Downloaded half v2.7.1
+  Downloaded hmac v0.12.1
+  Downloaded serde_derive v1.0.229
+  Downloaded getrandom v0.4.3
+  Downloaded const-oid v0.9.6
+  Downloaded once_cell v1.21.4
+  Downloaded der v0.7.10
+  Downloaded serde_core v1.0.229
+  Downloaded chacha20poly1305 v0.10.1
+  Downloaded rand v0.8.8
+  Downloaded tracing-core v0.1.36
+  Downloaded uuid v1.29.3
+  Downloaded memchr v2.8.4
+  Downloaded ed25519-dalek v2.2.0
+  Downloaded serde_json v1.0.154
+  Downloaded typenum v1.20.1
+  Downloaded zerocopy-derive v0.8.66
+  Downloaded cc v1.13.0
+  Downloaded hkdf v0.12.4
+  Downloaded vcpkg v0.2.15
+  Downloaded chrono v0.4.45
+  Downloaded curve25519-dalek v4.1.3
+  Downloaded syn v2.0.119
+  Downloaded syn v3.0.10
+  Downloaded zerocopy v0.8.66
+  Downloaded tracing v0.1.44
+  Downloaded libc v0.2.191
+  Downloaded libsqlite3-sys v0.38.2
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling typenum v1.20.1
+   Compiling subtle v2.6.1
+   Compiling serde_core v1.0.229
+   Compiling find-msvc-tools v0.1.17
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling getrandom v0.2.17
+   Compiling rand_core v0.6.4
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling cpufeatures v0.2.17
+   Compiling shlex v2.0.1
+   Compiling digest v0.10.7
+   Compiling cc v1.13.0
+   Compiling zerocopy v0.8.66
+   Compiling pkg-config v0.3.34
+   Compiling vcpkg v0.2.15
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.229
+   Compiling libsqlite3-sys v0.38.2
+   Compiling num-traits v0.2.19
+   Compiling serde_derive v1.0.229
+   Compiling inout v0.1.4
+   Compiling semver v1.0.28
+   Compiling zmij v1.0.23
+   Compiling getrandom v0.4.3
+   Compiling rustc_version v0.4.1
+   Compiling universal-hash v0.5.1
+   Compiling serde_json v1.0.154
+   Compiling ciborium-io v0.2.2
+   Compiling thiserror v2.0.21
+   Compiling zeroize_derive v1.5.0
+   Compiling zerocopy-derive v0.8.66
+   Compiling zeroize v1.9.2
+   Compiling cipher v0.4.4
+   Compiling opaque-debug v0.3.1
+   Compiling anyhow v1.0.105
+   Compiling once_cell v1.21.4
+   Compiling tracing-core v0.1.36
+   Compiling poly1305 v0.8.0
+   Compiling chacha20 v0.9.1
+   Compiling tracing-attributes v0.1.31
+   Compiling curve25519-dalek v4.1.3
+   Compiling sqlite-component-core v0.1.0 (https://github.com/tegmentum/sqlite-wasm.git?tag=v0.1.0#44e71fee)
+   Compiling thiserror-impl v2.0.21
+   Compiling hmac v0.12.1
+   Compiling sha2 v0.10.9
+   Compiling aead v0.5.2
+   Compiling memchr v2.8.4
+   Compiling half v2.7.1
+   Compiling iana-time-zone v0.1.65
+   Compiling ciborium-ll v0.2.2
+   Compiling pin-project-lite v0.2.19
+   Compiling itoa v1.0.19
+   Compiling tracing v0.1.44
+   Compiling ciborium v0.2.2
+   Compiling chrono v0.4.45
+   Compiling chacha20poly1305 v0.10.1
+   Compiling hkdf v0.12.4
+   Compiling uuid v1.29.3
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling rand v0.8.8
+   Compiling signature v2.2.0
+   Compiling ed25519 v2.2.3
+   Compiling secure-log v0.1.1 (/tmp/tmp.2we2pfFQC3/secure-log-src/crates/secure-log)
+   Compiling ed25519-dalek v2.2.0
+   Compiling secure-log-sqlite v0.1.1 (/tmp/tmp.2we2pfFQC3/secure-log-src/crates/secure-log-sqlite)
+   Compiling seclogcap v0.1.0 (/tmp/tmp.2we2pfFQC3/seclogcap)
+    Finished `release` profile [optimized] target(s) in 46.16s
+[seclogcap build exit 0]
+$ seclogcap build
+[exit 0]
+signer identity vlc-1-capture-ed25519, Ed25519 public key 5cceb6d92be0d1b207489ab772fc1a5c1a4ce9a051f7afd7951777bbee5d8f3d
+/tmp/tmp.zPRa8NHf6J/r1/a -> seqno 1 entry_hash 00142f7d4e24e3d96337f49068aa95d3c827f5782a24d17da7765f7d17947ffa
+/tmp/tmp.zPRa8NHf6J/r1/b -> seqno 2 entry_hash 7077c4ed53c217f902cf9ae37e9b7b207b4ea5c48edaedc4dfb211ba029cffc9
+/tmp/tmp.zPRa8NHf6J/r1/c -> seqno 3 entry_hash 928331ce194cce0eea4cabb545e68b541d51672dfeeda7da3b6d583ac9f2a60a
+segment 1 seq 1..3 merkle_root c153f87526d03945259c4e99ddafb98cf1357c302a3ad6d357ae3aa671aed443 checkpoint_hash f2790f45c97073e329aec0c2779f93e95dbacac746dc598ea99c71425d3f3897 signature 21ecfa337a15dd1aa5664869bfc7a58b757516605dab44647fae9ca08c2aa24b9f969b9590e5e7adcba16fed24aca0247db22e11329e865b7cb72325de695506
+/tmp/tmp.zPRa8NHf6J/r2/d -> seqno 4 entry_hash 3ebbacfc962b23776088f1e12b8ee10c0b6483b50dc15e0c901aa987d1ce7ec8
+/tmp/tmp.zPRa8NHf6J/r2/e -> seqno 5 entry_hash c0f5705bd82794e4166ad31a3024f9df246aa5a4ebb1a078257e5437a1562f97
+/tmp/tmp.zPRa8NHf6J/r2/f -> seqno 6 entry_hash 9b6af1e53ffb5b5ea547f3a99bcd86fe24c90ae60f6549c8ec35ba95f431b48f
+segment 2 seq 4..6 merkle_root 1c678f70d92819ce811d5e5713ebbefa442faa9c3f61af1cb6de345805f56624 checkpoint_hash ae058a127407f68cc06f6dba3962f9f1fb7391edc768ff746e856a22968e7df4 signature 5521ddc739b44c68c74b3aa0250443dcc4e727cea9bd22fc33477526f6e6503650bc0d204606fbabb4daddae34ecf2901494bd2c4334bc110a9ef217a09e900a
+/tmp/tmp.zPRa8NHf6J/tail/g -> seqno 7 entry_hash b98c601cd6a4c2bdd58226e9d1544ee36bed66ce14c6000cafd2cc8782f5b7eb
+tail left unsealed: no segment closed after it
+$ seclogcap verify
+[exit 0]
+[export exit 0; 9 lines]
+control applied: c.execute("UPDATE secure_log SET payload = CAST(replace(payload, 'deny', 'allw') AS BLOB) WHERE seqno = 3")
+[verify-tampered exit 1 -- expected 1]
+control applied: c.execute('DELETE FROM secure_log WHERE seqno = 3')
+[verify-interior-removed exit 1 -- expected 1]
+control applied: c.execute('DELETE FROM secure_log WHERE seqno = 7')
+[verify-tail-removed exit 0 -- expected 0 if the library has nothing that covers the tail]
+runner: Linux 7.0.0-1020-azure x86_64; Ubuntu 26.04.1 LTS; 2026-12-06T08:23:02Z
