@@ -193,6 +193,13 @@ jobs:
              && ! python3 $t/verify_tlog.py jsonl $m-scrubbed.jsonl $m/log.vkey > /dev/null; then
             echo "ok    metamorphic-log-live: log, proofs and full JSONL verify outside the checker and the library; scrubbed rejected"
           else echo "FAIL  metamorphic-log-live: verification outside the checker"; bad=1; fi
+          # tegmentum/secure-log (Rust, CBOR-hashed entries, signed checkpoints), captured
+          # 2026-12-06 under sha256-cbor-fields (1.4.14-draft). The level assertions are in
+          # selftest.sh; here, the checks that run outside the checker.
+          s=examples/third-party/secure-log-live
+          if python3 examples/cbor_fields_cases.py > /dev/null && python3 $s/verify_seclog.py > /dev/null; then
+            echo "ok    secure-log-live: mechanism cases pass; entries, roots, checkpoints and signatures verify outside the checker"
+          else echo "FAIL  secure-log-live: mechanism cases or verify_seclog.py"; bad=1; fi
           # The invinoveritas ledger chain (head = sha256(content_hash|prev_head)) is also
           # checked outside conformance.py, which recomputes it (sha256-hex-join) but does not
           # verify the head event's signature: the full file verifies against its signed

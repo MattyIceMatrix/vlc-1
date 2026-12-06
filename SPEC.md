@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Document | VLC-1 |
-| Version | 1.4.13-draft |
+| Version | 1.4.14-draft |
 | Date | 2026-09-12 |
 | Revision history | Annex F |
 | Status | Draft for public comment. Free to implement, free to cite, no licence required. |
@@ -307,6 +307,28 @@ checker, not a finding about the log.
   keys with no character above U+FFFF -- and SHALL treat a record outside it
   as carrying no recomputable binding rather than risk a wrong grade;
   producers in this family refuse to seal such values themselves.
+
+- **`sha256-cbor-fields`** *(added in 1.4.14-draft; draft; written for
+  tegmentum/secure-log, captured 2026-12-06; adds no requirement)*:
+  `sha256-canonical-fields` with a different serialization. A record's binding
+  is SHA-256 over one deterministic CBOR array (RFC 8949 section 4.2.1:
+  definite length, shortest-form arguments) holding the adapter's declared
+  `hash_fields` IN THE DECLARED ORDER, the predecessor link among them, each
+  encoded by the type the adapter declares for it in `integrity.cbor_types`:
+  `uint` (a JSON integer from 0 to 2^64-1, CBOR major type 0), `text` (a JSON
+  string, major type 3, UTF-8) or `bytes-hex` (a JSON string of lower-case
+  hexadecimal, encoded as the byte string it names, major type 2). The carried
+  `prev_field` value SHALL equal the recomputed predecessor binding (the
+  EXT-013 link rule), and the `sha256-canonical-fields` preconditions apply
+  unchanged: the link field is among `hash_fields`, the hash field is not, and
+  every field a later requirement reads is covered. An array is positional, so
+  a record that lacks a declared field, or carries a value outside its declared
+  type, SHALL be treated as carrying no recomputable binding rather than be
+  encoded by a guess; the checker encodes no floats, negative integers, maps,
+  tags or indefinite lengths. A producer's signed checkpoint that names the
+  head but is not itself a link in the chain is declared as an end marker with
+  `self_bound: false`; its signature is not verified under this mechanism, and
+  VLC-L1-3 is established only against a head supplied with `--expect-head`.
 
 - **A head held at an earlier length** *(added in 1.4.12-draft, issue 37; draft;
   adds no requirement)*: VLC-L1-1 detects a rewrite only against a root or head
@@ -975,6 +997,7 @@ resolves to the newest; the version DOI below pins a particular text.
 | 1.4.11-draft | 2026-12-03 | pending | **No normative requirement changed; the reference journals are re-captured and one adapter now declares the ordinal.** EXT-035 closed in the sensor: it numbers every chained record from 1, inside the chained text (octa-sentinel `5cf116f`). The four reference journals and both agent transcripts were re-captured with it on live eBPF tracepoints (Linux 6.18) and replace the old ones; the originals are kept byte-for-byte in `examples/reference-impl/pre-EXT-035/` and grade as published under the new `adapters/observer-unnumbered.json`. `adapters/observer.json` now declares `integrity.ordinal` on `seq`, so a record removed from a reference journal with the chain and HEAD re-derived grades L0 where it graded L4 / L5. All four re-captures score structural L4 / attested L5; the honest witness pair reconciles and the spoofed pair raises the substitution signature. The ordinal walk is ported to the live checker (`worker/core.mjs`), which serves `observer-unnumbered` as well. Unlike the 2026-09-21 re-capture, these were not made on a GitHub-hosted runner: the session could not dispatch the workflow, so its steps were run by hand in the maintainer's session sandbox. |
 | 1.4.12-draft | 2026-12-04 | pending | **No normative requirement changed; one verifier option added (issue 37).** `--expect-prefix-head HEX[@N]` (SS4.1): a head held independently of the log at an earlier length, for the hash-chain mechanisms, as `--expect-root` already allows under `merkle-tlog`. Two forms: the running head after N records, and, under `sha256-canonical-fields` with a chain-bound end marker, the end marker rebuilt as it stood after N records. Two named failures: no prefix produces the value; the export is shorter than the held length. The report states the limit on every pass: records after the held length are chain-consistent only. Proposed by the JIDEC ledger's operator, whose 13 contributed cases (PR 38) are the acceptance test and run in the self-test under both JIDEC adapters. Opt-in: a report gains the `prefix_head` key only when the option is used. Not in the live checker. |
 | 1.4.13-draft | 2026-12-05 | pending | **No normative requirement changed; one opt-in adapter form extended and one check corrected (EXT-037).** Record binding (`record_binding`, 1.4.7-draft) is now also defined under `sha256-hex-join`, on one condition: `digest_field` is `integrity.content_field`. That mechanism hashes the previous head and one field, the content digest, so the chain covers the digest and the digest covers the record bytes carried on the line; a digest in any other field is unhashed and the adapter is refused. A class read from the bound record (`@record.…`) is inside the binding, so the rule that every interior record be the link class applies only to lines that carry no bound record. **Corrected:** under `sha256-hex-join`, VLC-L2-3 passed for a windowed declaration whenever the declaration record carried a hash, although its interval and counts, read from the line, are outside every hash. It now fails unless they are read from the bound record. No issued result moves: no adapter combined this mechanism with windowed declarations, and the link-class rule already refused such a log at VLC-L1-1. Worked example `examples/third-party/invinoveritas-l2-record-bound-synthetic/` (synthetic; the operator accepted the checkpoint's names on PR 3 and has published no checkpoint; ten cases) and the proposed adapter `adapters/invinoveritas-ledger-l2.json`. The entry number is read from the bound record too (`@record.entry`; the operator confirmed on PR 3 that every chained record carries it), so the numbering is inside the hash. On the log alone the file is re-derivable, as at L1. Not in the live checker. |
+| 1.4.14-draft | 2026-12-06 | pending | **No normative requirement changed; one mechanism added to the reference checker.** `sha256-cbor-fields` (SS4.1): a hash over a deterministic CBOR array of the adapter's declared fields in the declared order, each with a declared type (`uint`, `text`, `bytes-hex`), with the carried predecessor link checked as under `sha256-canonical-fields`. Written for tegmentum/secure-log, the first producer scored whose entries are hashed as CBOR rather than JSON or raw text; before it the only honest declaration for such a log was `none`. A value outside its declared type has no recomputable binding. The producer's signed checkpoint is read as an end marker that is not self-bound, so on the log alone VLC-L1-3 is not established and the scored capture is L0 (L1 against the signed head supplied with `--expect-head`); the checker does not verify the checkpoint signature, the Merkle root or the checkpoint chain under this mechanism, and `examples/third-party/secure-log-live/verify_seclog.py` does. Cases: `examples/cbor_fields_cases.py`. No existing adapter, mechanism or verdict changes. |
 
 The 1.1.1 entry is kept in the normative document rather than in a release note
 on purpose. `VLC-E-2` says an incomplete citation is worse than none; a

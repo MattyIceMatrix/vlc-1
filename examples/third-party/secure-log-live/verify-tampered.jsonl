@@ -1,0 +1,10 @@
+{"check":"verify_chain","from":1,"to":7,"ok":false,"error":"chain broken at seqno 3: entry content does not match stored hash: recomputed=a5880330325c1daa268a3451fe6cad6ea7428f5b8ae55e3019d1d0677d9774b3 stored=928331ce194cce0eea4cabb545e68b541d51672dfeeda7da3b6d583ac9f2a60a"}
+{"check":"verify_checkpoint_chain","ok":true,"result":"2 segments"}
+{"check":"inclusion","seqno":1,"ok":true,"result":"segment 1, 2 steps"}
+{"check":"inclusion","seqno":2,"ok":true,"result":"segment 1, 2 steps"}
+{"check":"inclusion","seqno":3,"ok":true,"result":"segment 1, 1 steps"}
+{"check":"inclusion","seqno":4,"ok":true,"result":"segment 2, 2 steps"}
+{"check":"inclusion","seqno":5,"ok":true,"result":"segment 2, 2 steps"}
+{"check":"inclusion","seqno":6,"ok":true,"result":"segment 2, 1 steps"}
+{"check":"inclusion_unsealed","seqno":7,"ok":false,"error":"secure log entry not found: seqno=7"}
+{"check":"inclusion_relabelled","proof_of_seqno":3,"relabelled_seqno":5,"relabelled_segment_id":99,"ok":true,"result":"accepted"}
