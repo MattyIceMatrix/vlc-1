@@ -1,0 +1,89 @@
+{
+  "name": "secure-log-live",
+  "producer": "secure-log 0.1.1 (github.com/tegmentum/secure-log, commit 9216a66, Rust), writing to its own SQLite store (secure-log-sqlite), driven by this repository's capture harness capture/scripts/seclogcap on a GitHub-hosted ubuntu-26.04 runner with rustc 1.100.1. Hash-chained entries (SHA-256 over a deterministic CBOR array of twelve fields), Merkle-sealed segments and Ed25519-signed checkpoints. The library wrote and verified everything in the database; the harness supplied the statements and an Ed25519 signer behind the library's CheckpointSigner trait. One small run by this repository, not a deployment of tegmentum's and not confirmed by them",
+  "description": "A live capture, 2026-12-06. The same six audit statements as the Tessera and metamorphic-log captures, appended in two rounds, each round closed and signed as a segment, and a seventh statement left after the last segment. On the runner the library's own verifiers accepted the chain, both signed checkpoints and an inclusion proof for each sealed entry (verify.jsonl). Rewriting one payload failed verify_chain; removing an entry from a signed segment failed verify_chain and the checkpoint chain; removing the unsealed seventh entry left every library check passing (verify-tail-removed.jsonl). Outside the library, verify_seclog.py (standard library only) recomputes every entry hash, both Merkle roots, both checkpoint hashes and both Ed25519 signatures. Three files are scored. secure-log-live-sealed.jsonl is entries 1 to 6 followed by the last signed checkpoint: on the log alone it scores L0, with VLC-L1-1 and VLC-L1-2 passing and VLC-L1-3 not established; with the checkpoint's signed last_entry_hash supplied as --expect-head it scores L1. secure-log-live-scrubbed.jsonl removes the refused delete_file entry and fails VLC-L1-1. secure-log-live-with-tail.jsonl is all seven entries with no checkpoint after them and fails VLC-L1-3.",
+  "_basis": "Captured, not read from documentation: workflow .github/workflows/secure-log-capture.yml, capture/scripts/secure-log.sh, capture/scripts/seclogcap and capture/scripts/secure-log-export.py on branch capture/secure-log, run run-20261206T082310Z (the first run, run-20261206T082131Z, is kept on that branch; its tamper control changed a column's type and failed for the wrong reason, which the second run corrects). The capture job had read-only access to this repository. The signing seed was read from /dev/urandom inside the harness and never written. The JSON lines are the database's columns as the export script read them, bytes as lower-case hex; `version` is the library's ENTRY_VERSION constant (1), which the library hashes but does not store. The checkpoint line in the sealed and scrubbed files is the last segment's row; its `event_type` value `secure-log.checkpoint` is a label the export adds so the line has a class, and is not a library field.",
+  "record_class_field": "event_type",
+  "marker_classes": [
+    "secure-log.checkpoint"
+  ],
+  "non_event_classes": [],
+  "integrity": {
+    "mechanism": "sha256-cbor-fields",
+    "hash_field": "entry_hash",
+    "prev_field": "prev_entry_hash",
+    "hash_fields": [
+      "version",
+      "stream_id",
+      "session_id",
+      "boot_id",
+      "seqno",
+      "timestamp",
+      "event_type",
+      "severity",
+      "producer",
+      "payload_encoding",
+      "payload_hex",
+      "prev_entry_hash"
+    ],
+    "cbor_types": {
+      "version": "uint",
+      "stream_id": "text",
+      "session_id": "text",
+      "boot_id": "text",
+      "seqno": "uint",
+      "timestamp": "text",
+      "event_type": "text",
+      "severity": "text",
+      "producer": "text",
+      "payload_encoding": "text",
+      "payload_hex": "bytes-hex",
+      "prev_entry_hash": "bytes-hex"
+    },
+    "root": {
+      "kind": "zero"
+    },
+    "ordinal": {
+      "field": "seqno",
+      "start": 1,
+      "note": "seqno is assigned by the library, is the fifth element of the hashed array, and is global to the database; this capture used one stream, so it runs 1, 2, 3 without a gap."
+    },
+    "end_marker": {
+      "class": "secure-log.checkpoint",
+      "head_field": "last_entry_hash",
+      "self_bound": false
+    },
+    "documented": true,
+    "documentation": "crates/secure-log/src/encoder.rs (CborEncoder::encode_entry: a CBOR array, RFC 8949 section 4.2.1 deterministic encoding, fixed field order, hashes and payload as byte strings) and crates/secure-log/src/hash.rs (SHA-256); recomputable with the Python standard library (conformance.py sha256-cbor-fields, examples/third-party/secure-log-live/verify_seclog.py)",
+    "primitive": "SHA-256 (entries, Merkle tree, checkpoint hash), Ed25519 (checkpoint signature, verified by verify_seclog.py, not by the checker)",
+    "primitive_documented": true,
+    "note": "sha256-cbor-fields (1.4.14-draft) recomputes each entry hash as SHA-256 over the deterministic CBOR array of the twelve declared fields in the library's order, checks that each prev_entry_hash is the hash of the entry before it, and walks seqno. The checkpoint is declared as an end marker that is NOT self-bound: its last_entry_hash names the head of the chain, but the checkpoint is not a link in the chain, so on the log alone a shortened log with a rewritten checkpoint line looks the same. What makes the checkpoint more than a line is its Ed25519 signature, which the checker does not verify under this mechanism; verify_seclog.py does. A reader who has verified that signature under a key they trust may supply the signed last_entry_hash as --expect-head (9b6af1e53ffb5b5ea547f3a99bcd86fe24c90ae60f6549c8ec35ba95f431b48f for this capture), and VLC-L1-3 then passes. In this capture the same job held the signing key, so that head is independent of nothing; see independence. The checker does not read the Merkle root, the checkpoint hash or the checkpoint chain."
+  },
+  "loss": {
+    "mode": "none",
+    "note": "Each signed checkpoint states seq_start and seq_end, and seqno is bound in every entry hash, so within a signed segment a missing entry is visible. That is integrity of what was sealed, not a loss declaration: no record states how many statements were offered to the log, refused, or dropped before append, and nothing covers entries appended after the last closed segment. In this capture the seventh entry was removed from a copy of the database and every library check still passed."
+  },
+  "coverage": {
+    "mode": "none",
+    "note": "The log records what was appended to it. It does not state what should have been appended: the capture chose the seven statements, and a statement never appended leaves no trace."
+  },
+  "policy": {
+    "mode": "none",
+    "note": "The payload is opaque bytes to the log. The capture wrote a decision and a rule name into each statement, but the log binds no policy over them. The signed checkpoint does have a policy_hash field; at this commit the library passes 32 zero bytes for it at all three call sites (crates/secure-log/src/native.rs), and verify_seclog.py reproduces both signatures only with zeros there. The slot exists; nothing fills it."
+  },
+  "independence": {
+    "mode": "self_reported",
+    "audited_process_can_write_records": true,
+    "boundary_statement": "In this capture the same runner job wrote the statements, held the signing key and could rewrite the database, so the log is independent of nothing it records. secure-log's design separates these: signing goes through a CheckpointSigner (a keystore component, PKCS#11 in the production stack), and it has a witness submission format and a rollback check against a witness. None of that was configured here, because a signer or witness run by the same job would have been the same party again.",
+    "reconciliation": {
+      "bidirectional": false,
+      "scope_declared": false
+    }
+  },
+  "sources": [
+    "https://github.com/tegmentum/secure-log/tree/9216a66fbd376f0aa8d5c209406f8873aa76a955",
+    "https://github.com/tegmentum/secure-log/blob/9216a66fbd376f0aa8d5c209406f8873aa76a955/crates/secure-log/src/encoder.rs",
+    "https://www.rfc-editor.org/rfc/rfc8949#section-4.2.1",
+    "https://github.com/MattyIceMatrix/vlc-1/tree/capture/secure-log/capture/runs/run-20261206T082310Z/secure-log"
+  ]
+}

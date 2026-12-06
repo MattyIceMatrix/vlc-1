@@ -1,0 +1,9 @@
+{"check":"verify_chain","from":1,"to":7,"ok":false,"error":"chain broken at seqno 4: prev_entry_hash mismatch: stored=928331ce194cce0eea4cabb545e68b541d51672dfeeda7da3b6d583ac9f2a60a expected=7077c4ed53c217f902cf9ae37e9b7b207b4ea5c48edaedc4dfb211ba029cffc9"}
+{"check":"verify_checkpoint_chain","ok":false,"error":"secure log entry not found: seqno=3"}
+{"check":"inclusion","seqno":1,"ok":false,"error":"secure log entry not found: seqno=3"}
+{"check":"inclusion","seqno":2,"ok":false,"error":"secure log entry not found: seqno=3"}
+{"check":"inclusion","seqno":3,"ok":false,"error":"secure log entry not found: seqno=3"}
+{"check":"inclusion","seqno":4,"ok":true,"result":"segment 2, 2 steps"}
+{"check":"inclusion","seqno":5,"ok":true,"result":"segment 2, 2 steps"}
+{"check":"inclusion","seqno":6,"ok":true,"result":"segment 2, 1 steps"}
+{"check":"inclusion_unsealed","seqno":7,"ok":false,"error":"secure log entry not found: seqno=7"}

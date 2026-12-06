@@ -39,7 +39,7 @@ Exit codes (EXT-023):
 """
 import argparse, hashlib, json, os, re, shutil, sys, tempfile
 
-VERSION = "VLC-1 1.4.13-draft"
+VERSION = "VLC-1 1.4.14-draft"
 
 PASS, FAIL, NA = "PASS", "FAIL", "n/a"
 
@@ -368,6 +368,48 @@ def _drop_path(d, path):
     cur.pop(parts[-1], None)
 
 
+CBOR_TYPES = ("uint", "text", "bytes-hex")
+
+
+def _cbor_head(major, n):
+    """CBOR initial byte(s) for a major type and an argument, shortest form (RFC 8949 4.2.1)."""
+    if n < 24:
+        return bytes([major << 5 | n])
+    for add, size in ((24, 1), (25, 2), (26, 4), (27, 8)):
+        if n < 1 << (8 * size):
+            return bytes([major << 5 | add]) + n.to_bytes(size, "big")
+    raise ValueError("argument does not fit 64 bits")
+
+
+def cbor_array(values):
+    """Deterministic CBOR for a definite-length array of (value, type) pairs, or None.
+    The guarded subset and nothing else: uint (a JSON integer 0..2^64-1), text (a JSON
+    string, UTF-8), bytes-hex (a JSON string of lower-case hex, encoded as a byte string).
+    A value outside its declared type returns None -- "no recomputable binding" -- rather
+    than a guess: no floats, no negatives, no maps, no tags, no indefinite lengths."""
+    out = [_cbor_head(4, len(values))]
+    for v, t in values:
+        if t == "uint":
+            if isinstance(v, bool) or not isinstance(v, int) or not 0 <= v < 1 << 64:
+                return None
+            out.append(_cbor_head(0, v))
+        elif t == "text":
+            if not isinstance(v, str):
+                return None
+            try:
+                b = v.encode("utf-8")
+            except UnicodeEncodeError:
+                return None
+            out.append(_cbor_head(3, len(b)) + b)
+        elif t == "bytes-hex":
+            if not isinstance(v, str) or len(v) % 2 or not re.fullmatch(r"[0-9a-f]*", v):
+                return None
+            out.append(_cbor_head(2, len(v) // 2) + bytes.fromhex(v))
+        else:
+            return None
+    return b"".join(out)
+
+
 def rec_hash(prev, r, ad, prev_raw=b""):
     """Recompute the binding for one record. Returns hex or None."""
     mech = ad["integrity"]["mechanism"]
@@ -399,6 +441,20 @@ def rec_hash(prev, r, ad, prev_raw=b""):
         # ASCII-only names and values canon() equals RFC 8785 JCS.
         body = {f: r.obj[f] for f in ad["integrity"]["hash_fields"] if f in r.obj}
         return sha256_hex(canon(body).encode())
+    if mech == "sha256-cbor-fields":
+        # sha256-canonical-fields with a different serialization: the hash covers exactly
+        # the adapter's declared hash_fields, the predecessor link included, as one
+        # deterministic CBOR array IN THE DECLARED ORDER, each field encoded by its
+        # declared integrity.cbor_types entry: sha256(cbor([rec[f] for f in hash_fields])).
+        # An array is positional, so every declared field must be present: a record
+        # missing one, or carrying a value outside its declared type, has no recomputable
+        # binding. First producer scored: tegmentum/secure-log (captured 2026-12-06).
+        types = ad["integrity"].get("cbor_types") or {}
+        hfs = ad["integrity"]["hash_fields"]
+        if any(f not in r.obj for f in hfs):
+            return None
+        enc = cbor_array([(r.obj[f], types.get(f)) for f in hfs])
+        return sha256_hex(enc) if enc is not None else None
     if mech == "sha256-hex-join":
         # A chain over per-record digests the log already carries, joined to the
         # predecessor as text: head = SHA-256(record[content_field] + separator +
@@ -924,7 +980,7 @@ def check_l1(recs, ad, res, ctx):
                              "held at an earlier tree size is --expect-root")
         return check_l1_merkle(recs, ad, res, ctx)
 
-    if mech == "sha256-canonical-fields":
+    if mech in ("sha256-canonical-fields", "sha256-cbor-fields"):
         why = check_canonical_fields_adapter(recs, ad)
         if why:
             res.fail("VLC-L1-1", why)
@@ -988,7 +1044,8 @@ def check_l1(recs, ad, res, ctx):
     # or reordering records left every hash valid. The link is checked here.
     link_field = (ad["integrity"].get("prev_field")
                   if mech in ("sha256-prev-field", "sha256-canonical-fields", "sha256-hex-join",
-                              "sha256-chain-jcs-nested", "sha256-prev-join-raw") else None)
+                              "sha256-chain-jcs-nested", "sha256-prev-join-raw",
+                              "sha256-cbor-fields") else None)
     # EXT-035 (1.4.10-draft). Opt-in: integrity.ordinal. Every link can recompute
     # on a log that has lost a record: remove one, re-derive the later links and
     # the end marker, leave the survivors' numbers as issued, and nothing in the
@@ -2381,7 +2438,7 @@ def mutate(lines, how, ad):
 # ===========================================================================
 MECHANISMS = ("none", "sha256-chain-prefix", "sha256-chain-canonical", "sha256-prev-raw",
               "sha256-prev-field", "sha256-canonical-fields", "merkle-tlog", "sha256-hex-join",
-              "sha256-chain-jcs-nested", "sha256-prev-join-raw")
+              "sha256-chain-jcs-nested", "sha256-prev-join-raw", "sha256-cbor-fields")
 ROOT_KINDS = ("zero", "constant", "field_of_first_record")
 LOSS_MODES = ("none", "declaration", "ordinal", "windowed_declaration")
 PRODUCED_KINDS = ("field_of_end_marker", "max_ordinal", "sum_of_end_marker_fields", "field_of_any")
@@ -2470,7 +2527,7 @@ def validate_adapter(ad):
                  f"integrity.ordinal has unknown key(s) {sorted(set(o) - {'field', 'start', 'end_marker_field', 'note'})}")
             # An ordinal the hash does not cover can be rewritten without breaking
             # a link, so walking it would report a sequence nothing binds.
-            if integ["mechanism"] == "sha256-canonical-fields":
+            if integ["mechanism"] in ("sha256-canonical-fields", "sha256-cbor-fields"):
                 need(o["field"] in (integ.get("hash_fields") or []),
                      "integrity.ordinal.field must be one of integrity.hash_fields: an ordinal the "
                      "hash does not cover is not bound by the chain")
@@ -2486,8 +2543,16 @@ def validate_adapter(ad):
             need(isinstance(v, str) and HEX64.match(v.lower()), "integrity.root.value must be 64 hex characters")
         if root.get("kind") == "field_of_first_record":
             need(isinstance(root.get("field"), str), "integrity.root.field (a string) is required")
-        if integ["mechanism"] in ("sha256-prev-field", "sha256-canonical-fields", "sha256-chain-jcs-nested"):
+        if integ["mechanism"] in ("sha256-prev-field", "sha256-canonical-fields", "sha256-chain-jcs-nested",
+                                  "sha256-cbor-fields"):
             need(isinstance(integ.get("prev_field"), str), "integrity.prev_field (a string) is required")
+        if integ["mechanism"] == "sha256-cbor-fields":
+            hfs, ct = integ.get("hash_fields"), integ.get("cbor_types")
+            need(isinstance(hfs, list) and hfs and all(isinstance(f, str) and f for f in hfs),
+                 "integrity.hash_fields must be a non-empty list of field names (the CBOR array's order)")
+            need(isinstance(ct, dict) and isinstance(hfs, list) and set(ct) == set(hfs)
+                 and all(t in CBOR_TYPES for t in ct.values()),
+                 f"integrity.cbor_types must give exactly one of {CBOR_TYPES} for each of integrity.hash_fields")
         if integ["mechanism"] == "sha256-prev-join-raw":
             need(isinstance(integ.get("prev_field"), str), "integrity.prev_field (a string) is required")
             sf = integ.get("seal_fields")
