@@ -4,7 +4,7 @@ VLC-1 conformance checker -- vendor-neutral.
 
     ./conformance.py --log <file> --adapter <adapter.json> [--json]
                      [--expect N] [--expect-structural N]
-                     [--expect-root HEX] [--expect-head HEX] [--expect-prefix-head HEX[@N]]
+                     [--expect-root HEX] [--expect-head HEX] [--expect-prefix-head HEX[@N|#K]] [--entry-field FIELD]
                      [--mutate M]
 
 Reads ANY log, in any field naming, given a small declarative adapter that maps
@@ -39,7 +39,7 @@ Exit codes (EXT-023):
 """
 import argparse, hashlib, json, os, re, shutil, sys, tempfile
 
-VERSION = "VLC-1 1.4.15-draft"
+VERSION = "VLC-1 1.4.16-draft"
 
 PASS, FAIL, NA = "PASS", "FAIL", "n/a"
 
@@ -618,12 +618,18 @@ class Ctx:
     signature: merkle-tlog only -- whether the checkpoint's signature was
     verified; None for every other mechanism (and then not reported)."""
 
-    def __init__(self, expect_root=None, expect_head=None, operator_key=None, expect_prefix_head=None):
+    def __init__(self, expect_root=None, expect_head=None, operator_key=None, expect_prefix_head=None,
+                 prefix_entry=None, entry_field=None):
         self.expect_root = expect_root.lower() if expect_root else None
         self.expect_head = expect_head.lower() if expect_head else None
         # 1.4.12-draft (#37): a head held at an EARLIER length, (hex, n or None).
         self.expect_prefix = expect_prefix_head
         self.prefix_result = None
+        # 1.4.16-draft: HEX#K, the head held at the record whose ENTRY NUMBER
+        # is K, and the field that number is read from (--entry-field, or the
+        # adapter's integrity.ordinal.field).
+        self.prefix_entry = prefix_entry
+        self.entry_field = entry_field
         # 1.4.7-draft: the operator's Ed25519 public key (64 hex), pinned by
         # the verifier out of band, for signatures.mode "key_statement_hop"
         self.operator_key = operator_key.lower() if operator_key else None
@@ -1238,6 +1244,13 @@ def check_l1(recs, ad, res, ctx):
                 f"the log's own end marker, NOT by the held value" if pr["matched_at"] < len(body) else "")
         prefix_note = (f"; records 1 to {pr['matched_at']} are anchored by a value held independently of "
                        f"the log ({pr['form']} at length {pr['matched_at']})" + tail)
+        lb = pr.get("located_by")
+        if lb:
+            prefix_note += (f"; the held value was placed by entry number {lb['entry']} in field {lb['field']!r}, "
+                            + ("which the chain binds" if lb["hash_bound"] else
+                               "which the hash does not cover: the number located the record and the match "
+                               "is the held value's, so it is not shown that this record was entry "
+                               f"{lb['entry']} when the value was taken"))
     anchored = [k for k, v in (("root", ctx.expect_root), ("head", ctx.expect_head)) if v]
     ord_note = prefix_note
     if ordn:
@@ -1280,10 +1293,48 @@ def _check_prefix_head(ctx, ad, body, heads, raws, end, link_field, ordn):
     cannot produce a false match: the result is compared with a SHA-256 the
     verifier brought, so a wrong guess about the recipe can only fail.
 
+    HEX#K (1.4.16-draft). The verifier states the ENTRY NUMBER the value was
+    held at, which is what a peer's receipt usually carries, instead of a
+    count of records; a chain that does not start at 1 no longer needs the
+    subtraction that produced a false "truncated" in review (entry 281 of a
+    chain starting at 40 is length 242). The number is read from the adapter's
+    integrity.ordinal.field, or from --entry-field where the mechanism cannot
+    bind one. K only LOCATES a record; it then becomes the length N and
+    everything above applies unchanged. A field the hash does not cover can be
+    relabelled by whoever wrote the log, and that cannot produce a false
+    match: wherever K is made to point, the running head there must equal a
+    SHA-256 the verifier brought. What an unbound number cannot show is that
+    the matching record really was entry K, and the report says so.
+
     Returns a failure sentence, or None with ctx.prefix_result set.
     """
     want_hex, n = ctx.expect_prefix
     total = len(body)
+    located = None
+    if ctx.prefix_entry is not None:
+        k_entry = ctx.prefix_entry
+        bound = bool(ordn) and ctx.entry_field in (None, ordn["field"])
+        ef = ctx.entry_field or (ordn["field"] if ordn else None)
+        if ef is None:
+            raise UsageError("--expect-prefix-head HEX#K needs to know where the entry number is: this adapter "
+                             "declares no integrity.ordinal, so name the field with --entry-field")
+        nums = [dig(r.obj, ef) for r in body]
+        ints = [v for v in nums if isinstance(v, int) and not isinstance(v, bool)]
+        at = [i for i, v in enumerate(nums) if isinstance(v, int) and not isinstance(v, bool) and v == k_entry]
+        if len(at) > 1:
+            return (f"entry number {k_entry} is carried by {len(at)} records in field {ef!r} (records "
+                    f"{', '.join(str(i + 1) for i in at[:5])}); a held head cannot be placed")
+        if not at:
+            if not ints:
+                return f"no record carries an integer in field {ef!r}, so entry {k_entry} cannot be located"
+            if k_entry > max(ints):
+                return (f"truncated below the held entry: the value was held at entry {k_entry} and the "
+                        f"export's last entry is {max(ints)}")
+            return (f"no record carries entry number {k_entry} in field {ef!r} (the export runs "
+                    f"{min(ints)} to {max(ints)}): the entry was removed, or the value was held at a "
+                    f"different log")
+        n = at[0] + 1
+        located = {"entry": k_entry, "field": ef, "hash_bound": bound}
     def elsewhere():
         """A length was asserted and is wrong, but the value IS this log's head
         at another length. Still a failure. The commonest cause is an entry
@@ -1291,6 +1342,10 @@ def _check_prefix_head(ctx, ad, body, heads, raws, end, link_field, ordn):
         (reviewing PR 39: entry 281 is length 242), and "truncated" or
         "rewritten" would send the reader the wrong way."""
         other = [k for k in range(1, total + 1) if heads[k - 1].hex() == want_hex]
+        if located and other:
+            e = dig(body[other[0] - 1].obj, located["field"])
+            return (f". The value is this log's running head at length {other[0]} (entry {e}), not at "
+                    f"entry {located['entry']}")
         return (f". The value is this log's running head at length {other[0]}, not {n}: N is a count of "
                 f"records, not an entry number") if other else ""
 
@@ -1333,6 +1388,8 @@ def _check_prefix_head(ctx, ad, body, heads, raws, end, link_field, ordn):
                 break
     if hit is None:
         where = f"at length {n}" if n is not None else "at any length"
+        if located:
+            where = f"at entry {located['entry']} (record {n} of this export)"
         why = (f"no prefix produces the held value {want_hex[:16]}... {where}: the log was rewritten at or "
                f"below the held length, or it is a different log")
         if n is not None:
@@ -1341,6 +1398,8 @@ def _check_prefix_head(ctx, ad, body, heads, raws, end, link_field, ordn):
     ctx.prefix_result = {"value": want_hex, "requested_n": n, "matched_at": hit, "form": form,
                          "anchored_by_held_value": [1, hit],
                          "chain_consistent_only": [hit + 1, total] if hit < total else None}
+    if located:     # present only for HEX#K, so no existing report gains a key
+        ctx.prefix_result["located_by"] = located
     return None
 
 
@@ -2764,11 +2823,12 @@ def validate_adapter(ad):
 # the programmatic entry point
 # ===========================================================================
 def _parse_prefix_head(v):
-    """HEX[@N] -> (hex, n or None)."""
+    """HEX[@N] -> (hex, n or None). HEX#K is split off first by _parse_prefix_entry."""
     if v is None:
         return None
     if not isinstance(v, str):
-        raise UsageError("expect_prefix_head must be HEX or HEX@N")
+        raise UsageError("expect_prefix_head must be HEX, HEX@N or HEX#K")
+    v = v.partition("#")[0]
     hx, sep, n = v.partition("@")
     if not HEX64.match(hx.lower()):
         raise UsageError("expect_prefix_head: the value must be 64 hex characters")
@@ -2779,13 +2839,30 @@ def _parse_prefix_head(v):
     return (hx.lower(), int(n))
 
 
+def _parse_prefix_entry(v, entry_field):
+    """HEX#K -> K (1.4.16-draft); None for the other forms."""
+    if entry_field is not None and not (isinstance(entry_field, str) and entry_field):
+        raise UsageError("entry_field must be a field name")
+    if not isinstance(v, str) or "#" not in v:
+        if entry_field is not None:
+            raise UsageError("--entry-field is only for --expect-prefix-head HEX#K")
+        return None
+    hx, _, k = v.partition("#")
+    if "@" in v:
+        raise UsageError("expect_prefix_head: give a length (HEX@N) or an entry number (HEX#K), not both")
+    if not k.isascii() or not k.isdigit():
+        raise UsageError("expect_prefix_head: the entry number after # must be a non-negative integer")
+    return int(k)
+
+
 def _check(log_path, ad, adapter_sha256, expect_root=None, expect_head=None, mutation=None,
-           operator_key=None, expect_prefix_head=None):
+           operator_key=None, expect_prefix_head=None, entry_field=None):
     for name, v in (("expect_root", expect_root), ("expect_head", expect_head),
                     ("operator_key", operator_key)):
         if v is not None and not (isinstance(v, str) and HEX64.match(v.lower())):
             raise UsageError(f"{name} must be 64 hex characters")
-    ctx = Ctx(expect_root, expect_head, operator_key, _parse_prefix_head(expect_prefix_head))
+    ctx = Ctx(expect_root, expect_head, operator_key, _parse_prefix_head(expect_prefix_head),
+              _parse_prefix_entry(expect_prefix_head, entry_field), entry_field)
     path, tmpdir = log_path, None
     if mutation:
         try:
@@ -2840,7 +2917,9 @@ def _check(log_path, ad, adapter_sha256, expect_root=None, expect_head=None, mut
                     # present only when the option was used, so no existing report gains a key
                     **({"prefix_head": ctx.prefix_result or {"value": ctx.expect_prefix[0],
                                                              "requested_n": ctx.expect_prefix[1],
-                                                             "matched_at": None}}
+                                                             "matched_at": None,
+                                                             **({"requested_entry": ctx.prefix_entry}
+                                                                if ctx.prefix_entry is not None else {})}}
                        if ctx.expect_prefix else {})},
         **({"checkpoint_signature": ctx.signature} if ctx.signature is not None else {}),
         "head": head,
@@ -2854,7 +2933,7 @@ def _check(log_path, ad, adapter_sha256, expect_root=None, expect_head=None, mut
 
 
 def check(log_path, adapter_path, expect_root=None, expect_head=None, operator_key=None,
-          expect_prefix_head=None):
+          expect_prefix_head=None, entry_field=None):
     """Score one JSONL log against one adapter and return the report.
 
     The return value is exactly the object `conformance.py --json` prints:
@@ -2882,7 +2961,7 @@ def check(log_path, adapter_path, expect_root=None, expect_head=None, operator_k
     """
     ad, digest = load_adapter(adapter_path)
     return _check(log_path, ad, digest, expect_root, expect_head, operator_key=operator_key,
-                  expect_prefix_head=expect_prefix_head)
+                  expect_prefix_head=expect_prefix_head, entry_field=entry_field)
 
 
 def render_text(rep, ad):
@@ -2947,12 +3026,18 @@ def main(argv=None):
                     "(under merkle-tlog, the tree root of the held checkpoint); "
                     "VLC-L1-1 fails if the recomputed head differs (detects a rewritten, re-sealed log); "
                     "also anchors the tail when the end marker is not bound by the chain (VLC-L1-3)")
-    ap.add_argument("--expect-prefix-head", metavar="HEX[@N]",
+    ap.add_argument("--entry-field", metavar="FIELD",
+                    help="with --expect-prefix-head HEX#K: the record field the entry number K is read from "
+                    "(1.4.16-draft). Not needed where the adapter declares integrity.ordinal. A field the "
+                    "hash does not cover only locates the record; the report says so")
+    ap.add_argument("--expect-prefix-head", metavar="HEX[@N|#K]",
                     help="a head held independently of the log when it was SHORTER (hash-chain mechanisms; "
                     "1.4.12-draft). With @N the running head after exactly N records must equal HEX, or, where "
                     "the adapter's end marker is bound by the chain, the end marker as it stood after N records; "
                     "without @N some prefix must produce it. Anchors records 1..N only: later records stay "
-                    "chain-consistent and no more, and the report says so")
+                    "chain-consistent and no more, and the report says so. "
+                    "With #K (1.4.16-draft) the value was held at ENTRY NUMBER K, not at a count of records; "
+                    "see --entry-field")
     ap.add_argument("--operator-key", help="the operator's Ed25519 public key (64 hex), obtained "
                     "independently of the log; adapters declaring signatures.mode key_statement_hop "
                     "verify the key-statement hop under it (1.4.7-draft)")
@@ -2963,7 +3048,8 @@ def main(argv=None):
     try:
         ad, digest = load_adapter(a.adapter)
         rep = _check(a.log, ad, digest, a.expect_root, a.expect_head, a.mutate,
-                     operator_key=a.operator_key, expect_prefix_head=a.expect_prefix_head)
+                     operator_key=a.operator_key, expect_prefix_head=a.expect_prefix_head,
+                     entry_field=a.entry_field)
     except (AdapterError, UsageError) as e:
         kind = "adapter" if isinstance(e, AdapterError) else "usage"
         print(f"conformance.py: {kind} error: {e}", file=sys.stderr)

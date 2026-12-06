@@ -1121,6 +1121,14 @@ verdict, matched length and ranges under `jidec-ledger-chained-ordinal`; under
 `jidec-ledger-chained` the same, except the removal that keeps its numbering
 (F8), which only an adapter declaring the ordinal can fail.
 
+**Added 2026-12-06 (1.4.16-draft).** The option also takes `HEX#K`, the entry
+number the value was held at, read from the adapter's declared ordinal or from
+`--entry-field`. It removes the subtraction that made an entry number passed
+as a length fail with a misleading reason in review. A number the hash does
+not cover only locates the record, and the report says so. The contributed
+fixtures and their expected results are unchanged; the new cases are in
+`examples/prefix_entry_cases.py`.
+
 Rebuilding an end marker at an earlier length needs to know which of its
 fields move with the length. The checker takes that from the adapter where it
 is declared and otherwise from the delivered log. Reading the recipe from the
