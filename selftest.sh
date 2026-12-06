@@ -1356,6 +1356,13 @@ for p in (a, b, c): os.unlink(p)
 sys.exit(0 if res == (0, 4, 4) else 1)
 PYR
 
+hr; echo "A HEAD HELD AT AN ENTRY NUMBER (1.4.16-draft) -- --expect-prefix-head HEX#K"
+IV=examples/third-party/invinoveritas-ledger-chained-held-281
+IH=1659a3bdc027ac296c86d3aeed638371fe9c5de5639a49552aa1f626a7e7ad8c
+if python3 examples/prefix_entry_cases.py >/dev/null 2>&1; then ok "all 19 cases: HEX#K over both contributed fixture sets (located record, ranges, failures in entry numbers, relabelling cannot forge a match, usage errors)"; else bad "examples/prefix_entry_cases.py has a failing case"; fi
+if $C --log $IV/export-303.jsonl --adapter adapters/invinoveritas-ledger-live.json --expect-prefix-head "$IH#281" --entry-field entry 2>/dev/null | grep "VLC-L1-1" | grep -q "placed by entry number 281"; then ok "entry 281 of a chain starting at 40, named as an entry: passes and says how it was placed"; else bad "HEX#281 did not pass on the reverse-direction export"; fi
+if $C --log $IV/export-303.jsonl --adapter adapters/invinoveritas-ledger-live.json --expect-prefix-head "$IH@281" 2>/dev/null | grep "VLC-L1-1" | grep -q "running head at length 242, not 281"; then ok "the length form is unchanged: @281 still fails and names length 242"; else bad "the length form changed"; fi
+
 hr; echo "REFERENCE JOURNALS FROM A HOSTED RUNNER (2026-12-06); THE HAND CAPTURES KEPT"
 python3 - <<'PYH' && ok "the six reference files are the ones the hosted runner hashed (SHA256SUMS-2026-12-06)" || bad "a reference journal differs from the hosted runner's capture"
 import hashlib, sys
