@@ -62,7 +62,9 @@ PY
   python3 "$HERE/secure-log-export.py" "$d" "$O/signer.pub" > "$O/log-$1.jsonl"
 }
 # 1. The refused delete_file call rewritten as allowed, in place: must fail.
-ctl tampered 1 "c.execute(\"UPDATE secure_log SET payload = replace(payload, 'deny', 'allw') WHERE seqno = 3\")"
+# (CAST keeps the column a BLOB: run-20261206T082131Z omitted it, SQLite stored TEXT, and the
+# library refused the row for its type before reaching the hash -- a failure for the wrong reason.)
+ctl tampered 1 "c.execute(\"UPDATE secure_log SET payload = CAST(replace(payload, 'deny', 'allw') AS BLOB) WHERE seqno = 3\")"
 # 2. The refused call removed from inside a signed segment: must fail.
 ctl interior-removed 1 "c.execute('DELETE FROM secure_log WHERE seqno = 3')"
 # 3. The unsealed seventh entry removed: recorded as it comes out. Nothing signed covers it.
