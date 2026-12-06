@@ -1066,6 +1066,31 @@ ordinal.
 | kernel-witness-spoofed-session | substitution signature raised | substitution signature raised |
 | one record removed, chain and HEAD re-derived | **L4 / L5** | **L0** |
 
+**Added 2026-12-06: how those re-captures were made, and what replaces them.**
+The re-captures in the right-hand column were made by hand in a working
+session on 2026-12-03, not on a GitHub-hosted runner as the 2026-09-21
+captures had been. This file did not say so. They are kept byte for byte in
+`examples/reference-impl/hand-capture-2026-12-03/` and still grade L4 / L5.
+
+The reference journals are now captures from a GitHub-hosted Ubuntu 24.04
+runner (octa-sentinel workflow run 47643035455, 2026-12-06, sensor tree
+`459e5028`; `examples/reference-impl/PROVENANCE-2026-12-06.txt`, hashes in
+`SHA256SUMS-2026-12-06`). The capture job held a read-only token; a second job
+committed the files. Nothing was edited after capture.
+
+| Journal | hand capture, 2026-12-03 | hosted runner, 2026-12-06 |
+|---|---|---|
+| kernel-witness-L5 | L4 / L5 (300 events, 0 lost) | **L4 / L5** (306 events, 0 lost) |
+| kernel-witness-with-loss-L5 | L4 / L5 (18 delivered, 1,944 lost) | **L4 / L5** (3,370 delivered, 11,579 declared lost in-chain) |
+| kernel-witness-honest-session | accepted under `--require-agreement` | accepted under `--require-agreement` |
+| kernel-witness-spoofed-session | substitution signature raised | substitution signature raised |
+
+The sensor repository is private, so the run itself cannot be inspected from
+outside; what can be checked here is that the files match the published
+hashes and grade as stated. The journals carry the runner's file paths
+(`/usr/lib/...`, `/home/runner/work/...`), process ids and session ids, and no
+credentials or hostnames; they were scanned before publication.
+
 Two things this does not change. A removal that also renumbers the survivors
 still passes, on these journals as on any other; the self-test asserts it.
 And these captures were made by running the re-capture workflow's steps by

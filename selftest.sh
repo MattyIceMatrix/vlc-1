@@ -1356,6 +1356,25 @@ for p in (a, b, c): os.unlink(p)
 sys.exit(0 if res == (0, 4, 4) else 1)
 PYR
 
+hr; echo "REFERENCE JOURNALS FROM A HOSTED RUNNER (2026-12-06); THE HAND CAPTURES KEPT"
+python3 - <<'PYH' && ok "the six reference files are the ones the hosted runner hashed (SHA256SUMS-2026-12-06)" || bad "a reference journal differs from the hosted runner's capture"
+import hashlib, sys
+d = "examples/reference-impl/"
+rows = [l.split() for l in open(d + "SHA256SUMS-2026-12-06") if l.strip()]
+sys.exit(0 if len(rows) == 6 and all(hashlib.sha256(open(d + n, "rb").read()).hexdigest() == h for h, n in rows) else 1)
+PYH
+for j in kernel-witness-L5 kernel-witness-with-loss-L5 kernel-witness-honest-session kernel-witness-spoofed-session; do
+  if [ "$(slevel $RI/hand-capture-2026-12-03/$j.jsonl adapters/observer.json)" = "4" ] && [ "$(level $RI/hand-capture-2026-12-03/$j.jsonl adapters/observer.json)" = "5" ]; then
+    ok "$j, hand capture of 2026-12-03: still L4 / L5 (published result does not move)"
+  else bad "$j hand capture moved"; fi
+done
+python3 - <<'PYL' && ok "the loss capture declares its loss in-chain: 3,370 events delivered, 11,579 declared lost across 335 GAP records" || bad "the loss capture's counts are not the stated ones"
+import json, sys
+r = [json.loads(l) for l in open("examples/reference-impl/kernel-witness-with-loss-L5.jsonl") if l.strip()]
+gaps = [x for x in r if x.get("class") == "GAP"]
+sys.exit(0 if (sum(1 for x in r if "path" in x), sum(int(x["lost"]) for x in gaps), len(gaps)) == (3370, 11579, 335) else 1)
+PYL
+
 hr; echo "A HEAD HELD AT AN EARLIER LENGTH (1.4.12-draft, issue 37) -- --expect-prefix-head"
 python3 - <<'PYP' && ok "all 13 contributed cases under both JIDEC adapters: verdict, matched length and the anchored / chain-consistent-only ranges" || bad "the --expect-prefix-head cases in examples/third-party/jidec-ledger-chained-held-n417 do not hold"
 import json, subprocess, sys
