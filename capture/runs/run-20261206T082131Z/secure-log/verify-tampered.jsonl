@@ -1,0 +1,9 @@
+{"check":"verify_chain","from":1,"to":7,"ok":false,"error":"storage error: expected BLOB column, got Text(\"{\\\"event\\\":\\\"tool_call\\\",\\\"tool\\\":\\\"delete_file\\\",\\\"args\\\":{\\\"path\\\":\\\"notes.txt\\\"},\\\"decision\\\":\\\"allw\\\",\\\"rule\\\":\\\"no-delete\\\"}\\n\")"}
+{"check":"verify_checkpoint_chain","ok":false,"error":"storage error: expected BLOB column, got Text(\"{\\\"event\\\":\\\"tool_call\\\",\\\"tool\\\":\\\"delete_file\\\",\\\"args\\\":{\\\"path\\\":\\\"notes.txt\\\"},\\\"decision\\\":\\\"allw\\\",\\\"rule\\\":\\\"no-delete\\\"}\\n\")"}
+{"check":"inclusion","seqno":1,"ok":false,"error":"storage error: expected BLOB column, got Text(\"{\\\"event\\\":\\\"tool_call\\\",\\\"tool\\\":\\\"delete_file\\\",\\\"args\\\":{\\\"path\\\":\\\"notes.txt\\\"},\\\"decision\\\":\\\"allw\\\",\\\"rule\\\":\\\"no-delete\\\"}\\n\")"}
+{"check":"inclusion","seqno":2,"ok":false,"error":"storage error: expected BLOB column, got Text(\"{\\\"event\\\":\\\"tool_call\\\",\\\"tool\\\":\\\"delete_file\\\",\\\"args\\\":{\\\"path\\\":\\\"notes.txt\\\"},\\\"decision\\\":\\\"allw\\\",\\\"rule\\\":\\\"no-delete\\\"}\\n\")"}
+{"check":"inclusion","seqno":3,"ok":false,"error":"storage error: expected BLOB column, got Text(\"{\\\"event\\\":\\\"tool_call\\\",\\\"tool\\\":\\\"delete_file\\\",\\\"args\\\":{\\\"path\\\":\\\"notes.txt\\\"},\\\"decision\\\":\\\"allw\\\",\\\"rule\\\":\\\"no-delete\\\"}\\n\")"}
+{"check":"inclusion","seqno":4,"ok":true,"result":"segment 2, 2 steps"}
+{"check":"inclusion","seqno":5,"ok":true,"result":"segment 2, 2 steps"}
+{"check":"inclusion","seqno":6,"ok":true,"result":"segment 2, 1 steps"}
+{"check":"inclusion_unsealed","seqno":7,"ok":false,"error":"secure log entry not found: seqno=7"}
