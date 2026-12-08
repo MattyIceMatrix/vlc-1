@@ -2,9 +2,11 @@
 """SYNTHETIC: a proposed L2 shape for the invinoveritas verdict ledger, graded end to end.
 
 Everything here is fabricated by this script. It is not the invinoveritas
-ledger's output and is not endorsed by its operator, who has published no
-checkpoint. It shows what the reference checker would read if one were
-published in this form, and what it refuses.
+ledger's output and is not endorsed by its operator, who had published no
+checkpoint when this was written (2026-12-05). It shows what the reference
+checker would read if one were published in this form, and what it refuses.
+Since 2026-12-08 the real ledger carries one (entry 448); its grade is on
+vlc-1 PR 3, not here. These cases stay synthetic.
 
 The ledger's chain (chain_spec, GET /ledger) is
 
