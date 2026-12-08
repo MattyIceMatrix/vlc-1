@@ -45,6 +45,7 @@
     "received_field": "@record.production_count.received",
     "refused_field": "@record.production_count.refused",
     "lost_field": "@record.production_count.lost",
+    "refused_complete_since_field": "@record.production_count.refused_complete_since",
     "event_ordinal_field": "@record.entry",
     "ordinal_start": 40,
     "overflow_behaviour": "drop_counted",
