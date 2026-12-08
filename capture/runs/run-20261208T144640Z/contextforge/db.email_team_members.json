@@ -1,0 +1,12 @@
+[
+ {
+  "id": "e32dae2cfef64c8f859f80a99f248c5f",
+  "team_id": "f2fc78be5b874a3aaeeab787a59c9049",
+  "user_email": "admin@example.com",
+  "role": "owner",
+  "joined_at": "2026-12-08 14:46:11.286198",
+  "invited_by": null,
+  "is_active": 1,
+  "grant_source": null
+ }
+]

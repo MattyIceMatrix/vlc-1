@@ -1,0 +1,7 @@
+HTTP/1.1 200 OK
+content-type: text/event-stream
+cache-control: no-cache
+mcp-session-id: 47c1fcad-d126-4d13-965d-34a3d13931a4
+transfer-encoding: chunked
+date: Tue, 08 Dec 2026 14:45:48 GMT
+

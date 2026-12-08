@@ -1,0 +1,15 @@
+[
+ {
+  "id": "f2fc78be5b874a3aaeeab787a59c9049",
+  "name": "Platform Administrator's Team",
+  "slug": "platform-administrators-team",
+  "description": "Personal workspace for admin@example.com",
+  "created_by": "admin@example.com",
+  "is_personal": 1,
+  "visibility": "private",
+  "max_members": null,
+  "created_at": "2026-12-08 14:46:11.285706",
+  "updated_at": "2026-12-08 14:46:11.285708",
+  "is_active": 1
+ }
+]

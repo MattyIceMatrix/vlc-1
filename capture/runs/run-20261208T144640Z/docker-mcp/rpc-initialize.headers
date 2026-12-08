@@ -1,0 +1,8 @@
+HTTP/1.1 200 OK
+Cache-Control: no-cache, no-transform
+Connection: keep-alive
+Content-Type: text/event-stream
+Mcp-Session-Id: PD274A6ZIIWZN2K3DGVPO36RJH
+Date: Tue, 08 Dec 2026 14:45:46 GMT
+Transfer-Encoding: chunked
+

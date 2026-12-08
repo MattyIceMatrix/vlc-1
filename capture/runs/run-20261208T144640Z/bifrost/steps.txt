@@ -1,0 +1,41 @@
+$ npm view @maximhq/bifrost version
+1.6.3
+[exit 0]
+clients: {"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
+exec allowed (fs-list_directory): {"type":"virtual_key_required","is_bifrost_error":false,"status_code":401,"error":{"message":"virtual key is required. Provide a virtual key via the x-bf-vk header."},"extra_fields":{"routing_info":{},"request_type":"chat_completion","mcp_request_type":"chat_tool_call","error_type":"policy_access_denied"}}  HTTP 401 
+exec denied-not-in-allowlist (fs-write_file): {"type":"virtual_key_required","is_bifrost_error":false,"status_code":401,"error":{"message":"virtual key is required. Provide a virtual key via the x-bf-vk header."},"extra_fields":{"routing_info":{},"request_type":"chat_completion","mcp_request_type":"chat_tool_call","error_type":"policy_access_denied"}}  HTTP 401 
+exec nonexistent (fs-no_such_tool): {"type":"virtual_key_required","is_bifrost_error":false,"status_code":401,"error":{"message":"virtual key is required. Provide a virtual key via the x-bf-vk header."},"extra_fields":{"routing_info":{},"request_type":"chat_completion","mcp_request_type":"chat_tool_call","error_type":"policy_access_denied"}}  HTTP 401 
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'logs'
+record of the refused write_file call: <none>
+total 71884
+drwxr-xr-x 2 runner runner     4096 Dec  8 14:45 .
+drwx------ 4 runner runner     4096 Dec  8 14:45 ..
+-rw-r--r-- 1 runner runner 37789696 Dec  8 14:45 config.db
+-rw-r--r-- 1 runner runner    98304 Dec  8 14:45 config.db-shm
+-rw-r--r-- 1 runner runner 33693392 Dec  8 14:45 config.db-wal
+-rw-r--r-- 1 runner runner      322 Dec  8 14:45 config.json
+-rw-r--r-- 1 runner runner     4096 Dec  8 14:45 logs.db
+-rw-r--r-- 1 runner runner    32768 Dec  8 14:45 logs.db-shm
+-rw-r--r-- 1 runner runner  1973512 Dec  8 14:46 logs.db-wal
+table agent_logs 0
+table async_jobs 0
+table logs 0
+table mcp_tool_logs 3
+table migrations 118
+table model_routing_suggestion_runs 0
+table model_routing_suggestions 0
+table model_routing_vector_deletes 0
+table relay_logs 0
+table user_agent_mappings 0
+table warp_conversations 0
+table warp_messages 0
+table warp_topic_assignments 0
+table warp_topic_unmatched 0
+table warp_topics 0
+table warp_vector_deletes 0
+table webhook_deliveries 0
+wrote x.txt? no
+done
+runner: Linux 7.0.0-1020-azure x86_64; 2026-12-08T14:46:04Z

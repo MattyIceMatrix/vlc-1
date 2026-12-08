@@ -1,0 +1,12 @@
+[
+ {
+  "id": "1419551760a84f909c36a5d2fa53c8c2",
+  "team_member_id": "e32dae2cfef64c8f859f80a99f248c5f",
+  "team_id": "f2fc78be5b874a3aaeeab787a59c9049",
+  "user_email": "admin@example.com",
+  "role": "owner",
+  "action": "added",
+  "action_by": "admin@example.com",
+  "action_timestamp": "2026-12-08 14:46:11.287433"
+ }
+]
