@@ -1,0 +1,36 @@
+name: ledger-export
+# Rebuild invinoveritas's export of entries 40..448 from public data and grade it
+# (vlc-1 PR #3, 2026-12-08). Runs ONLY on branch capture/invinoveritas-ledger and ONLY on
+# a GitHub-hosted runner. GET requests to api.babyblueviper.com and REQ subscriptions to
+# public Nostr relays only; nothing is published. Results are committed to capture/runs/.
+on:
+  push:
+    branches: [capture/invinoveritas-ledger]
+    paths: ['.github/workflows/ledger-export.yml', 'capture/scripts/ledger_export_448.py']
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: checker and adapters from main (31d91fb, with #57)
+        run: |
+          git fetch -q --depth=5 origin main
+          git checkout -q FETCH_HEAD -- conformance.py adapters
+          git show 5af734e:adapters/invinoveritas-ledger-l2.json > /tmp/l2-before-57.json
+      - name: rebuild and grade
+        env: { OUT: '${{ github.workspace }}/out' }
+        run: |
+          pip install -q websockets
+          timeout 1500 python capture/scripts/ledger_export_448.py || echo "script exit $?" > out/export-exit.txt
+      - name: commit results
+        if: always()
+        run: |
+          D=capture/runs/export448-$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$D"; cp -r out/. "$D/" 2>/dev/null || true
+          git checkout -q HEAD -- conformance.py adapters 2>/dev/null || true
+          git config user.name "ledger-capture"; git config user.email "actions@users.noreply.github.com"
+          git add capture/runs && git commit -q -m "capture: invinoveritas export 40..448 $(basename "$D") [skip ci]" && git push -q origin HEAD:capture/invinoveritas-ledger
