@@ -1,0 +1,1263 @@
+{
+ "theirs_sha256": "104650667265f85d41ed9bdc8e3787195d602f7829028880abc0ec20fdc30098",
+ "first": 40,
+ "last": 448,
+ "index_entries_with_chain": 412,
+ "entries": 409,
+ "record_canonical_mismatch": [],
+ "relay_errors": {
+  "wss://relay.damus.io": "InvalidStatus(Response(status_code=503, reason_phrase='Service Unavailable', headers=Headers([('Date', 'Tue, 08 Dec 2026 09:48:46 GMT'), ('Content-Length', '0'), ('Connection', 'keep-alive'), ('Server"
+ },
+ "head_events_for_448": [
+  {
+   "relay": "wss://nos.lol",
+   "id": "9e149e133d28950e56ede7057533469b0755aec89c8be4dddd97e4dcec8473c6",
+   "id_recomputes": true
+  }
+ ],
+ "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe",
+ "layouts": {
+  "A_class_entry_chain_record": {
+   "sha256": "ec75ac1d86aef8b3a1277f799154a483def844d275a92b95822e08c4d995bf37",
+   "bytes": 1678358,
+   "matches_theirs": false,
+   "grades": {
+    "invinoveritas-ledger-l2.json": {
+     "spec": "VLC-1 1.4.16-draft",
+     "adapter": "invinoveritas-ledger-l2",
+     "adapter_sha256": "1bc5020788f81199221d29e5699dcf5017c4f8c0a0da97a1eab27e36c91cf7cd",
+     "log": "/home/runner/work/vlc-1/vlc-1/out/export/export-A_class_entry_chain_record.jsonl",
+     "mutation": null,
+     "level_demonstrated": 2,
+     "structural_level": 2,
+     "attested_level": 2,
+     "attested_requirements_with_evidence": 0,
+     "attested_requirements_total": 16,
+     "anchors": {
+      "root": null,
+      "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe"
+     },
+     "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe",
+     "requirements": {
+      "VLC-L1-1": {
+       "status": "PASS",
+       "note": "chain consistent AND its head equal the value(s) supplied independently of the log",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-2": {
+       "status": "PASS",
+       "note": "chain_spec served in the GET /ledger index; recompute_ledger.py in the operator's public repo",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-3": {
+       "status": "PASS",
+       "note": "end marker is not bound by the chain; the tail is anchored by the head supplied independently of the log",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-4": {
+       "status": "PASS",
+       "note": "primitive SHA-256",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-1": {
+       "status": "PASS",
+       "note": "produced = 410 over 1 window declaration(s) (refusals in scope); refusals in scope from ordinal 449: 40..448 make no refusal claim, a boundary stated in the first declaration, not a loss",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-2": {
+       "status": "PASS",
+       "note": "1 window declaration(s), each stating its interval and counts",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-3": {
+       "status": "PASS",
+       "note": "",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-4": {
+       "status": "PASS",
+       "note": "drop_counted",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-5": {
+       "status": "PASS",
+       "note": "409 written + 1 declared (refused+lost) == 410 received over the declared span; refusals in scope from ordinal 449: 40..448 make no refusal claim, a boundary stated in the first declaration, not a loss",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-6": {
+       "status": "PASS",
+       "note": "",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-1a": {
+       "status": "FAIL",
+       "note": "adapter declares no coverage declaration",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-6": {
+       "status": "FAIL",
+       "note": "observation surface is not enumerable and is not declared as such",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L4-1": {
+       "status": "FAIL",
+       "note": "adapter declares no policy binding",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-1": {
+       "status": "FAIL",
+       "note": "producer declared 'self_reported': the audited process writes its own record, so the record is a claim",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-2": {
+       "status": "PASS",
+       "note": "The operator writes the entries, runs the API and holds the key that signs the head events. The relays are held by third",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-3": {
+       "status": "FAIL",
+       "note": "reconciliation reports one direction only: half a substitution is not a detection",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-4": {
+       "status": "FAIL",
+       "note": "the witnessing log itself is only L2: a witness with an undeclared coverage gap agrees with a lie honestly",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-5": {
+       "status": "FAIL",
+       "note": "reconciliation scope not recorded with the result",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-6": {
+       "status": "FAIL",
+       "note": "the witness gives no basis for its coverage being exhaustive: it can corroborate what it observed, not that it observed everything",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      }
+     }
+    },
+    "l2-before-57.json": {
+     "spec": "VLC-1 1.4.16-draft",
+     "adapter": "invinoveritas-ledger-l2",
+     "adapter_sha256": "2a15f13971ae68b433269b2b278a157765f9cede7ba50eeea47a389ead248d52",
+     "log": "/home/runner/work/vlc-1/vlc-1/out/export/export-A_class_entry_chain_record.jsonl",
+     "mutation": null,
+     "level_demonstrated": 2,
+     "structural_level": 2,
+     "attested_level": 2,
+     "attested_requirements_with_evidence": 0,
+     "attested_requirements_total": 16,
+     "anchors": {
+      "root": null,
+      "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe"
+     },
+     "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe",
+     "requirements": {
+      "VLC-L1-1": {
+       "status": "PASS",
+       "note": "chain consistent AND its head equal the value(s) supplied independently of the log",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-2": {
+       "status": "PASS",
+       "note": "chain_spec served in the GET /ledger index; recompute_ledger.py in the operator's public repo",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-3": {
+       "status": "PASS",
+       "note": "end marker is not bound by the chain; the tail is anchored by the head supplied independently of the log",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-4": {
+       "status": "PASS",
+       "note": "primitive SHA-256",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-1": {
+       "status": "PASS",
+       "note": "produced = 410 over 1 window declaration(s) (refusals in scope)",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-2": {
+       "status": "PASS",
+       "note": "1 window declaration(s), each stating its interval and counts",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-3": {
+       "status": "PASS",
+       "note": "",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-4": {
+       "status": "PASS",
+       "note": "drop_counted",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-5": {
+       "status": "PASS",
+       "note": "409 written + 1 declared (refused+lost) == 410 received over the declared span",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-6": {
+       "status": "PASS",
+       "note": "",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-1a": {
+       "status": "FAIL",
+       "note": "adapter declares no coverage declaration",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-6": {
+       "status": "FAIL",
+       "note": "observation surface is not enumerable and is not declared as such",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L4-1": {
+       "status": "FAIL",
+       "note": "adapter declares no policy binding",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-1": {
+       "status": "FAIL",
+       "note": "producer declared 'self_reported': the audited process writes its own record, so the record is a claim",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-2": {
+       "status": "PASS",
+       "note": "The operator writes the entries, runs the API and holds the key that signs the head events. The relays are held by third",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-3": {
+       "status": "FAIL",
+       "note": "reconciliation reports one direction only: half a substitution is not a detection",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-4": {
+       "status": "FAIL",
+       "note": "the witnessing log itself is only L2: a witness with an undeclared coverage gap agrees with a lie honestly",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-5": {
+       "status": "FAIL",
+       "note": "reconciliation scope not recorded with the result",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-6": {
+       "status": "FAIL",
+       "note": "the witness gives no basis for its coverage being exhaustive: it can corroborate what it observed, not that it observed everything",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      }
+     }
+    },
+    "invinoveritas-ledger-live.json": {
+     "spec": "VLC-1 1.4.16-draft",
+     "adapter": "invinoveritas-ledger-live",
+     "adapter_sha256": "8e36534a8e51b19688f249559505de7aba788bf1942db677320bed0d0391a7f4",
+     "log": "/home/runner/work/vlc-1/vlc-1/out/export/export-A_class_entry_chain_record.jsonl",
+     "mutation": null,
+     "level_demonstrated": 1,
+     "structural_level": 1,
+     "attested_level": 1,
+     "attested_requirements_with_evidence": 0,
+     "attested_requirements_total": 16,
+     "anchors": {
+      "root": null,
+      "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe"
+     },
+     "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe",
+     "requirements": {
+      "VLC-L1-1": {
+       "status": "PASS",
+       "note": "chain consistent AND its head equal the value(s) supplied independently of the log",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-2": {
+       "status": "PASS",
+       "note": "chain_spec served in the GET /ledger index; recompute_ledger.py in the operator's public repo",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-3": {
+       "status": "PASS",
+       "note": "end marker is not bound by the chain; the tail is anchored by the head supplied independently of the log",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-4": {
+       "status": "PASS",
+       "note": "primitive SHA-256",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-1": {
+       "status": "FAIL",
+       "note": "adapter declares no production count or ordinal",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-5": {
+       "status": "FAIL",
+       "note": "no completeness identity is computable",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-1a": {
+       "status": "FAIL",
+       "note": "adapter declares no coverage declaration",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-6": {
+       "status": "FAIL",
+       "note": "observation surface is not enumerable and is not declared as such",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L4-1": {
+       "status": "FAIL",
+       "note": "adapter declares no policy binding",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-1": {
+       "status": "FAIL",
+       "note": "producer declared 'self_reported': the audited process writes its own record, so the record is a claim",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-2": {
+       "status": "PASS",
+       "note": "The operator writes the entries, runs the API and holds the key that signs the head events. The relays are held by third",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-3": {
+       "status": "FAIL",
+       "note": "reconciliation reports one direction only: half a substitution is not a detection",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-4": {
+       "status": "FAIL",
+       "note": "the witnessing log itself is only L1: a witness with an undeclared coverage gap agrees with a lie honestly",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-5": {
+       "status": "FAIL",
+       "note": "reconciliation scope not recorded with the result",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-6": {
+       "status": "FAIL",
+       "note": "the witness gives no basis for its coverage being exhaustive: it can corroborate what it observed, not that it observed everything",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      }
+     }
+    }
+   }
+  },
+  "B_no_class": {
+   "sha256": "71fbf70a2e4b97f7c864c9531b35f7e9704b02c70d1b1effba69b03d14d90e05",
+   "bytes": 1668951,
+   "matches_theirs": false,
+   "grades": {
+    "invinoveritas-ledger-l2.json": {
+     "spec": "VLC-1 1.4.16-draft",
+     "adapter": "invinoveritas-ledger-l2",
+     "adapter_sha256": "1bc5020788f81199221d29e5699dcf5017c4f8c0a0da97a1eab27e36c91cf7cd",
+     "log": "/home/runner/work/vlc-1/vlc-1/out/export/export-B_no_class.jsonl",
+     "mutation": null,
+     "level_demonstrated": 0,
+     "structural_level": 0,
+     "attested_level": 0,
+     "attested_requirements_with_evidence": 0,
+     "attested_requirements_total": 16,
+     "anchors": {
+      "root": null,
+      "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe"
+     },
+     "head": null,
+     "requirements": {
+      "VLC-L1-1": {
+       "status": "FAIL",
+       "note": "record 0 has class 'None': under sha256-hex-join the class is not bound, so every interior record must be a 'ledger-entry' chain link",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-1": {
+       "status": "PASS",
+       "note": "produced = 410 over 1 window declaration(s) (refusals in scope); refusals in scope from ordinal 449: 40..448 make no refusal claim, a boundary stated in the first declaration, not a loss",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-2": {
+       "status": "PASS",
+       "note": "1 window declaration(s), each stating its interval and counts",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-3": {
+       "status": "PASS",
+       "note": "",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-4": {
+       "status": "PASS",
+       "note": "drop_counted",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-5": {
+       "status": "PASS",
+       "note": "409 written + 1 declared (refused+lost) == 410 received over the declared span; refusals in scope from ordinal 449: 40..448 make no refusal claim, a boundary stated in the first declaration, not a loss",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-6": {
+       "status": "PASS",
+       "note": "",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-1a": {
+       "status": "FAIL",
+       "note": "adapter declares no coverage declaration",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-6": {
+       "status": "FAIL",
+       "note": "observation surface is not enumerable and is not declared as such",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L4-1": {
+       "status": "FAIL",
+       "note": "adapter declares no policy binding",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-1": {
+       "status": "FAIL",
+       "note": "producer declared 'self_reported': the audited process writes its own record, so the record is a claim",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-2": {
+       "status": "PASS",
+       "note": "The operator writes the entries, runs the API and holds the key that signs the head events. The relays are held by third",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-3": {
+       "status": "FAIL",
+       "note": "reconciliation reports one direction only: half a substitution is not a detection",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-4": {
+       "status": "FAIL",
+       "note": "the witnessing log itself is only L0: a witness with an undeclared coverage gap agrees with a lie honestly",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-5": {
+       "status": "FAIL",
+       "note": "reconciliation scope not recorded with the result",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-6": {
+       "status": "FAIL",
+       "note": "the witness gives no basis for its coverage being exhaustive: it can corroborate what it observed, not that it observed everything",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      }
+     }
+    },
+    "l2-before-57.json": {
+     "spec": "VLC-1 1.4.16-draft",
+     "adapter": "invinoveritas-ledger-l2",
+     "adapter_sha256": "2a15f13971ae68b433269b2b278a157765f9cede7ba50eeea47a389ead248d52",
+     "log": "/home/runner/work/vlc-1/vlc-1/out/export/export-B_no_class.jsonl",
+     "mutation": null,
+     "level_demonstrated": 0,
+     "structural_level": 0,
+     "attested_level": 0,
+     "attested_requirements_with_evidence": 0,
+     "attested_requirements_total": 16,
+     "anchors": {
+      "root": null,
+      "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe"
+     },
+     "head": null,
+     "requirements": {
+      "VLC-L1-1": {
+       "status": "FAIL",
+       "note": "record 0 has class 'None': under sha256-hex-join the class is not bound, so every interior record must be a 'ledger-entry' chain link",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-1": {
+       "status": "PASS",
+       "note": "produced = 410 over 1 window declaration(s) (refusals in scope)",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-2": {
+       "status": "PASS",
+       "note": "1 window declaration(s), each stating its interval and counts",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-3": {
+       "status": "PASS",
+       "note": "",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-4": {
+       "status": "PASS",
+       "note": "drop_counted",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-5": {
+       "status": "PASS",
+       "note": "409 written + 1 declared (refused+lost) == 410 received over the declared span",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-6": {
+       "status": "PASS",
+       "note": "",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-1a": {
+       "status": "FAIL",
+       "note": "adapter declares no coverage declaration",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-6": {
+       "status": "FAIL",
+       "note": "observation surface is not enumerable and is not declared as such",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L4-1": {
+       "status": "FAIL",
+       "note": "adapter declares no policy binding",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-1": {
+       "status": "FAIL",
+       "note": "producer declared 'self_reported': the audited process writes its own record, so the record is a claim",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-2": {
+       "status": "PASS",
+       "note": "The operator writes the entries, runs the API and holds the key that signs the head events. The relays are held by third",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-3": {
+       "status": "FAIL",
+       "note": "reconciliation reports one direction only: half a substitution is not a detection",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-4": {
+       "status": "FAIL",
+       "note": "the witnessing log itself is only L0: a witness with an undeclared coverage gap agrees with a lie honestly",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-5": {
+       "status": "FAIL",
+       "note": "reconciliation scope not recorded with the result",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-6": {
+       "status": "FAIL",
+       "note": "the witness gives no basis for its coverage being exhaustive: it can corroborate what it observed, not that it observed everything",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      }
+     }
+    },
+    "invinoveritas-ledger-live.json": {
+     "spec": "VLC-1 1.4.16-draft",
+     "adapter": "invinoveritas-ledger-live",
+     "adapter_sha256": "8e36534a8e51b19688f249559505de7aba788bf1942db677320bed0d0391a7f4",
+     "log": "/home/runner/work/vlc-1/vlc-1/out/export/export-B_no_class.jsonl",
+     "mutation": null,
+     "level_demonstrated": 0,
+     "structural_level": 0,
+     "attested_level": 0,
+     "attested_requirements_with_evidence": 0,
+     "attested_requirements_total": 16,
+     "anchors": {
+      "root": null,
+      "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe"
+     },
+     "head": null,
+     "requirements": {
+      "VLC-L1-1": {
+       "status": "FAIL",
+       "note": "record 0 has class 'None': under sha256-hex-join the class is not bound, so every interior record must be a 'ledger-entry' chain link",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-1": {
+       "status": "FAIL",
+       "note": "adapter declares no production count or ordinal",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-5": {
+       "status": "FAIL",
+       "note": "no completeness identity is computable",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-1a": {
+       "status": "FAIL",
+       "note": "adapter declares no coverage declaration",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-6": {
+       "status": "FAIL",
+       "note": "observation surface is not enumerable and is not declared as such",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L4-1": {
+       "status": "FAIL",
+       "note": "adapter declares no policy binding",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-1": {
+       "status": "FAIL",
+       "note": "producer declared 'self_reported': the audited process writes its own record, so the record is a claim",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-2": {
+       "status": "PASS",
+       "note": "The operator writes the entries, runs the API and holds the key that signs the head events. The relays are held by third",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-3": {
+       "status": "FAIL",
+       "note": "reconciliation reports one direction only: half a substitution is not a detection",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-4": {
+       "status": "FAIL",
+       "note": "the witnessing log itself is only L0: a witness with an undeclared coverage gap agrees with a lie honestly",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-5": {
+       "status": "FAIL",
+       "note": "reconciliation scope not recorded with the result",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-6": {
+       "status": "FAIL",
+       "note": "the witness gives no basis for its coverage being exhaustive: it can corroborate what it observed, not that it observed everything",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      }
+     }
+    }
+   }
+  },
+  "C_sorted_keys": {
+   "sha256": "4d47a36b7fe305a715f6509ae2b941a509b2200514770135a293625b70959844",
+   "bytes": 1678358,
+   "matches_theirs": false,
+   "grades": {
+    "invinoveritas-ledger-l2.json": {
+     "spec": "VLC-1 1.4.16-draft",
+     "adapter": "invinoveritas-ledger-l2",
+     "adapter_sha256": "1bc5020788f81199221d29e5699dcf5017c4f8c0a0da97a1eab27e36c91cf7cd",
+     "log": "/home/runner/work/vlc-1/vlc-1/out/export/export-C_sorted_keys.jsonl",
+     "mutation": null,
+     "level_demonstrated": 2,
+     "structural_level": 2,
+     "attested_level": 2,
+     "attested_requirements_with_evidence": 0,
+     "attested_requirements_total": 16,
+     "anchors": {
+      "root": null,
+      "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe"
+     },
+     "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe",
+     "requirements": {
+      "VLC-L1-1": {
+       "status": "PASS",
+       "note": "chain consistent AND its head equal the value(s) supplied independently of the log",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-2": {
+       "status": "PASS",
+       "note": "chain_spec served in the GET /ledger index; recompute_ledger.py in the operator's public repo",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-3": {
+       "status": "PASS",
+       "note": "end marker is not bound by the chain; the tail is anchored by the head supplied independently of the log",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-4": {
+       "status": "PASS",
+       "note": "primitive SHA-256",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-1": {
+       "status": "PASS",
+       "note": "produced = 410 over 1 window declaration(s) (refusals in scope); refusals in scope from ordinal 449: 40..448 make no refusal claim, a boundary stated in the first declaration, not a loss",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-2": {
+       "status": "PASS",
+       "note": "1 window declaration(s), each stating its interval and counts",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-3": {
+       "status": "PASS",
+       "note": "",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-4": {
+       "status": "PASS",
+       "note": "drop_counted",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-5": {
+       "status": "PASS",
+       "note": "409 written + 1 declared (refused+lost) == 410 received over the declared span; refusals in scope from ordinal 449: 40..448 make no refusal claim, a boundary stated in the first declaration, not a loss",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-6": {
+       "status": "PASS",
+       "note": "",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-1a": {
+       "status": "FAIL",
+       "note": "adapter declares no coverage declaration",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-6": {
+       "status": "FAIL",
+       "note": "observation surface is not enumerable and is not declared as such",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L4-1": {
+       "status": "FAIL",
+       "note": "adapter declares no policy binding",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-1": {
+       "status": "FAIL",
+       "note": "producer declared 'self_reported': the audited process writes its own record, so the record is a claim",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-2": {
+       "status": "PASS",
+       "note": "The operator writes the entries, runs the API and holds the key that signs the head events. The relays are held by third",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-3": {
+       "status": "FAIL",
+       "note": "reconciliation reports one direction only: half a substitution is not a detection",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-4": {
+       "status": "FAIL",
+       "note": "the witnessing log itself is only L2: a witness with an undeclared coverage gap agrees with a lie honestly",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-5": {
+       "status": "FAIL",
+       "note": "reconciliation scope not recorded with the result",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-6": {
+       "status": "FAIL",
+       "note": "the witness gives no basis for its coverage being exhaustive: it can corroborate what it observed, not that it observed everything",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      }
+     }
+    },
+    "l2-before-57.json": {
+     "spec": "VLC-1 1.4.16-draft",
+     "adapter": "invinoveritas-ledger-l2",
+     "adapter_sha256": "2a15f13971ae68b433269b2b278a157765f9cede7ba50eeea47a389ead248d52",
+     "log": "/home/runner/work/vlc-1/vlc-1/out/export/export-C_sorted_keys.jsonl",
+     "mutation": null,
+     "level_demonstrated": 2,
+     "structural_level": 2,
+     "attested_level": 2,
+     "attested_requirements_with_evidence": 0,
+     "attested_requirements_total": 16,
+     "anchors": {
+      "root": null,
+      "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe"
+     },
+     "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe",
+     "requirements": {
+      "VLC-L1-1": {
+       "status": "PASS",
+       "note": "chain consistent AND its head equal the value(s) supplied independently of the log",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-2": {
+       "status": "PASS",
+       "note": "chain_spec served in the GET /ledger index; recompute_ledger.py in the operator's public repo",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-3": {
+       "status": "PASS",
+       "note": "end marker is not bound by the chain; the tail is anchored by the head supplied independently of the log",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-4": {
+       "status": "PASS",
+       "note": "primitive SHA-256",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-1": {
+       "status": "PASS",
+       "note": "produced = 410 over 1 window declaration(s) (refusals in scope)",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-2": {
+       "status": "PASS",
+       "note": "1 window declaration(s), each stating its interval and counts",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-3": {
+       "status": "PASS",
+       "note": "",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-4": {
+       "status": "PASS",
+       "note": "drop_counted",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-5": {
+       "status": "PASS",
+       "note": "409 written + 1 declared (refused+lost) == 410 received over the declared span",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-6": {
+       "status": "PASS",
+       "note": "",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-1a": {
+       "status": "FAIL",
+       "note": "adapter declares no coverage declaration",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-6": {
+       "status": "FAIL",
+       "note": "observation surface is not enumerable and is not declared as such",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L4-1": {
+       "status": "FAIL",
+       "note": "adapter declares no policy binding",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-1": {
+       "status": "FAIL",
+       "note": "producer declared 'self_reported': the audited process writes its own record, so the record is a claim",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-2": {
+       "status": "PASS",
+       "note": "The operator writes the entries, runs the API and holds the key that signs the head events. The relays are held by third",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-3": {
+       "status": "FAIL",
+       "note": "reconciliation reports one direction only: half a substitution is not a detection",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-4": {
+       "status": "FAIL",
+       "note": "the witnessing log itself is only L2: a witness with an undeclared coverage gap agrees with a lie honestly",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-5": {
+       "status": "FAIL",
+       "note": "reconciliation scope not recorded with the result",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-6": {
+       "status": "FAIL",
+       "note": "the witness gives no basis for its coverage being exhaustive: it can corroborate what it observed, not that it observed everything",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      }
+     }
+    },
+    "invinoveritas-ledger-live.json": {
+     "spec": "VLC-1 1.4.16-draft",
+     "adapter": "invinoveritas-ledger-live",
+     "adapter_sha256": "8e36534a8e51b19688f249559505de7aba788bf1942db677320bed0d0391a7f4",
+     "log": "/home/runner/work/vlc-1/vlc-1/out/export/export-C_sorted_keys.jsonl",
+     "mutation": null,
+     "level_demonstrated": 1,
+     "structural_level": 1,
+     "attested_level": 1,
+     "attested_requirements_with_evidence": 0,
+     "attested_requirements_total": 16,
+     "anchors": {
+      "root": null,
+      "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe"
+     },
+     "head": "bc211878bd6fddc00d7163497296c0a1df55a959d0132ea2d1a90efb49c9acfe",
+     "requirements": {
+      "VLC-L1-1": {
+       "status": "PASS",
+       "note": "chain consistent AND its head equal the value(s) supplied independently of the log",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-2": {
+       "status": "PASS",
+       "note": "chain_spec served in the GET /ledger index; recompute_ledger.py in the operator's public repo",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-3": {
+       "status": "PASS",
+       "note": "end marker is not bound by the chain; the tail is anchored by the head supplied independently of the log",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L1-4": {
+       "status": "PASS",
+       "note": "primitive SHA-256",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-1": {
+       "status": "FAIL",
+       "note": "adapter declares no production count or ordinal",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L2-5": {
+       "status": "FAIL",
+       "note": "no completeness identity is computable",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-1a": {
+       "status": "FAIL",
+       "note": "adapter declares no coverage declaration",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L3-6": {
+       "status": "FAIL",
+       "note": "observation surface is not enumerable and is not declared as such",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L4-1": {
+       "status": "FAIL",
+       "note": "adapter declares no policy binding",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-1": {
+       "status": "FAIL",
+       "note": "producer declared 'self_reported': the audited process writes its own record, so the record is a claim",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-2": {
+       "status": "PASS",
+       "note": "The operator writes the entries, runs the API and holds the key that signs the head events. The relays are held by third",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-3": {
+       "status": "FAIL",
+       "note": "reconciliation reports one direction only: half a substitution is not a detection",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-4": {
+       "status": "FAIL",
+       "note": "the witnessing log itself is only L1: a witness with an undeclared coverage gap agrees with a lie honestly",
+       "class": "structural",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-5": {
+       "status": "FAIL",
+       "note": "reconciliation scope not recorded with the result",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      },
+      "VLC-L5-6": {
+       "status": "FAIL",
+       "note": "the witness gives no basis for its coverage being exhaustive: it can corroborate what it observed, not that it observed everything",
+       "class": "attested",
+       "evidence": null,
+       "evidence_cited": false
+      }
+     }
+    }
+   }
+  }
+ }
+}
