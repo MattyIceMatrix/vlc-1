@@ -55,3 +55,27 @@ Stated because a capture that needed changes should say so. Run 1 is
   configured no admin authentication and no provider key.
 - **agentgateway**: nothing. It listens on all interfaces (`binds` takes a port only);
   on a throwaway runner that does not matter.
+
+## Re-test: agentgateway 1.8.1 (2026-12-08)
+
+Run `run-20261208T144640Z` on the capture branch, triggered by
+`capture/scripts/RETEST-2026-12-08.md`; the scripts are unchanged, so this is the
+1.5.0 capture repeated against the release current on 8 December: v1.8.1,
+`binary.sha256` in `agentgateway-1.8.1/`.
+
+| call | 1.5.0 (2026-09-29) log | 1.8.1 (2026-12-08) log | client sees (both) |
+|---|---|---|---|
+| `echo` (allowed) | HTTP 200 | HTTP 200 | the echo |
+| `get-sum` (denied by rule) | `mcp: Unknown tool: get-sum` | `mcp: authorization denied for tool: get-sum`, `reason: Authorization` | HTTP 400 (`unknown resource` in 1.8.1) |
+| `no-such-tool` | `mcp: Unknown tool: no-such-tool` | `mcp: authorization denied for tool: no-such-tool`, `reason: Authorization` | HTTP 400 |
+
+The 1.8.1 record states a refusal as a refusal: the fix for #3710 works. `no-such-tool`
+is denied as well, correctly: under an allow rule, an unlisted name is refused before
+any lookup. Two things remain. The record does not name the rule that refused (an
+explicit deny and the default deny read the same), and it has no ordinal or integrity
+field, so both records score **L0** and removing the refusal line is not detectable.
+
+1.8.1 wrote an auto-generated `session.key` back into its config file during the run.
+`agentgateway-1.8.1/config.yaml` is the file as supplied, identical to the 1.5.0
+one, without that key.
+

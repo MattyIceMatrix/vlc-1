@@ -50,6 +50,7 @@ jobs:
                    nvidia-openshell-live:openshell-live-full:0:0 \
                    nvidia-openshell-live:openshell-live-scrubbed:0:0 \
                    agentgateway-live:agentgateway-live-full:0:0 agentgateway-live:agentgateway-live-scrubbed:0:0 \
+                   agentgateway-live:agentgateway-1.8.1-live-full:0:0 agentgateway-live:agentgateway-1.8.1-live-scrubbed:0:0 \
                    docker-mcp-live:docker-mcp-live-full:0:0 docker-mcp-live:docker-mcp-live-scrubbed:0:0 \
                    contextforge-live:contextforge-live-full:0:0 contextforge-live:contextforge-live-scrubbed:0:0 \
                    lasso-live:lasso-live-full:0:0 lasso-live:lasso-live-scrubbed:0:0 \
@@ -121,7 +122,7 @@ jobs:
           # left this list in 1.4.3-draft: its scrubbed file now scores lower; below.)
           for g in openshell-live:nvidia-openshell-live agentgateway-live docker-mcp-live \
                    contextforge-live lasso-live bifrost-live openai-agents-live otel-genai-live \
-                   falco-live claude-agent-sdk-live; do
+                   falco-live claude-agent-sdk-live agentgateway-1.8.1-live:agentgateway-live; do
             IFS=: read -r f n <<< "$g"; n=${n:-$f}
             r() { python3 conformance.py --log "examples/third-party/$f-$1.jsonl" --adapter "adapters/$n.json" --json \
                   | python3 -c "import json,sys;r=json.load(sys.stdin);print(sorted((k,v['status']) for k,v in r['requirements'].items()))"; }
