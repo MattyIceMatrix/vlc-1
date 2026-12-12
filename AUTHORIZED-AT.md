@@ -3,6 +3,15 @@
 **Status: draft companion tool, version 0.1, added 2026-12-12. It is not a
 VLC-1 conformance level and it changes no VLC-1 result.**
 
+## Credit
+
+The question comes from a use case posted to the IETF SCITT list in December
+2026 by Staford Titus S., built from a live SCITT-registered Trust Withdrawal and
+co-authored by Dick Brooks (Business Cyber Guardian, SAG-CTR) and Steven Mih
+(Action State Group), and from the agentproto list's discussion of
+authorization freshness. This tool is an independent answer to that public
+question. It uses none of their code or data; the example is synthetic.
+
 ## The question
 
 A trust withdrawal is registered. An agent deploys the product the same day.
