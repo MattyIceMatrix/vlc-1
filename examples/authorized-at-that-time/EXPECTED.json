@@ -1,0 +1,67 @@
+{
+  "one chain": {
+    "actions": [
+      "AUTHORIZED_IN_ORDER",
+      "AFTER_WITHDRAWAL"
+    ],
+    "reasons": [
+      "AFTER_WITHDRAWAL: 1, AUTHORIZED_IN_ORDER: 1"
+    ],
+    "verdict": "ACTION_AFTER_WITHDRAWAL"
+  },
+  "one chain, timestamps lie": {
+    "actions": [
+      "AUTHORIZED_IN_ORDER",
+      "AFTER_WITHDRAWAL"
+    ],
+    "reasons": [
+      "AFTER_WITHDRAWAL: 1, AUTHORIZED_IN_ORDER: 1"
+    ],
+    "verdict": "ACTION_AFTER_WITHDRAWAL"
+  },
+  "registry with withdrawal cut": {
+    "actions": [
+      "NO_VERDICT"
+    ],
+    "reasons": [
+      "below the floor (structural L2): registry-withdrawal-cut.jsonl; an incomplete log can hide a withdrawal or an action, so nothing is decided over it"
+    ],
+    "verdict": "NO_VERDICT"
+  },
+  "two logs, anchor after": {
+    "actions": [
+      "ACTED_AFTER_VISIBLE_WITHDRAWAL"
+    ],
+    "reasons": [
+      "ACTED_AFTER_VISIBLE_WITHDRAWAL: 1"
+    ],
+    "verdict": "ACTION_AFTER_WITHDRAWAL"
+  },
+  "two logs, anchor before": {
+    "actions": [
+      "AUTHORIZED_AS_OF_ANCHOR"
+    ],
+    "reasons": [
+      "AUTHORIZED_AS_OF_ANCHOR: 1"
+    ],
+    "verdict": "ALL_AUTHORIZED"
+  },
+  "two logs, forged anchor": {
+    "actions": [
+      "NO_VERDICT"
+    ],
+    "reasons": [
+      "NO_VERDICT: 1"
+    ],
+    "verdict": "NO_VERDICT"
+  },
+  "two logs, no anchor": {
+    "actions": [
+      "NO_VERDICT"
+    ],
+    "reasons": [
+      "NO_VERDICT: 1"
+    ],
+    "verdict": "NO_VERDICT"
+  }
+}

@@ -209,6 +209,15 @@ one that was approved. VLC-1 does not measure that. A draft companion tool,
 to give any verdict over a log that fails the checker. It is not a conformance
 level. → [**BEHAVIOUR-BASELINE.md**](BEHAVIOUR-BASELINE.md)
 
+## Was the action still authorized? (added 2026-12-12)
+
+A withdrawal is registered and an agent acts the same day. Timestamps can't
+say which came first; a hash chain can. A draft companion tool,
+`tools/authorized_at.py`, reads order from the chain when the withdrawal and the
+action share one log. When they sit in two logs, it needs an anchor, the
+registry state the agent checked, and says `NO_VERDICT` without one. It is not a
+conformance level. → [**AUTHORIZED-AT.md**](AUTHORIZED-AT.md)
+
 ## Scoring other people's logs
 
 [`THIRD-PARTY.md`](THIRD-PARTY.md) scores eight formats. Six are scored from their

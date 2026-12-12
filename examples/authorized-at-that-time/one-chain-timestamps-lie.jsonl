@@ -1,0 +1,6 @@
+{"class":"EPOCH_START","hash":"385b8351a2390427f269fcc0d2750d2b35f38437b44e03661519cc5f89fae549","producer":"synthetic/0.1","synthetic":true}
+{"class":"declaration","hash":"8b0f0e66f4e776f534902d5d5f33acc45bdd42e5cdda255955590f5a406725b7","seq":0,"subject":"product:acme-widget-4.2","ts":1796457600}
+{"class":"action","hash":"27a9962b78c573925c3d6517f580162511405d88bcc23affa36a1bbfde6f7b10","op":"deploy","seq":1,"subject":"product:acme-widget-4.2","ts":1796461200}
+{"class":"withdrawal","hash":"99b5638398b7d26b49643aaacc38735ea8f38e8fdada12e30644f70db6769168","seq":2,"subject":"product:acme-widget-4.2","ts":1796464800}
+{"class":"action","hash":"6b29f040dd1029de8c7dbe13a34643b6c82d6b321c47c75998a33609e8b2ae6f","op":"deploy","seq":3,"subject":"product:acme-widget-4.2","ts":1796450000}
+{"class":"END","hash":"caba2f75c9544b4495360548ef1f94fb55624aaf3ac72911fc6ff343b8ef0b76","head":"6b29f040dd1029de8c7dbe13a34643b6c82d6b321c47c75998a33609e8b2ae6f","lost_total":0,"records":4}
