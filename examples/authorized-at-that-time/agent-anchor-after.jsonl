@@ -1,0 +1,3 @@
+{"class":"EPOCH_START","hash":"385b8351a2390427f269fcc0d2750d2b35f38437b44e03661519cc5f89fae549","producer":"synthetic/0.1","synthetic":true}
+{"anchor":"fb998a8fec4ba1cf35fe19eef7bfd24f30d5189db7475b497f1287b12d476eb0","class":"action","hash":"003e6169ee5dbef7a5a1409906650cf308290cd42397015b03dac0a6c7265f7d","op":"deploy","seq":0,"subject":"product:acme-widget-4.2","ts":1796468400}
+{"class":"END","hash":"d10a9b1efc36fffff3ceb48643c3f43bc3a2cc7f19279cb24535fd523786d5bb","head":"003e6169ee5dbef7a5a1409906650cf308290cd42397015b03dac0a6c7265f7d","lost_total":0,"records":1}

@@ -1496,6 +1496,24 @@ if python3 $SLL/verify_seclog.py > /dev/null 2>&1; then ok "secure-log-live: ent
 else bad "secure-log-live: verify_seclog.py failed"; fi
 
 hr
+echo "24. AUTHORIZED AT THAT TIME -- a companion tool, not a level: order from the chain, not the clock (tools/authorized_at.py)"
+# Synthetic. One chain: order comes from the chain even when a timestamp lies. Two logs: decidable only
+# through an anchor the registry holds; no anchor or a forged one is NO_VERDICT, and a registry with its
+# withdrawal cut out is below the floor and gets no verdict rather than a false "authorized".
+R24=$(python3 examples/authorized-at-that-time/build_and_check.py 2>&1 | tr -d '\r') || true
+case "$R24" in
+  *"all 7 cases hold"*) ok "seven synthetic cases: one chain, lying timestamps, no anchor, anchor before, anchor after, forged anchor, cut registry" ;;
+  *) bad "the authorized-at cases do not hold: $(printf '%s' "$R24" | tail -1)" ;;
+esac
+AT=examples/authorized-at-that-time
+RC24=0
+python3 tools/authorized_at.py --adapter adapters/generic-appjsonl.json --log $AT/agent-anchor-after.jsonl --registry $AT/registry.jsonl >/dev/null 2>&1 || RC24=$?; [ "$RC24" = 1 ] && ok "exit 1 for an action taken after a visible withdrawal" || bad "an action after a visible withdrawal did not exit 1"
+RC24=0
+python3 tools/authorized_at.py --adapter adapters/generic-appjsonl.json --log $AT/agent-anchor-before.jsonl --registry $AT/registry-withdrawal-cut.jsonl >/dev/null 2>&1 || RC24=$?; [ "$RC24" = 2 ] && ok "exit 2, no verdict, over a registry the checker fails" || bad "a verdict was given over a broken registry"
+if python3 $AT/mutants.py > /dev/null 2>&1; then ok "authorized-at: eight mutants of the tool, all killed"; else bad "authorized-at: a mutant of the tool survived (python3 $AT/mutants.py)"; fi
+git diff --quiet -- $AT 2>/dev/null && ok "the committed synthetic logs are exactly what the builder writes" || bad "the builder no longer reproduces the committed synthetic logs"
+
+hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
 exit $FAIL
