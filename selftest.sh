@@ -1514,6 +1514,17 @@ if python3 $AT/mutants.py > /dev/null 2>&1; then ok "authorized-at: eight mutant
 git diff --quiet -- $AT 2>/dev/null && ok "the committed synthetic logs are exactly what the builder writes" || bad "the builder no longer reproduces the committed synthetic logs"
 
 hr
+echo "25. CONTROLLER-BINDING-V0 -- an independent check of another project's vectors, not a level (examples/third-party/controller-binding-v0)"
+# Written from agent-action-capsule's spec text alone; their vectors are a pinned, unmodified copy read as data.
+CB=examples/third-party/controller-binding-v0
+R25=$(python3 -I $CB/run_all.py 2>&1 | tr -d '\r') || true
+case "$R25" in
+  *"all hold: 42/42 agree, 43/43 with the proposed case, 5 of 5 mutants killed"*) ok "42/42 vectors agree (BIP-340 19/19 official); the proposed odd-y case gives 43/43 and kills the even-y mutant the set alone misses" ;;
+  *) bad "controller-binding-v0 check: $(printf '%s' "$R25" | tail -1)" ;;
+esac
+python3 -I $CB/build_bip340_oddy_case.py $CB/vectors-aac-0b72069.json >/dev/null 2>&1 && git diff --quiet -- $CB/proposed_case_bip340_odd_y.json 2>/dev/null && ok "the committed proposed case is exactly what the builder writes" || bad "the builder no longer reproduces the committed proposed case"
+
+hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
 exit $FAIL
