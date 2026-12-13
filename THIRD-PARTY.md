@@ -5,6 +5,11 @@
 What happened when VLC-1 was pointed at other people's work, newest first. Detail
 for each is further down this page.
 
+- **controller-binding-v0, agent-action-capsule's key-binding vectors (2026-12-12 to 13).** An
+  independent verifier written from the spec text agrees on all 42 vectors, including the 8 Nostr
+  (BIP-340) ones. A planted bug, a BIP-340 verifier without the even-y rule, passes the whole set.
+  The case that catches it was built and reported upstream, with five earlier proposed cases, in
+  issue #941. [Folder](examples/third-party/controller-binding-v0/README.md)
 - **AER-1, an IETF agent-receipt draft (2026-09-30 to 10-01).** Three rounds of
   tamper tests against the draft's own verifier found problems in -05, -06 and -07.
   The author fixed every one, and the -07 and -08 drafts credit the testing.
