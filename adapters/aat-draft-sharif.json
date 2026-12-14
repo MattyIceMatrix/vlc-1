@@ -1,7 +1,7 @@
 {
   "name": "aat-draft-sharif",
   "producer": "any producer of the Agent Audit Trail format (draft-sharif-agent-audit-trail, written against -12, 2026-12-11)",
-  "description": "Agent Audit Trail session in JSONL: one record per line, each record's prev_hash the SHA-256 of the RFC 8785 (JCS) serialization of the whole previous record without its batch object (draft SS6.1); the genesis record's prev_hash is null (SS6.3). The close record (lifecycle, action_detail.event session_end, SS8.3) is read as the end marker. Unsigned trails: the checker does not verify the producer's ES256, Ed25519 or ML-DSA-65 signatures, Merkle batch anchoring or session_hash. Added 1.4.17-draft.",
+  "description": "Agent Audit Trail session in JSONL: one record per line, each record's prev_hash the SHA-256 of the RFC 8785 (JCS) serialization of the whole previous record without its batch object (draft SS6.1); the genesis record's prev_hash is null (SS8.1). The close record (lifecycle, action_detail.event session_end, SS8.3) is read as the end marker. Unsigned trails: the checker does not verify the producer's ES256, Ed25519 or ML-DSA-65 signatures, Merkle batch anchoring or session_hash. Added 1.4.17-draft.",
   "record_class_field": "action_type",
   "marker_classes": [
     "lifecycle"
