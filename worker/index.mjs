@@ -3,6 +3,7 @@
 // 2026-11-25: added alongside the static page; the page itself is unchanged.
 import { check } from "./core.mjs";
 import { signReport } from "./signing.mjs";
+import { octaGate } from "./octa_gate.mjs"; // 2026-12-14, additive: OCTA front door for /api/
 import genericAdapter from "../adapters/generic-appjsonl.json";
 import genericPolicyAdapter from "../adapters/generic-appjsonl-policy.json";
 import observerAdapter from "../adapters/observer.json";
@@ -213,6 +214,9 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+    // 2026-12-14, additive: ask the OCTA front door about /api/ requests (worker/octa_gate.mjs). Shadow mode
+    // unless OCTA_SITE_MODE is "enforce"; without the OCTA binding (e.g. branch previews) it does nothing.
+    { const refused = await octaGate(request, env, ctx, url); if (refused) return refused; }
     const bump = (type) => {
       // fire-and-forget counter; never blocks or fails the user's request
       try {
