@@ -25,7 +25,10 @@
   // URL), asked about every /api/ request by worker/octa_gate.mjs. Shadow mode unless the dashboard variable
   // OCTA_SITE_MODE is "enforce". The decisions are public at
   // https://octa-witness.moorematthew131.workers.dev/v1/journal/site/days
-  "services": [{ "binding": "OCTA", "service": "octa-edge" }],
+  // 2026-12-14, additive: OCTA_WITNESS reaches the same decision through octa-witness's SiteWitness entrypoint,
+  // which records every ask in its own chain (https://octa-witness.moorematthew131.workers.dev/v1/witness/site/days).
+  // When present, octa_gate.mjs uses it in place of OCTA.
+  "services": [{ "binding": "OCTA", "service": "octa-edge" }, { "binding": "OCTA_WITNESS", "service": "octa-witness", "entrypoint": "SiteWitness" }],
   "durable_objects": {
     "bindings": [{ "name": "SIGNUPS", "class_name": "Signups" }]
   },

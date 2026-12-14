@@ -22,8 +22,13 @@ export function siteFacts(request, url) {
 const REFUSED_HEADERS = { "access-control-allow-origin": "*", "content-type": "application/json" };
 
 export async function octaGate(request, env, ctx, url) {
-  if (!env.OCTA || !url.pathname.startsWith("/api/")) return null;
-  const ask = () => env.OCTA.fetch("https://octa-edge/v1/site/decide", {
+  if ((!env.OCTA && !env.OCTA_WITNESS) || !url.pathname.startsWith("/api/")) return null;
+  // 2026-12-14, opt-in: with the OCTA_WITNESS binding (octa-witness, entrypoint SiteWitness) the ask goes through
+  // the witness, which records it and the answer in its own chain before answering. Without it, as before.
+  const ask = env.OCTA_WITNESS ? async () => {
+    const o = await env.OCTA_WITNESS.ask(siteFacts(request, url));
+    return new Response(JSON.stringify(o.answer), { status: o.status, headers: { "content-type": "application/json" } });
+  } : () => env.OCTA.fetch("https://octa-edge/v1/site/decide", {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(siteFacts(request, url)),
   });
   if (env.OCTA_SITE_MODE !== "enforce") {

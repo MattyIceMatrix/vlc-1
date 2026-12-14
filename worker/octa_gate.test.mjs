@@ -63,3 +63,19 @@ test("enforce: allow passes, deny is 403 with the reason, no answer is 503", asy
     assert.ok(res && (res.status === 503 || res.status === 403), "fails closed");
   }
 });
+
+// 2026-12-14: through the witness entrypoint when that binding exists.
+test("with OCTA_WITNESS the ask goes through the witness, and its refusal is enforced", async () => {
+  const asked = [];
+  const env = {
+    OCTA_SITE_MODE: "enforce",
+    OCTA: { fetch: async () => { throw new Error("must not be used when the witness binding exists"); } },
+    OCTA_WITNESS: { ask: async (f) => { asked.push(f); return { status: 200, answer: { ok: true, allowed: false, reason: "route closed", witness_seq: 3 } }; } },
+  };
+  const req = new Request("https://vlc1.example/api/score", { method: "POST", headers: { "content-length": "10" } });
+  const r = await octaGate(req, env, { waitUntil() {} }, new URL(req.url));
+  assert.equal(asked.length, 1);
+  assert.equal(asked[0].path, "/api/score");
+  assert.equal(r.status, 403);
+});
+
