@@ -28,6 +28,8 @@ jobs:
           fi
           echo "generator output matches the committed examples"
 
+      - name: OCTA front-door client (worker/octa_gate.mjs)
+        run: node --test worker/octa_gate.test.mjs
       - name: conformance self-test (fails in both directions)
         run: bash selftest.sh
 

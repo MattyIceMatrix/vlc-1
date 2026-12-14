@@ -21,6 +21,11 @@
   // (sending domain mail.moore-labs.com, onboarded in the dashboard).
   // Used for double opt-in confirmations and operator notifications.
   "send_email": [{ "name": "EMAIL" }],
+  // 2026-12-14, additive: the OCTA front door. A service binding to the private octa-edge Worker (no public
+  // URL), asked about every /api/ request by worker/octa_gate.mjs. Shadow mode unless the dashboard variable
+  // OCTA_SITE_MODE is "enforce". The decisions are public at
+  // https://octa-witness.moorematthew131.workers.dev/v1/journal/site/days
+  "services": [{ "binding": "OCTA", "service": "octa-edge" }],
   "durable_objects": {
     "bindings": [{ "name": "SIGNUPS", "class_name": "Signups" }]
   },
