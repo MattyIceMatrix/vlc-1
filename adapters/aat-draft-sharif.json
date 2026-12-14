@@ -1,0 +1,52 @@
+{
+  "name": "aat-draft-sharif",
+  "producer": "any producer of the Agent Audit Trail format (draft-sharif-agent-audit-trail, written against -12, 2026-12-11)",
+  "description": "Agent Audit Trail session in JSONL: one record per line, each record's prev_hash the SHA-256 of the RFC 8785 (JCS) serialization of the whole previous record without its batch object (draft SS6.1); the genesis record's prev_hash is null (SS6.3). The close record (lifecycle, action_detail.event session_end, SS8.3) is read as the end marker. Unsigned trails: the checker does not verify the producer's ES256, Ed25519 or ML-DSA-65 signatures, Merkle batch anchoring or session_hash. Added 1.4.17-draft.",
+  "record_class_field": "action_type",
+  "marker_classes": [
+    "lifecycle"
+  ],
+  "non_event_classes": [
+    "lifecycle"
+  ],
+  "integrity": {
+    "mechanism": "sha256-prev-jcs",
+    "hash_field": "prev_hash",
+    "prev_field": "prev_hash",
+    "exclude_fields": [
+      "batch"
+    ],
+    "tombstone": {
+      "where": {
+        "field": "action_detail.event",
+        "equals": "record_deleted"
+      },
+      "hash_field": "tombstone_hash",
+      "note": "Draft SS9.3: an erased record is replaced in place by a tombstone that keeps the original record_id and prev_hash and carries the original record's hash; the next record links to that hash. The checker continues through it and names it; it does not verify the producer's signature over the tombstone."
+    },
+    "primitive": "SHA-256 over RFC 8785 (JCS)",
+    "documented": true,
+    "primitive_documented": true,
+    "end_marker": {
+      "class": "lifecycle",
+      "where": {
+        "field": "action_detail.event",
+        "equals": "session_end"
+      },
+      "head_field": "prev_hash",
+      "self_bound": false
+    }
+  },
+  "loss": {
+    "mode": "none",
+    "note": "The draft has no loss declaration with a count: SS8.2 asks for a recovery record of action_type error when the agent resumes, which says that something was lost but not how much, so produced = delivered + declared lost cannot close. The optional sequence_number (SS3.2) detects an interior gap but, as the draft says, not a lost tail."
+  },
+  "coverage": {
+    "mode": "none",
+    "note": "The genesis record names enabled_tools and a recording_mode (SS8.1), but no record enumerates the observation surface with the basis on which it is exhaustive, so an unhooked source and an uneventful one look the same."
+  },
+  "policy": {
+    "mode": "none",
+    "note": "The genesis config_hash names a configuration, but no decision is bound to a policy digest the chain roots, and no replay reference is declared."
+  }
+}

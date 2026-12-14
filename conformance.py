@@ -39,7 +39,7 @@ Exit codes (EXT-023):
 """
 import argparse, hashlib, json, os, re, shutil, sys, tempfile
 
-VERSION = "VLC-1 1.4.16-draft"
+VERSION = "VLC-1 1.4.17-draft"
 
 PASS, FAIL, NA = "PASS", "FAIL", "n/a"
 
@@ -1031,6 +1031,187 @@ def check_signed_checkpoint(end, body, ad, sc):
                   "Whether anyone but the logger holds that key is VLC-L5's question, not this one")
 
 
+# --- RFC 8785 (JCS), full number and key-order rules (1.4.17-draft) ----------
+# Used by sha256-prev-jcs only; jcs_guard()/canon_jcs() above are unchanged.
+# Numbers are serialized as ECMAScript Number::toString does (RFC 8785 SS3.2.2.3):
+# the shortest digits that round-trip (Python's repr gives the same digits),
+# placed by the ECMA-262 rules, -0 as 0. Keys are sorted by UTF-16 code units
+# (SS3.2.3). Integers beyond +/-(2^53-1), non-finite numbers and lone surrogates
+# are refused: an I-JSON producer cannot emit them (RFC 7493), so a log that
+# carries them gets no recomputed binding rather than a guessed one.
+
+def _es_number(x):
+    if isinstance(x, bool):
+        raise ValueError("bool is not a number")
+    if isinstance(x, int):
+        if abs(x) > 2 ** 53 - 1:
+            raise ValueError("integer beyond 2^53-1 (not I-JSON)")
+        return str(x)
+    if x != x or x in (float("inf"), float("-inf")):
+        raise ValueError("non-finite number")
+    if x == 0:
+        return "0"
+    sign = "-" if x < 0 else ""
+    r = repr(abs(x))
+    mant, _, exp = r.partition("e")
+    exp = int(exp) if exp else 0
+    if "." in mant:
+        ip, fp = mant.split(".")
+    else:
+        ip, fp = mant, ""
+    digits = (ip + fp).lstrip("0")
+    lead_zeros = len(ip + fp) - len((ip + fp).lstrip("0"))
+    n = len(ip) + exp - lead_zeros          # value = 0.d1d2...dk * 10^n
+    digits = digits.rstrip("0") or "0"
+    k = len(digits)
+    if k <= n <= 21:
+        out = digits + "0" * (n - k)
+    elif 0 < n <= 21:
+        out = digits[:n] + "." + digits[n:]
+    elif -6 < n <= 0:
+        out = "0." + "0" * (-n) + digits
+    else:
+        e = n - 1
+        es = ("+" if e >= 0 else "-") + str(abs(e))
+        out = (digits + "e" + es) if k == 1 else (digits[0] + "." + digits[1:] + "e" + es)
+    return sign + out
+
+
+def _jcs_str(s):
+    if any(0xD800 <= ord(c) <= 0xDFFF for c in s):
+        raise ValueError("lone surrogate")
+    return json.dumps(s, ensure_ascii=False)
+
+
+def canon_jcs_full(v):
+    """RFC 8785 serialization with full number and UTF-16 key-order rules. Raises ValueError when the value
+    cannot be serialized exactly (see the comment above)."""
+    if v is None or isinstance(v, bool):
+        return json.dumps(v)
+    if isinstance(v, (int, float)):
+        return _es_number(v)
+    if isinstance(v, str):
+        return _jcs_str(v)
+    if isinstance(v, list):
+        return "[" + ",".join(canon_jcs_full(x) for x in v) + "]"
+    if isinstance(v, dict):
+        keys = sorted(v, key=lambda k: k.encode("utf-16-be"))
+        return "{" + ",".join(_jcs_str(k) + ":" + canon_jcs_full(v[k]) for k in keys) + "}"
+    raise ValueError(f"value of unserializable type {type(v).__name__}")
+
+
+def _prev_jcs_hash(obj, exclude):
+    """SHA-256 over RFC 8785 JCS of obj minus the excluded top-level members; None when not exactly serializable."""
+    body = {k: v for k, v in obj.items() if k not in exclude}
+    try:
+        return sha256_hex(canon_jcs_full(body).encode("utf-8"))
+    except ValueError:
+        return None
+
+
+def _prev_jcs_why(obj, exclude):
+    try:
+        canon_jcs_full({k: v for k, v in obj.items() if k not in exclude})
+        return "unknown"
+    except ValueError as e:
+        return str(e)
+
+
+def check_l1_prev_jcs(recs, ad, res, ctx):
+    """sha256-prev-jcs (1.4.17-draft).
+
+    A record carries no hash of its own. Each record's link field holds the
+    SHA-256 of the RFC 8785 (JCS) serialization of the WHOLE previous record,
+    minus the adapter's integrity.exclude_fields; the first record's link is
+    null. Written for the Agent Audit Trail (draft-sharif-agent-audit-trail,
+    SS6.1: prev_hash(N) = hex(SHA-256(JCS(record(N-1) without "batch")))).
+
+    Because no record binds itself, the last record is bound by nothing in the
+    log: a closing record names the head of everything before it, and the
+    draft itself says its summary fields are protected only when the close is
+    signed or externally anchored. So VLC-L1-3 is established here only against
+    a head held independently of the log (--expect-head), taken as the hash of
+    the final delivered record computed the same way. The checker does not
+    verify the producer's own signatures under this mechanism.
+    """
+    integ = ad["integrity"]
+    pf = integ["prev_field"]
+    exclude = set(integ.get("exclude_fields") or [])
+    if ctx.expect_root:
+        raise UsageError("--expect-root is not defined under sha256-prev-jcs: the first record has no "
+                         "predecessor and its link is null; supply --expect-head")
+    if ctx.expect_prefix:
+        raise UsageError("--expect-prefix-head is not yet defined under sha256-prev-jcs")
+    tomb = integ.get("tombstone")
+    tombstoned = []
+    em = integ.get("end_marker")
+    body, end = list(recs), None
+    if em:
+        last = recs[-1]
+        w = em.get("where")
+        if last.cls == em.get("class") and (w is None or dig(last.obj, w["field"]) == w["equals"]):
+            end, body = last, list(recs[:-1])
+        else:
+            want = em.get("class") + (f" with {w['field']} = {w['equals']!r}" if w else "")
+            res.fail("VLC-L1-3", f"last record is not the declared end marker ({want}): truncation undetectable")
+    if not body:
+        res.fail("VLC-L1-1", "no records before the end marker")
+        return None
+    head = None
+    for k, r in enumerate(body + ([end] if end is not None else [])):
+        link = dig(r.obj, pf)
+        if k == 0:
+            if link is not None:
+                res.fail("VLC-L1-1", f"record {r.i}: the first record's {pf} must be null, got {str(link)[:20]!r}")
+                return None
+        elif not isinstance(link, str) or link != head:
+            res.fail("VLC-L1-1", f"record {r.i} does not link to its predecessor ({pf} is not the hash of the "
+                                 f"record before it): a record was edited, removed, inserted or reordered")
+            return None
+        if tomb and dig(r.obj, tomb["where"]["field"]) == tomb["where"]["equals"]:
+            carried = dig(r.obj, tomb["hash_field"])
+            if not (isinstance(carried, str) and len(carried) == 64 and all(c in "0123456789abcdef" for c in carried)):
+                res.fail("VLC-L1-1", f"record {r.i} is a tombstone without a well-formed {tomb['hash_field']} "
+                                     f"(64 lowercase hex): the chain cannot continue past it")
+                return None
+            tombstoned.append(r.i)
+            head = carried
+            continue
+        h = _prev_jcs_hash(r.obj, exclude)
+        if h is None:
+            res.fail("VLC-L1-1", f"record {r.i} carries no recomputable binding: {_prev_jcs_why(r.obj, exclude)}; "
+                                 f"a value RFC 8785 cannot serialize exactly is refused, not guessed")
+            return None
+        head = h
+    ctx.end_bound = False
+    if end is not None:
+        if ctx.expect_head and head == ctx.expect_head:
+            res.ok("VLC-L1-3", "the end marker names the head of every record before it, and the final "
+                               "record's hash equals the head supplied independently of the log")
+        elif not ctx.expect_head:
+            res.fail("VLC-L1-3", "not established: under sha256-prev-jcs no record binds itself, so the end "
+                                 "marker can be dropped with the records before it and a new one written that "
+                                 "links correctly; supply --expect-head (the hash of the final record, held "
+                                 "independently of the log, e.g. from an external anchor or a signed close)")
+    if ctx.expect_head and head != ctx.expect_head:
+        res.fail("VLC-L1-1", f"final head {head[:16]}... does not equal the independently supplied head "
+                             f"{ctx.expect_head[:16]}...: the log was truncated, extended or rewritten")
+        return None
+    tnote = ""
+    if tombstoned:
+        tnote = (f"; {len(tombstoned)} record(s) replaced by tombstones (record {', '.join(map(str, tombstoned))}): "
+                 f"the chain continues through each one's carried hash of the erased original, so the erased "
+                 f"content is not checked and the tombstone's own content is bound by nothing the checker "
+                 f"verifies (in an unsigned chain anyone who can write the log can tombstone any record)")
+    if ctx.expect_head:
+        res.ok("VLC-L1-1", "chain consistent AND its head equals the value supplied independently of the log" + tnote)
+    else:
+        res.ok("VLC-L1-1", "chain consistent from the null first link; a complete rewrite is detectable only "
+                           "against an independently held head (--expect-head)" + tnote)
+    _l1_declared(ad, res)
+    return head
+
+
 def check_l1(recs, ad, res, ctx):
     mech = ad["integrity"]["mechanism"]
     if mech == "none":
@@ -1045,6 +1226,8 @@ def check_l1(recs, ad, res, ctx):
             raise UsageError("--expect-prefix-head is for the hash-chain mechanisms; under merkle-tlog a root "
                              "held at an earlier tree size is --expect-root")
         return check_l1_merkle(recs, ad, res, ctx)
+    if mech == "sha256-prev-jcs":
+        return check_l1_prev_jcs(recs, ad, res, ctx)
 
     if mech in ("sha256-canonical-fields", "sha256-cbor-fields"):
         why = check_canonical_fields_adapter(recs, ad)
@@ -2565,7 +2748,8 @@ def mutate(lines, how, ad):
 # ===========================================================================
 MECHANISMS = ("none", "sha256-chain-prefix", "sha256-chain-canonical", "sha256-prev-raw",
               "sha256-prev-field", "sha256-canonical-fields", "merkle-tlog", "sha256-hex-join",
-              "sha256-chain-jcs-nested", "sha256-prev-join-raw", "sha256-cbor-fields")
+              "sha256-chain-jcs-nested", "sha256-prev-join-raw", "sha256-cbor-fields",
+              "sha256-prev-jcs")
 ROOT_KINDS = ("zero", "constant", "field_of_first_record")
 LOSS_MODES = ("none", "declaration", "ordinal", "windowed_declaration")
 PRODUCED_KINDS = ("field_of_end_marker", "max_ordinal", "sum_of_end_marker_fields", "field_of_any")
@@ -2709,6 +2893,25 @@ def validate_adapter(ad):
             need(isinstance(ct, dict) and isinstance(hfs, list) and set(ct) == set(hfs)
                  and all(t in CBOR_TYPES for t in ct.values()),
                  f"integrity.cbor_types must give exactly one of {CBOR_TYPES} for each of integrity.hash_fields")
+        if integ["mechanism"] == "sha256-prev-jcs":
+            need(isinstance(integ.get("prev_field"), str), "integrity.prev_field (a string) is required")
+            ex = integ.get("exclude_fields", [])
+            need(isinstance(ex, list) and all(isinstance(x, str) and x for x in ex),
+                 "integrity.exclude_fields must be a list of field names")
+            need((integ.get("root") or {}).get("kind", "zero") == "zero",
+                 "under sha256-prev-jcs the first record's link is null: declare no root, or root.kind zero")
+            need(integ.get("ordinal") is None, "integrity.ordinal is not yet defined under sha256-prev-jcs")
+            w = (integ.get("end_marker") or {}).get("where")
+            need(w is None or (isinstance(w, dict) and isinstance(w.get("field"), str) and "equals" in w
+                               and set(w) <= {"field", "equals"}),
+                 "integrity.end_marker.where must be {\"field\": <dotted path>, \"equals\": <value>}")
+            t = integ.get("tombstone")
+            need(t is None or (isinstance(t, dict) and isinstance(t.get("hash_field"), str)
+                               and isinstance(t.get("where"), dict) and isinstance(t["where"].get("field"), str)
+                               and "equals" in t["where"] and set(t) <= {"where", "hash_field", "note"}),
+                 "integrity.tombstone must be {\"where\": {\"field\", \"equals\"}, \"hash_field\": <name>}")
+            need((integ.get("end_marker") or {}).get("self_bound", False) is False,
+                 "under sha256-prev-jcs no record binds itself: declare end_marker.self_bound false")
         if integ["mechanism"] == "sha256-prev-join-raw":
             need(isinstance(integ.get("prev_field"), str), "integrity.prev_field (a string) is required")
             sf = integ.get("seal_fields")
