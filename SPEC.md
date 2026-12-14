@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Document | VLC-1 |
-| Version | 1.4.16-draft |
+| Version | 1.4.17-draft |
 | Date | 2026-09-12 |
 | Revision history | Annex F |
 | Status | Draft for public comment. Free to implement, free to cite, no licence required. |
@@ -344,6 +344,29 @@ checker, not a finding about the log.
   still not read from such a marker for VLC-L2-1, and who holds the key is
   VLC-L5's question. Without `signed_checkpoint`, 1.4.14-draft behaviour is
   unchanged: VLC-L1-3 is established only against `--expect-head`.
+
+- **`sha256-prev-jcs`** *(added in 1.4.17-draft; draft; written for the Agent
+  Audit Trail, draft-sharif-agent-audit-trail-12; adds no requirement)*: a
+  record carries no hash of its own. Each record's link field holds SHA-256 over
+  the RFC 8785 (JCS) serialization of the WHOLE previous record, less the
+  top-level members the adapter lists in `integrity.exclude_fields` (for AAT,
+  `batch`); the first record's link SHALL be null. Unlike the guarded subset
+  above, the checker serializes numbers as RFC 8785 section 3.2.2.3 requires
+  (ECMAScript shortest round-trip form) and orders keys by UTF-16 code units; an
+  integer beyond +/-(2^53-1), a non-finite number or a lone surrogate is not
+  I-JSON and SHALL be treated as carrying no recomputable binding. Because no
+  record binds itself, an end marker (`end_marker.where` names the field and
+  value that make the final record the close, for AAT `action_detail.event` =
+  `session_end`) is never self-bound: VLC-L1-3 is established only against a
+  head supplied independently of the log (`--expect-head`, the hash of the
+  final record computed the same way), and `--expect-root` and
+  `--expect-prefix-head` are refused. An optional `integrity.tombstone`
+  declares a record that replaces an erased one in place and carries the erased
+  record's hash in `hash_field`; the walk continues through that carried hash,
+  names each tombstone in the report, and states that neither the erased content
+  nor the tombstone's own content is checked. The checker does not verify the
+  producer's signatures, Merkle batch anchors or `session_hash` under this
+  mechanism. Cases: `examples/aat_prev_jcs_cases.py`.
 
 - **A head held at an earlier length** *(added in 1.4.12-draft, issue 37; draft;
   adds no requirement)*: VLC-L1-1 detects a rewrite only against a root or head
@@ -1015,6 +1038,7 @@ resolves to the newest; the version DOI below pins a particular text.
 | 1.4.14-draft | 2026-12-06 | pending | **No normative requirement changed; one mechanism added to the reference checker.** `sha256-cbor-fields` (SS4.1): a hash over a deterministic CBOR array of the adapter's declared fields in the declared order, each with a declared type (`uint`, `text`, `bytes-hex`), with the carried predecessor link checked as under `sha256-canonical-fields`. Written for tegmentum/secure-log, the first producer scored whose entries are hashed as CBOR rather than JSON or raw text; before it the only honest declaration for such a log was `none`. A value outside its declared type has no recomputable binding. The producer's signed checkpoint is read as an end marker that is not self-bound, so on the log alone VLC-L1-3 is not established and the scored capture is L0 (L1 against the signed head supplied with `--expect-head`); the checker does not verify the checkpoint signature, the Merkle root or the checkpoint chain under this mechanism, and `examples/third-party/secure-log-live/verify_seclog.py` does. Cases: `examples/cbor_fields_cases.py`. No existing adapter, mechanism or verdict changes. |
 | 1.4.15-draft | 2026-12-06 | pending | **No normative requirement changed; one opt-in adapter form added.** Under `sha256-cbor-fields`, an end marker that is not a chain link may be declared a `signed_checkpoint` (SS4.1): the checker rebuilds the signed message, verifies its Ed25519 signature under the adapter's key, and checks the stated range and Merkle root against the delivered entries. Decided by the maintainer the same day 1.4.14-draft was merged: a signed checkpoint is treated as the signed tree head is under `merkle-tlog`, not as the unsigned-to-the-checker export marker is under `sha256-prev-join-raw`. Effect on the one adapter that declares it: the secure-log sealed capture goes from L0 on the log alone (L1 against a supplied head) to **L1 on the log alone**; it still fails VLC-L2-1, because a count is read only from a marker the chain binds. A declared signed checkpoint that does not verify fails VLC-L1-3 even with `--expect-head`. Cases: `examples/third-party/secure-log-live/checkpoint_cases.py`. No other adapter, mechanism or verdict changes. |
 | 1.4.16-draft | 2026-12-06 | pending | **No normative requirement changed; one form added to a verifier option.** `--expect-prefix-head HEX#K` states the ENTRY NUMBER a head was held at, where `HEX@N` states a count of records. In review of the reverse-direction fixtures a contributor's entry number was passed as a length on a chain starting at entry 40 and the refusal was right and its reason wrong; 1.4.12-draft corrected the sentence, and this removes the subtraction. K is read from `integrity.ordinal.field`, or from the field named by `--entry-field` where the mechanism cannot bind one (`sha256-hex-join`). K locates a record and then stands for the length; a number the hash does not cover cannot produce a false match, because the head at the located record must equal a value the verifier brought, and the report states that such a number is not shown to be the entry's own (`anchors.prefix_head.located_by.hash_bound`). No adapter changes; no report without `#K` gains a key. `examples/prefix_entry_cases.py`, 19 cases over both contributed fixture sets. |
+| 1.4.17-draft | 2026-12-14 | pending | **No normative requirement changed; one mechanism added to the reference checker.** `sha256-prev-jcs` (SS4.1): each record's link is SHA-256 over the RFC 8785 serialization of the whole previous record, less declared top-level members; the first link is null. Written for the Agent Audit Trail (IETF draft-sharif-agent-audit-trail-12), the first format scored whose records carry only a link to their predecessor and no hash of their own. RFC 8785 numbers and key order are implemented in full for this mechanism (checked against the RFC's Appendix B number samples); out-of-I-JSON values have no recomputable binding. The close record is not self-bound, so on the log alone VLC-L1-3 is not established (L0); against an independently held head, L1. AAT declares no counted loss and no enumerated coverage, so its trails stop at L1. Optional `integrity.tombstone` follows the draft's erasure records and names them. Adds `adapters/aat-draft-sharif.json` and `examples/aat_prev_jcs_cases.py`; no third-party file is included. No existing adapter, mechanism or verdict changes. |
 
 The 1.1.1 entry is kept in the normative document rather than in a release note
 on purpose. `VLC-E-2` says an incomplete citation is worse than none; a

@@ -1524,6 +1524,13 @@ case "$R25" in
 esac
 python3 -I $CB/build_bip340_oddy_case.py $CB/vectors-aac-0b72069.json >/dev/null 2>&1 && git diff --quiet -- $CB/proposed_case_bip340_odd_y.json 2>/dev/null && ok "the committed proposed case is exactly what the builder writes" || bad "the builder no longer reproduces the committed proposed case"
 
+# 1.4.17-draft: sha256-prev-jcs (the Agent Audit Trail, draft-sharif-agent-audit-trail-12).
+# Synthetic first-party trails: honest (L0 alone, L1 against the close's hash), each kind of
+# break, the re-linked truncation only the held head catches, RFC 8785 numbers, I-JSON
+# refusal, tombstones, a malformed adapter. No third-party file is used.
+if python3 examples/aat_prev_jcs_cases.py > /dev/null 2>&1; then ok "sha256-prev-jcs: sixteen synthetic AAT cases come out as stated"
+else bad "sha256-prev-jcs: a synthetic case did not come out as stated (python3 examples/aat_prev_jcs_cases.py)"; fi
+
 hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi

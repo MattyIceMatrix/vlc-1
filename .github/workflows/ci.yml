@@ -194,6 +194,11 @@ jobs:
              && ! python3 $t/verify_tlog.py jsonl $m-scrubbed.jsonl $m/log.vkey > /dev/null; then
             echo "ok    metamorphic-log-live: log, proofs and full JSONL verify outside the checker and the library; scrubbed rejected"
           else echo "FAIL  metamorphic-log-live: verification outside the checker"; bad=1; fi
+          # The Agent Audit Trail under sha256-prev-jcs (1.4.17-draft): first-party synthetic
+          # trails, including RFC 8785 number text and tombstones.
+          if python3 examples/aat_prev_jcs_cases.py > /dev/null; then
+            echo "ok    aat-prev-jcs: sixteen synthetic cases come out as stated"
+          else echo "FAIL  aat-prev-jcs: python3 examples/aat_prev_jcs_cases.py"; bad=1; fi
           # tegmentum/secure-log (Rust, CBOR-hashed entries, signed checkpoints), captured
           # 2026-12-06 under sha256-cbor-fields (1.4.14-draft). The level assertions are in
           # selftest.sh; here, the checks that run outside the checker.
