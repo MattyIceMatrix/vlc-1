@@ -258,6 +258,26 @@ footer a{color:var(--on-dark);text-decoration-color:rgba(242,239,232,.3);text-un
 <li><b>Offline</b>Python 3, standard library only</li>
 </ul></div></div>
 
+<section id="recent"><div class="wrap">
+<div class="head"><div><span class="label">Recent work</span><h2>Checked from outside, <em>newest first.</em></h2></div>
+<p>What VLC-1 has been used for in the last two weeks, with a link to the evidence for each item.</p></div>
+<div class="prose">
+<p><b>14 December.</b> A third independent run of Laurent Lemonnier&rsquo;s authority interop case, posted by Justin Dobson (sebbi.pro) on the IETF SCITT list. It used a reader written from the case description, with Ed25519 verified from RFC&nbsp;8032 directly, so it shared no signature library with the first two runs. All 12 findings agreed. Three gaps were reported, and all three were accepted the same day:</p>
+<ul>
+<li>a reader accepted two hash forms;</li>
+<li>the time cutoff was never tested at its edge;</li>
+<li>a tamper control was caught by a hash, not by the signature check it was meant to prove.</li>
+</ul>
+<p>Two boundary cases and a negative case went back for the set.</p>
+<p><b>14 December.</b> <a href="https://github.com/MattyIceMatrix/vlc-1/tree/main/examples/first-party/octa-w1-witness">A first-party example of an L5-attested log</a>. A separate witness process records every request at a gateway&rsquo;s front door, and the gateway cannot write to it. The witness log grades structural L4 and attested L5. The gateway&rsquo;s own journal of the same run stops at L4, as a self-report must.</p>
+<p><b>13 December.</b> The IETF agent-protocols draft <a href="https://datatracker.ietf.org/doc/draft-garg-agentproto-authorization-freshness/">draft-garg-agentproto-authorization-freshness</a> credits this work in sections 6.1 and 6.2 and in its acknowledgements.</p>
+<p><b>13 December.</b> <a href="https://github.com/MattyIceMatrix/vlc-1/pull/61">An independent check of the controller-binding-v0 vectors</a> agreed 42/42, BIP-340 included. It also found one rule no vector pins, now a proposed case.</p>
+<p><b>12 December.</b> <a href="https://github.com/MattyIceMatrix/vlc-1/blob/main/AUTHORIZED-AT.md"><code>authorized_at</code></a>: was the action still authorized when it happened? Order comes from the chain, not the clock.</p>
+<p><b>8 December.</b> <a href="https://github.com/MattyIceMatrix/vlc-1/pull/57">The first code contribution from outside the project</a> was merged, from the operator of a public ledger graded here.</p>
+<p><b>6 December.</b> Two more outside log formats were graded: metamorphic-log (L1) and tegmentum/secure-log (L1 against its signed checkpoint). The second showed that entries after the last signed checkpoint can be dropped with every check still passing, now reported to its maintainers.</p>
+</div>
+</div></section>
+
 <section id="arithmetic"><div class="wrap">
 <div class="head"><div><span class="label">The arithmetic</span><h2>One identity that <em>has to close.</em></h2></div>
 <p>VLC-1 is an open specification and a conformance checker for the missing property: whether a reader holding the delivered log can establish that it is all of it. It runs on any audit log, offline, with no install step.</p></div>
