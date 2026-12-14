@@ -1530,6 +1530,8 @@ python3 -I $CB/build_bip340_oddy_case.py $CB/vectors-aac-0b72069.json >/dev/null
 # refusal, tombstones, a malformed adapter. No third-party file is used.
 if python3 examples/aat_prev_jcs_cases.py > /dev/null 2>&1; then ok "sha256-prev-jcs: sixteen synthetic AAT cases come out as stated"
 else bad "sha256-prev-jcs: a synthetic case did not come out as stated (python3 examples/aat_prev_jcs_cases.py)"; fi
+if python3 examples/rfc8785_appendix_b.py > /dev/null 2>&1; then ok "sha256-prev-jcs: all 26 RFC 8785 Appendix B number rows serialize as the RFC states"
+else bad "sha256-prev-jcs: an RFC 8785 Appendix B row differs (python3 examples/rfc8785_appendix_b.py)"; fi
 
 hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
