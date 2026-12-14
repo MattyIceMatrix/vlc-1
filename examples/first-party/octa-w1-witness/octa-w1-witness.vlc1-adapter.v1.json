@@ -1,0 +1,85 @@
+{
+  "name": "octa-w1-witness-vlc1-v1",
+  "producer": "OCTA W1 Witness, software form (octa-gateway/src/bin/octa-witness.rs; `octa-witness export`)",
+  "description": "Canonical-JSON SHA-256 chain of every request the W1 Witness passed to the OCTA gateway's front door, written by a separate process that is the gateway's only route, rooted in a digest of the witness configuration (which binds the gateway's defense configuration digest), with an in-chain COVERAGE record and a self-bound END marker added at export. Reconciled against the gateway's own security journal by `octa-witness reconcile`. Added 2026-12-14.",
+  "record_class_field": "class",
+  "marker_classes": [
+    "EPOCH_START",
+    "END"
+  ],
+  "non_event_classes": [
+    "EPOCH_START",
+    "END",
+    "DROP",
+    "COVERAGE",
+    "POLICY"
+  ],
+  "integrity": {
+    "mechanism": "sha256-chain-canonical",
+    "hash_field": "hash",
+    "primitive": "SHA-256",
+    "documented": true,
+    "primitive_documented": true,
+    "root": {
+      "kind": "field_of_first_record",
+      "field": "config_digest",
+      "transform": "sha256"
+    },
+    "end_marker": {
+      "class": "END",
+      "head_field": "head",
+      "self_bound": true
+    }
+  },
+  "loss": {
+    "mode": "declaration",
+    "declaration_class": "DROP",
+    "count_field": "lost",
+    "overflow_behaviour": "block",
+    "produced": {
+      "kind": "sum_of_end_marker_fields",
+      "fields": [
+        "records",
+        "lost_total"
+      ]
+    },
+    "interval_fields": [
+      "from_seq",
+      "to_seq"
+    ],
+    "event_ordinal_field": "seq"
+  },
+  "coverage": {
+    "mode": "enumerated",
+    "declaration_class": "COVERAGE",
+    "attached_field": "attached",
+    "unattached_field": "unattached_here",
+    "by_design_field": "excluded_by_design",
+    "basis_field": "basis",
+    "bidirectional_test": {
+      "exists": true,
+      "negative_control": true,
+      "ref": "octa-gateway/tests/w1_witness.rs witness_reconciles_the_security_journal_and_catches_substitution: every request sent through the witness is counted and must yield exactly one REQUEST record; connections the parser refuses (an oversized request line, a header without a colon) must yield none. Negative controls on the reconciliation the log exists for: a bypassing request, a suppressed gateway record, a foreign configuration and an edited witness log must each be caught. vlc/tools/mutate_w1_witness.py plants witness bugs; all must fail the test."
+    }
+  },
+  "policy": {
+    "mode": "chain_root",
+    "digest_field": "config_digest",
+    "replay": {
+      "deterministic": true,
+      "reference": "The witness's records are inputs, not decisions; what they imply is derived by `octa-witness reconcile`, which replays octa-core defense::Defense (a pure function of configuration, source, path, query, User-Agent, credential judgements, status and time) and refuses to run unless the witness configuration's defense digest equals the gateway journal's root config_digest."
+    },
+    "change_class": "POLICY",
+    "change_note": "The witness configuration is fixed for the life of a log file: each start writes a new file with a new root. No POLICY record is produced; the class is named so a reader knows where one would appear."
+  },
+  "independence": {
+    "mode": "external_proxy",
+    "audited_process_can_write_records": false,
+    "boundary_statement": "The audited process is the OCTA gateway's front-door defense; its own account is the security journal. The W1 Witness is a separate process (on a W1 appliance, a separate machine with receive-only storage) placed as the gateway's only route: it writes its record before passing the gateway's answer back, and refuses to pass back an answer it could not record. The gateway has no channel to the witness except its answers, so it cannot write, delete, reorder or suppress the witness's records, nor detach the witness without that showing. A gateway with full control of its own execution context can still: answer a request falsely (the witness records the status it was given, and a false answer that changes the defense's inputs shows as a divergence); act on traffic that reaches it by another route (it appears as claimed_not_witnessed, so it is detected but not described); and stop serving (the witness records status 0). The software form shares a host with the gateway in tests; that boundary is process separation only, and holds as stated only when the witness runs as a different user or machine and the network gives the gateway no other inbound route.",
+    "reconciliation": {
+      "bidirectional": true,
+      "scope_declared": true,
+      "ref": "`octa-witness reconcile <w1.jsonl> <security.jsonl>` reports claimed_not_witnessed and witnessed_not_claimed over (kind, source), and prints its scope with every exclusion (requests not through the witness, restored blocks, rate-limited valid keys, one-second clock boundaries, the unblocking actor). tests/w1_witness.rs: zero findings on an honest attack run; one witnessed_not_claimed for a suppressed record; two claimed_not_witnessed for a bypassing request."
+    }
+  }
+}

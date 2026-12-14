@@ -1,0 +1,75 @@
+{
+  "name": "octa-gateway-security-vlc1-v2",
+  "producer": "OCTA Gateway front-door security journal (GET /v1/security/journal)",
+  "description": "Canonical-JSON SHA-256 chain of the gateway's front-door defense state changes (suspect, block, would_block, certain, unblock, blocked_source_valid_key), rooted in a digest of the defense configuration, with an in-chain COVERAGE record, a DROP record when the in-memory cap is reached, and a self-bound END marker. v1 added 2026-12-14; v2 (same day) differs in two places: it claims the bidirectional coverage test, which now exists, and it states overflow_behaviour as drop_newest (the journal keeps its first 200000 records and counts later ones in a DROP record); v1 wrote 'declare', which is not a value VLC-1 defines, so v1 could not reach attested L2.",
+  "record_class_field": "class",
+  "marker_classes": [
+    "EPOCH_START",
+    "END"
+  ],
+  "non_event_classes": [
+    "EPOCH_START",
+    "END",
+    "DROP",
+    "COVERAGE",
+    "POLICY"
+  ],
+  "integrity": {
+    "mechanism": "sha256-chain-canonical",
+    "hash_field": "hash",
+    "primitive": "SHA-256",
+    "documented": true,
+    "primitive_documented": true,
+    "root": {
+      "kind": "field_of_first_record",
+      "field": "config_digest",
+      "transform": "sha256"
+    },
+    "end_marker": {
+      "class": "END",
+      "head_field": "head",
+      "self_bound": true
+    }
+  },
+  "loss": {
+    "mode": "declaration",
+    "declaration_class": "DROP",
+    "count_field": "lost",
+    "overflow_behaviour": "drop_newest",
+    "produced": {
+      "kind": "sum_of_end_marker_fields",
+      "fields": [
+        "records",
+        "lost_total"
+      ]
+    },
+    "interval_fields": [
+      "from_seq",
+      "to_seq"
+    ],
+    "event_ordinal_field": "seq"
+  },
+  "coverage": {
+    "mode": "enumerated",
+    "declaration_class": "COVERAGE",
+    "attached_field": "attached",
+    "unattached_field": "unattached_here",
+    "by_design_field": "excluded_by_design",
+    "basis_field": "basis",
+    "bidirectional_test": {
+      "exists": true,
+      "negative_control": true,
+      "ref": "octa-gateway/tests/security_coverage.rs security_journal_coverage_holds_in_both_directions: the COVERAGE record is read from a live gateway; the six state changes its basis names (suspect, block, would_block, certain, unblock, blocked_source_valid_key) are each caused over real sockets (enforce and shadow instances) and must add exactly their own records; every class in excluded_by_design is driven (unparseable and oversized requests; probe text and a honeytoken in request bodies; health, dashboard, operator reads, ordinary and below-threshold requests, repeat refusals) and must add none. Negative controls: a declaration naming a kind nothing delivers, one omitting a delivered kind, and an excluded path that delivers are each required to be caught by the same check. vlc/tools/mutate_security_coverage.py: 8 planted coverage bugs, all must fail the test."
+    }
+  },
+  "policy": {
+    "mode": "chain_root",
+    "digest_field": "config_digest",
+    "replay": {
+      "deterministic": true,
+      "reference": "octa-core defense::Defense is a pure function of the configuration, the request's source, path, query, User-Agent and credential, the response status and the time; octa-core/src/defense.rs unit tests pin its transitions."
+    },
+    "change_class": "POLICY",
+    "change_note": "The defense configuration is fixed for the life of an epoch: it is read once at start, and a change takes a restart, which opens a new epoch with a new config_digest root. No POLICY record is therefore ever produced; the class is named so a reader knows where one would appear."
+  }
+}
