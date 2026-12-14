@@ -3,8 +3,8 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22728393.svg)](https://doi.org/10.5281/zenodo.22728393)
 
 *Current version **1.4.17-draft**, packaged as `vlc-check` 1.1.0 on PyPI. The newest
-version with a DOI is 1.4.4-draft ([10.5281/zenodo.23067353](https://doi.org/10.5281/zenodo.23067353));
-1.4.5 to 1.4.17 are pending deposit. The badge is the concept DOI and always resolves to
+version with a DOI is 1.4.17-draft ([10.5281/zenodo.25205213](https://doi.org/10.5281/zenodo.25205213));
+1.4.5 to 1.4.16 were not deposited one by one, and the 1.4.17-draft archive carries their history. The badge is the concept DOI and always resolves to
 the newest deposited version; [`SPEC.md` Annex F](SPEC.md) is the revision history, with
 a version DOI for each deposited version.*
 
