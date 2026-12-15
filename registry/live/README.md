@@ -30,3 +30,10 @@ reason, a SHA-256 of the arguments and the GitHub run id. Never file contents, p
 registry. Both Workers run on one Cloudflare account, so the witness boundary is Worker isolation under one
 operator. The office starts in shadow mode: the journal shows what was asked and answered, not what the office
 then did. Not a certificate.
+
+**Site front door (added 15 Dec 2026).** The public VLC-1 site's API also goes through OCTA, with its own journal and
+witness at `/v1/journal/site/<day>.jsonl` and `/v1/witness/site/<day>.jsonl`. `.github/workflows/live-evidence-site.yml`
+anchors both the same way, as `live/<day>/site-journal.jsonl` and `site-witness.jsonl`, graded with
+`adapters/octa-edge-site.vlc1-adapter.v2.json` and `adapters/octa-witness-site.vlc1-adapter.v1.json`. Every line of
+`anchors.jsonl` also carries `export_sha256`, the SHA-256 of the file as committed. So a copy of a day that someone
+emails you can be checked against the anchor without reaching the witness.
