@@ -1,0 +1,85 @@
+{
+  "name": "octa-witness-site-vlc1-v1",
+  "producer": "OCTA site witness (Cloudflare Worker octa-witness, RPC entrypoint SiteWitness, Durable Object instance \"site\"; GET /v1/witness/site/<day>.jsonl)",
+  "description": "Canonical-JSON SHA-256 chain, one per UTC day, of every ask the vlc-1 Worker made of the OCTA front door through octa-witness and the answer octa-edge gave, rooted in a digest of the site-witness configuration, with an in-chain COVERAGE record and a self-bound END marker on export. The record is written before the answer is passed back; an answer it could not record is withheld. Records hold route, method, a size bucket, whether an admin key was presented, the answer and its journal seq; never IP addresses, emails, tokens, query strings or bodies. Added 2026-12-14.",
+  "record_class_field": "class",
+  "marker_classes": [
+    "EPOCH_START",
+    "END"
+  ],
+  "integrity": {
+    "mechanism": "sha256-chain-canonical",
+    "hash_field": "hash",
+    "primitive": "SHA-256",
+    "documented": true,
+    "primitive_documented": true,
+    "root": {
+      "kind": "field_of_first_record",
+      "field": "policy_digest",
+      "transform": "sha256"
+    },
+    "end_marker": {
+      "class": "END",
+      "head_field": "head",
+      "self_bound": true
+    }
+  },
+  "loss": {
+    "mode": "declaration",
+    "declaration_class": "DROP",
+    "count_field": "lost",
+    "overflow_behaviour": "block",
+    "produced": {
+      "kind": "sum_of_end_marker_fields",
+      "fields": [
+        "records",
+        "lost_total"
+      ]
+    },
+    "interval_fields": [
+      "from_seq",
+      "to_seq"
+    ],
+    "event_ordinal_field": "seq"
+  },
+  "coverage": {
+    "mode": "enumerated",
+    "declaration_class": "COVERAGE",
+    "attached_field": "attached",
+    "unattached_field": "unattached_here",
+    "by_design_field": "excluded_by_design",
+    "basis_field": "basis",
+    "bidirectional_test": {
+      "exists": true,
+      "negative_control": true,
+      "ref": "enterprise/cloudflare/test/site_witness.test.ts and site_witness_e2e.test.ts: every ask (allowed, refused, not facts, front door unreachable) must append exactly one REQUEST record; an answer that cannot be recorded is withheld; negative controls: an edited witness log is refused by the chain, and a decision made around the witness shows as claimed_not_witnessed."
+    }
+  },
+  "policy": {
+    "mode": "chain_root",
+    "digest_field": "policy_digest",
+    "change_class": "POLICY",
+    "change_note": "The site-witness configuration (enterprise/cloudflare/src/site_witness.ts SITE_WITNESS_CONFIG) is bound into each day's root; a deploy that changes it appends a POLICY record.",
+    "replay": {
+      "deterministic": true,
+      "reference": "The witness's records are asks and answers, not decisions; what each implies for the site journal is derived by enterprise/cloudflare/tools/reconcile_site.py the same way on every run."
+    }
+  },
+  "non_event_classes": [
+    "EPOCH_START",
+    "END",
+    "DROP",
+    "COVERAGE",
+    "POLICY"
+  ],
+  "independence": {
+    "mode": "external_proxy",
+    "audited_process_can_write_records": false,
+    "boundary_statement": "The audited process is octa-edge's site front door; its own account is its site journal. octa-witness is a separate Worker with its own Durable Object storage. octa-edge has no binding to the witness's storage and no channel to it except its answers, so it cannot write, delete, reorder or suppress the witness's records. octa-edge can still answer falsely (the answer is recorded as given and replayed against the policy) and decide on asks that reach it another way: the vlc-1 Worker keeps a direct binding to octa-edge, and asks over it show as claimed_not_witnessed. Both Workers run on the same Cloudflare account, so the boundary is Worker isolation under one operator; it does not hold against that account's owner or against Cloudflare.",
+    "reconciliation": {
+      "bidirectional": true,
+      "scope_declared": true,
+      "ref": "enterprise/cloudflare/tools/reconcile_site.py <site witness day> <site journal day> pairs every witnessed answer with its journal decision by decision_seq on (method, route, size, admin_key_present, allowed), reports claimed_not_witnessed and witnessed_not_claimed, and replays every decision against src/site-policy.json; enterprise/cloudflare/test/site_witness_e2e.test.ts asserts zero findings on an honest run and the signature of a suppressed, an altered and a bypassing decision."
+    }
+  }
+}
