@@ -275,6 +275,14 @@ def chain_root(recs, ad):
             return bytes.fromhex(str(v))
         except ValueError:
             raise LogError("chain root field is not hex")
+    if k == "canonical_first_record":
+        # 1.4.18-draft (EXT-038): the root is SHA-256 of the whole first record, canonical, without its own
+        # hash member -- every field of the root statement is bound, not one.
+        first = recs[0].obj
+        if not isinstance(first, dict):
+            return None
+        body = {kk: vv for kk, vv in first.items() if kk != ad["integrity"].get("hash_field")}
+        return hashlib.sha256(canon(body).encode()).digest()
     raise AdapterError(f"unknown integrity.root.kind {k!r}")
 
 
@@ -1245,7 +1253,7 @@ def check_l1(recs, ad, res, ctx):
                              f"supplied root {ctx.expect_root[:16]}...: the log was re-rooted or is a different log")
         return None
 
-    skip_first = ad["integrity"].get("root", {}).get("kind") == "field_of_first_record"
+    skip_first = ad["integrity"].get("root", {}).get("kind") in ("field_of_first_record", "canonical_first_record")
     body = recs[1:] if skip_first else recs
     # the first record's own hash must equal the root when the root is derived
     # from it -- otherwise the root is unpinned and L1 is vacuous
@@ -2217,7 +2225,7 @@ def check_l3(recs, ad, res):
         malformed.append(f"class {dc!r} is also {roles[dc]}: a coverage declaration is a "
                          f"record of its own, not another record relabelled")
     root = ad["integrity"].get("root", {})
-    if root.get("kind") == "field_of_first_record" and decls[0].i == 0:
+    if root.get("kind") in ("field_of_first_record", "canonical_first_record") and decls[0].i == 0:
         malformed.append("the chain root is derived from the coverage declaration's record: "
                          "a coverage declaration is a record of its own")
     cats = [cv.get(k) for k in ("attached_field", "unattached_field", "by_design_field")]
@@ -2340,7 +2348,9 @@ def check_l4(recs, ad, res):
         r = integ.get("root", {})
         v = dig(recs[0].obj, df)
         initial = v if isinstance(v, str) else None
-        if r.get("kind") != "field_of_first_record" or r.get("field") != df:
+        if not ((r.get("kind") == "field_of_first_record" and r.get("field") == df)
+                or (r.get("kind") == "canonical_first_record" and df in (recs[0].obj or {}))):
+            # canonical_first_record (1.4.18-draft): the digest is a member of the record the root is the hash of
             res.fail("VLC-L4-1", "policy digest does not root the binding")
         elif not (isinstance(v, str) and HEX64.match(v)):
             res.fail("VLC-L4-1", f"the root record's {df!r} is {v!r}, not a digest "
@@ -2750,7 +2760,7 @@ MECHANISMS = ("none", "sha256-chain-prefix", "sha256-chain-canonical", "sha256-p
               "sha256-prev-field", "sha256-canonical-fields", "merkle-tlog", "sha256-hex-join",
               "sha256-chain-jcs-nested", "sha256-prev-join-raw", "sha256-cbor-fields",
               "sha256-prev-jcs")
-ROOT_KINDS = ("zero", "constant", "field_of_first_record")
+ROOT_KINDS = ("zero", "constant", "field_of_first_record", "canonical_first_record")
 LOSS_MODES = ("none", "declaration", "ordinal", "windowed_declaration")
 PRODUCED_KINDS = ("field_of_end_marker", "max_ordinal", "sum_of_end_marker_fields", "field_of_any")
 COVERAGE_MODES = ("none", "non_enumerable", "enumerated")
@@ -2854,6 +2864,9 @@ def validate_adapter(ad):
             need(isinstance(v, str) and HEX64.match(v.lower()), "integrity.root.value must be 64 hex characters")
         if root.get("kind") == "field_of_first_record":
             need(isinstance(root.get("field"), str), "integrity.root.field (a string) is required")
+        if root.get("kind") == "canonical_first_record":
+            need(integ["mechanism"] == "sha256-chain-canonical",
+                 "integrity.root.kind canonical_first_record is defined for sha256-chain-canonical")
         if integ["mechanism"] in ("sha256-prev-field", "sha256-canonical-fields", "sha256-chain-jcs-nested",
                                   "sha256-cbor-fields"):
             need(isinstance(integ.get("prev_field"), str), "integrity.prev_field (a string) is required")

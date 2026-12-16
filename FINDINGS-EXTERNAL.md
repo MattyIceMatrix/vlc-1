@@ -1232,9 +1232,11 @@ his permission given on the thread. Four findings and one minor point; how each 
 1. **The first record is only partly bound.** Under root kind `field_of_first_record` with the OCTA adapters,
    the chain covers `policy_digest` alone. `day`, `started_at`, `producer` (and `class`) on line 0 can be edited
    and the log still passes on its own; the checker skips line 0 the same way. An anchored export hash catches
-   it. Closed in the checker in 1.4.18-draft: advisory VLC-ADV-1 under `--report-v2` names those fields.
-   Closed at the producer with a v2 OCTA chain whose root covers the whole first record (moore-labs, in
-   review); v1 days stay readable as they were.
+   it. Closed in the checker in 1.4.18-draft: advisory VLC-ADV-1 under `--report-v2` names those fields, and
+   a new root kind, `canonical_first_record`, roots a chain in the SHA-256 of the whole first record. The OCTA
+   edge and witness gain an opt-in v2 chain built that way (moore-labs, in review), graded with the new v2
+   adapters; editing any field of a v2 EPOCH_START fails VLC-L1-1 (`examples/octa-chain-v2/`). v1 days stay
+   readable as they were.
 2. **Silence is not anchored.** A day with no traffic left no anchor line, so it could not be told apart from
    a day whose logs were held back. The nightly anchor jobs now write a line for a day the witness reports
    as absent (HTTP 404 at a stated time). A signed empty day from the witness itself is to follow.

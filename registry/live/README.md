@@ -50,3 +50,10 @@ and changes nothing they wrote:
 - `live/<day>/heads.txt` lists every head and absence for the day, and `heads.txt.ots` is its OpenTimestamps
   proof, so the day's state is fixed in Bitcoin by a party other than Moore Labs. A fresh proof is pending until the
   calendars commit (a few hours); `ots upgrade heads.txt.ots` completes it and `ots verify heads.txt.ots` checks it.
+
+**v2 adapters (added 16 Dec 2026, EXT-038).** `octa-edge.vlc1-adapter.v2.json` and
+`octa-edge-witness.vlc1-adapter.v2.json` are for days whose EPOCH_START carries `chain: "octa-chain.v2"`: the
+chain root is the SHA-256 of that whole record (root kind `canonical_first_record`), so `day`, `producer` and
+`started_at` are bound too. The OCTA Workers write v2 only once switched on; until then every day is v1 and
+grades with the v1 adapters, exactly as before. Each adapter refuses the other version's days at L0, so a day
+graded with the wrong one fails loudly rather than passing.

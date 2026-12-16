@@ -1541,6 +1541,11 @@ case "$R26" in
   "report-v2: all hold, 6 of 6 mutants killed") ok "--report-v2: bytes show L4 where level_demonstrated says 5; VLC-ADV-1 names day, producer, started_at; 6 of 6 mutants killed" ;;
   *) bad "report-v2: $R26 (python3 examples/report-v2/cases.py)" ;;
 esac
+R26b=$(python3 -I examples/octa-chain-v2/cases.py 2>&1 | tail -1) || true
+case "$R26b" in
+  "octa-chain-v2: all hold, 4 of 4 mutants killed") ok "canonical_first_record: a v2 OCTA day grades L4 with no advisory; editing any EPOCH_START field fails L1; 4 of 4 mutants killed" ;;
+  *) bad "octa-chain-v2: $R26b (python3 examples/octa-chain-v2/cases.py)" ;;
+esac
 
 hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
