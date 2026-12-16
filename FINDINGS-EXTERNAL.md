@@ -1220,3 +1220,31 @@ an `entry` member, covered by `content_hash`, equal to the entry number
 records alone; the grade does not move. The operator also accepted the
 proposed schema name and field names. On the log alone the whole file is still
 re-derivable, as at L1.
+
+---
+
+## EXT-038 — the first record's other fields were unbound, and a report field said more than the bytes
+
+Reported by **Justin Dobson** (sebbi.pro) on 2026-12-16, grading the first live OCTA day (15 December 2026) with
+a reader of his own, written from the adapters and SPEC.md at 22c1404 and not from this checker. Credited with
+his permission given on the thread. Four findings and one minor point; how each is taken up:
+
+1. **The first record is only partly bound.** Under root kind `field_of_first_record` with the OCTA adapters,
+   the chain covers `policy_digest` alone. `day`, `started_at`, `producer` (and `class`) on line 0 can be edited
+   and the log still passes on its own; the checker skips line 0 the same way. An anchored export hash catches
+   it. Closed in the checker in 1.4.18-draft: advisory VLC-ADV-1 under `--report-v2` names those fields.
+   Closed at the producer with a v2 OCTA chain whose root covers the whole first record (moore-labs, in
+   review); v1 days stay readable as they were.
+2. **Silence is not anchored.** A day with no traffic left no anchor line, so it could not be told apart from
+   a day whose logs were held back. The nightly anchor jobs now write a line for a day the witness reports
+   as absent (HTTP 404 at a stated time). A signed empty day from the witness itself is to follow.
+3. **`level_demonstrated` said more than the bytes.** The live grades recorded `level_demonstrated: 5` with
+   0 of 16 attested requirements evidenced. VLC-V-4 already says L5 is not shown by bytes. The field is kept
+   for compatibility. `--report-v2` adds `level_shown_by_bytes` and a sentence in the report saying what
+   `level_demonstrated` is, and the live anchor jobs now grade with it.
+4. **One holder of every pen.** Edge, witness and anchor repository are one operator's. Justin timestamped
+   both 15 December heads into Bitcoin through the sebbi.pro notary; the nightly anchor job now also
+   requests OpenTimestamps proofs of each day's heads.
+
+Minor: the witness record of an unauthenticated (401) request carries an actor name that the request body
+claimed and nothing verified. New witness records mark it as claimed (moore-labs, in review).

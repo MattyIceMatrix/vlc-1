@@ -1534,6 +1534,15 @@ if python3 examples/rfc8785_appendix_b.py > /dev/null 2>&1; then ok "sha256-prev
 else bad "sha256-prev-jcs: an RFC 8785 Appendix B row differs (python3 examples/rfc8785_appendix_b.py)"; fi
 
 hr
+echo "26. REPORT-V2 -- the level the bytes show, and the fields a first-record root leaves unbound (EXT-038, 1.4.18-draft)"
+# Real input: the first live OCTA journal day, byte-identical to its public anchor. Opt-in form; no level moves.
+R26=$(python3 -I examples/report-v2/cases.py 2>&1 | tail -1) || true
+case "$R26" in
+  "report-v2: all hold, 6 of 6 mutants killed") ok "--report-v2: bytes show L4 where level_demonstrated says 5; VLC-ADV-1 names day, producer, started_at; 6 of 6 mutants killed" ;;
+  *) bad "report-v2: $R26 (python3 examples/report-v2/cases.py)" ;;
+esac
+
+hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
 exit $FAIL

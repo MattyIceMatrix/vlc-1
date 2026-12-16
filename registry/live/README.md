@@ -37,3 +37,16 @@ anchors both the same way, as `live/<day>/site-journal.jsonl` and `site-witness.
 `adapters/octa-edge-site.vlc1-adapter.v2.json` and `adapters/octa-witness-site.vlc1-adapter.v1.json`. Every line of
 `anchors.jsonl` also carries `export_sha256`, the SHA-256 of the file as committed. So a copy of a day that someone
 emails you can be checked against the anchor without reaching the witness.
+
+**Silence, bytes level and a second pen (added 16 Dec 2026, EXT-038).** Prompted by Justin Dobson (sebbi.pro), who
+graded the first live day independently. `.github/workflows/live-evidence-extras.yml` runs after both anchor jobs
+and changes nothing they wrote:
+- A log the witness answers 404 for, and that is not anchored, gets a line in `absent.jsonl` saying so and when. That
+  is the operator's own record of a quiet day, not a signed statement from the witness; a signed empty day is to follow.
+- Each anchored log gets `<log>.grade.v2.json`, the checker's `--report-v2` form. `level_shown_by_bytes` is what the
+  file shows (L4 on these logs); `level_demonstrated` in `<log>.grade.json` is kept for compatibility and carries
+  the attested level, which no file can show. Advisory VLC-ADV-1 names the first-record fields the v1 chain root
+  leaves unbound (`day`, `producer`, `started_at`): on v1 days those are protected by `export_sha256` alone.
+- `live/<day>/heads.txt` lists every head and absence for the day, and `heads.txt.ots` is its OpenTimestamps
+  proof, so the day's state is fixed in Bitcoin by a party other than Moore Labs. A fresh proof is pending until the
+  calendars commit (a few hours); `ots upgrade heads.txt.ots` completes it and `ots verify heads.txt.ots` checks it.

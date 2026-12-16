@@ -39,7 +39,7 @@ Exit codes (EXT-023):
 """
 import argparse, hashlib, json, os, re, shutil, sys, tempfile
 
-VERSION = "VLC-1 1.4.17-draft"
+VERSION = "VLC-1 1.4.18-draft"
 
 PASS, FAIL, NA = "PASS", "FAIL", "n/a"
 
@@ -3135,8 +3135,55 @@ def _check(log_path, ad, adapter_sha256, expect_root=None, expect_head=None, mut
     }
 
 
+def add_report_v2(rep, ad, log_path):
+    """1.4.18-draft, opt-in (--report-v2 / check(report_v2=True)): the same report plus three keys.
+
+    level_shown_by_bytes   the structural level, the most the delivered bytes establish (VLC-V-4: L5 is
+                           never shown by bytes alone). Reported because level_demonstrated, kept for
+                           compatibility, carries the attested level and reads as more than it is.
+    level_demonstrated_is  states what level_demonstrated means, in the report itself.
+    advisories             findings that move no level. VLC-ADV-1: under root kind
+                           field_of_first_record, only the named field of the first record feeds the
+                           chain; every other field of that record is under no hash and can be edited
+                           without any L1 failure on the log alone (an anchored export hash still
+                           catches it). Reported by Justin Dobson, 16 Dec 2026 (EXT-038).
+    Without the option the report is byte-identical to 1.4.17-draft's, apart from "spec".
+    """
+    out = dict(rep)
+    out["level_shown_by_bytes"] = rep.get("structural_level")
+    out["level_demonstrated_is"] = ("the attested level, kept for compatibility: it rests on "
+                                    f"{rep.get('attested_requirements_with_evidence', 0)} of "
+                                    f"{rep.get('attested_requirements_total', 0)} attested requirements "
+                                    "with cited evidence, and is not shown by the bytes")
+    adv = []
+    integ = ad.get("integrity", {}) if isinstance(ad, dict) else {}
+    root = integ.get("root", {}) or {}
+    if root.get("kind") == "field_of_first_record":
+        first = None
+        try:
+            with open(log_path, encoding="utf-8") as fh:
+                for line in fh:
+                    if line.strip():
+                        first = json.loads(line)
+                        break
+        except (OSError, ValueError):
+            first = None
+        if isinstance(first, dict):
+            hf = integ.get("hash_field")
+            top = str(root.get("field", "")).split(".")[0]
+            unbound = sorted(k for k in first if k not in (hf, top))
+            if unbound:
+                adv.append({"id": "VLC-ADV-1",
+                            "note": f"the chain root is derived from {root.get('field')!r} of the first record "
+                                    f"only; its other fields ({', '.join(unbound)}) are under no hash and can be "
+                                    "changed without any L1 failure on the log alone. An export hash held "
+                                    "independently (an anchor) still detects the change."})
+    out["advisories"] = adv
+    return out
+
+
 def check(log_path, adapter_path, expect_root=None, expect_head=None, operator_key=None,
-          expect_prefix_head=None, entry_field=None):
+          expect_prefix_head=None, entry_field=None, report_v2=False):
     """Score one JSONL log against one adapter and return the report.
 
     The return value is exactly the object `conformance.py --json` prints:
@@ -3163,8 +3210,9 @@ def check(log_path, adapter_path, expect_root=None, expect_head=None, operator_k
     be shown to be the producer's, and VLC-L2-3 fails saying so.
     """
     ad, digest = load_adapter(adapter_path)
-    return _check(log_path, ad, digest, expect_root, expect_head, operator_key=operator_key,
-                  expect_prefix_head=expect_prefix_head, entry_field=entry_field)
+    rep = _check(log_path, ad, digest, expect_root, expect_head, operator_key=operator_key,
+                 expect_prefix_head=expect_prefix_head, entry_field=entry_field)
+    return add_report_v2(rep, ad, log_path) if report_v2 else rep
 
 
 def render_text(rep, ad):
@@ -3246,6 +3294,8 @@ def main(argv=None):
                     "verify the key-statement hop under it (1.4.7-draft)")
     ap.add_argument("--mutate", help="apply an Annex A mutation before checking")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--report-v2", action="store_true",
+                    help="1.4.18-draft: add level_shown_by_bytes, level_demonstrated_is and advisories")
     a = ap.parse_args(argv)
 
     try:
@@ -3253,6 +3303,8 @@ def main(argv=None):
         rep = _check(a.log, ad, digest, a.expect_root, a.expect_head, a.mutate,
                      operator_key=a.operator_key, expect_prefix_head=a.expect_prefix_head,
                      entry_field=a.entry_field)
+        if a.report_v2:
+            rep = add_report_v2(rep, ad, a.log)
     except (AdapterError, UsageError) as e:
         kind = "adapter" if isinstance(e, AdapterError) else "usage"
         print(f"conformance.py: {kind} error: {e}", file=sys.stderr)

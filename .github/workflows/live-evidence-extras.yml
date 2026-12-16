@@ -1,0 +1,139 @@
+# Live evidence extras (added 2026-12-16, EXT-038; Justin Dobson's findings on the first live day).
+# Runs after live-evidence.yml and live-evidence-site.yml and changes nothing they wrote. For one UTC day:
+#   1. Silence: a log the witness answers 404 for, and that is not anchored, gets a line in absent.jsonl
+#      saying so and when. A quiet day is then a recorded claim, not a missing file.
+#   2. Bytes level: each anchored log gets <log>.grade.v2.json, the checker's --report-v2 form
+#      (level_shown_by_bytes, level_demonstrated_is, advisories). The existing <log>.grade.json is untouched.
+#   3. Second pen: live/<day>/heads.txt lists each anchored head and each recorded absence, and
+#      heads.txt.ots is its OpenTimestamps proof (pending until the calendars commit to Bitcoin;
+#      `ots upgrade` completes it, `ots verify` checks it). A failed stamp is reported, not fatal.
+# Blast radius: a GitHub-hosted runner; writes only to this repo's live-anchors branch. A repeat run is a no-op.
+name: live-evidence-extras
+on:
+  schedule:
+    - cron: "15 1 * * *"
+    - cron: "15 4 * * *"
+    - cron: "15 7 * * *"
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "UTC day (YYYY-MM-DD); empty = yesterday"
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: live-evidence   # shared with both anchor workflows, so only one pushes live-anchors at a time
+  cancel-in-progress: false
+jobs:
+  extras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WITNESS: ${{ vars.OCTA_WITNESS_URL || 'https://octa-witness.moorematthew131.workers.dev' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: OpenTimestamps client (pinned)
+        run: python -m pip install --disable-pip-version-check -q opentimestamps-client==0.7.2
+      - name: Day and live-anchors checkout
+        id: day
+        shell: bash
+        env:
+          DAY_IN: ${{ inputs.day }}
+        run: |
+          set -euo pipefail
+          day="${DAY_IN:-$(date -u -d yesterday +%F)}"
+          [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "bad day: $day"; exit 1; }
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+          git init -q anchors && cd anchors
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin live-anchors
+          git checkout -q -b live-anchors FETCH_HEAD
+      - name: Silence, v2 grades, heads
+        shell: bash
+        env:
+          DAY: ${{ steps.day.outputs.day }}
+        run: |
+          set -euo pipefail
+          cd anchors
+          mkdir -p "live/$DAY"
+          A=../main/registry/live/adapters
+          declare -A AD=( [journal]=octa-edge.vlc1-adapter.v1.json [witness]=octa-edge-witness.vlc1-adapter.v1.json
+                          [site-journal]=octa-edge-site.vlc1-adapter.v2.json [site-witness]=octa-witness-site.vlc1-adapter.v1.json )
+          declare -A URL=( [journal]=v1/journal [witness]=v1/witness [site-journal]=v1/journal/site [site-witness]=v1/witness/site )
+          for k in journal witness site-journal site-witness; do
+            f="live/$DAY/$k.jsonl"
+            if [ -f "$f" ]; then
+              if [ ! -f "live/$DAY/$k.grade.v2.json" ]; then
+                python -I ../main/conformance.py --log "$f" --adapter "$A/${AD[$k]}" --json --report-v2 > "live/$DAY/$k.grade.v2.json" || true
+                python -c "import json,sys; json.load(open(sys.argv[1]))" "live/$DAY/$k.grade.v2.json" || { echo "::error::$k v2 grade is not JSON"; exit 1; }
+                echo "$k: v2 grade written"
+              fi
+              continue
+            fi
+            if [ -f absent.jsonl ] && python - "$DAY" "$k" <<'PY'
+          import json, sys
+          day, k = sys.argv[1:]
+          sys.exit(0 if any((r.get("day"), r.get("log")) == (day, k) for r in map(json.loads, filter(str.strip, open("absent.jsonl")))) else 1)
+          PY
+            then echo "$k: absence already recorded"; continue; fi
+            code=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' "$WITNESS/${URL[$k]}/$DAY.jsonl")
+            echo "$k: not anchored; witness answers HTTP $code"
+            if [ "$code" = 404 ]; then
+              python - "$DAY" "$k" "$WITNESS/${URL[$k]}/$DAY.jsonl" <<'PY' >> absent.jsonl
+          import json, sys, time
+          day, k, url = sys.argv[1:]
+          print(json.dumps({"day": day, "log": k, "witness_http": 404, "checked_at": int(time.time()), "url": url,
+                            "meaning": "the witness reported no such day at checked_at; not signed by the witness"},
+                           sort_keys=True))
+          PY
+            elif [ "$code" = 200 ]; then
+              echo "::warning::$k for $DAY exists at the witness but is not anchored yet; the anchor workflow will take it"
+            else
+              echo "::error::$k: witness answered HTTP $code"; exit 1
+            fi
+          done
+          if [ ! -f "live/$DAY/heads.txt" ]; then
+            python - "$DAY" <<'PY' > "live/$DAY/heads.txt.new"
+          import json, os, sys
+          day = sys.argv[1]
+          rows = []
+          for r in map(json.loads, filter(str.strip, open("anchors.jsonl"))):
+              if r.get("day") == day:
+                  rows.append(f"{r['log']} head {r['head']} export_sha256 {r['export_sha256']}")
+          if os.path.exists("absent.jsonl"):
+              for r in map(json.loads, filter(str.strip, open("absent.jsonl"))):
+                  if r.get("day") == day:
+                      rows.append(f"{r['log']} absent witness_http {r['witness_http']} checked_at {r['checked_at']}")
+          if len(rows) < 4:
+              sys.exit(0)   # some log is neither anchored nor recorded absent yet; a later run writes the heads
+          print(f"vlc-1 live heads {day}")
+          print("\n".join(sorted(rows)))
+          PY
+            if [ "$(wc -l < "live/$DAY/heads.txt.new")" -gt 1 ]; then
+              mv "live/$DAY/heads.txt.new" "live/$DAY/heads.txt"
+              if timeout 120 ots stamp "live/$DAY/heads.txt"; then echo "heads stamped"
+              else echo "::warning::OpenTimestamps stamp failed; heads.txt committed without a proof"; fi
+            else rm -f "live/$DAY/heads.txt.new"; fi
+          fi
+      - name: Commit to live-anchors
+        shell: bash
+        env:
+          DAY: ${{ steps.day.outputs.day }}
+        run: |
+          set -euo pipefail
+          cd anchors
+          git add -- "live/$DAY"
+          [ ! -f absent.jsonl ] || git add -- absent.jsonl
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git -c user.name="vlc-1 live evidence" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Live evidence extras for $DAY (silence, v2 grades, timestamped heads)"
+          for i in 1 2 3; do
+            git push -q origin live-anchors && exit 0
+            echo "push rejected; rebasing onto the new live-anchors (attempt $i)"
+            git pull -q --rebase origin live-anchors
+          done
+          echo "::error::could not push live-anchors"; exit 1
