@@ -1,0 +1,48 @@
+# A second pen for the anchors: mirror the evidence branches to a repository
+# on another forge, so "the operator rewrote GitHub history" is checkable
+# against a copy GitHub does not hold.
+#
+# Inert until two repository secrets exist:
+#   MIRROR_GIT_URL    e.g. https://gitlab.com/<user>/vlc-1-anchors-mirror.git
+#   MIRROR_GIT_TOKEN  a token for that repository with write access
+# Without them the job exits 0 with a notice and changes nothing.
+# See registry/live/SECOND-PEN.md for the 5-minute setup.
+#
+# Safety: pushes are plain (never forced); a diverged mirror FAILS LOUD,
+# because divergence is exactly the signal this mirror exists to catch.
+name: mirror-anchors
+on:
+  schedule:
+    - cron: "41 2,8 * * *"   # after the 01:15/07:15 UTC extras runs
+  workflow_dispatch: {}
+concurrency:
+  group: mirror-anchors
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mirror live-anchors and main
+        env:
+          MIRROR_GIT_URL: ${{ secrets.MIRROR_GIT_URL }}
+          MIRROR_GIT_TOKEN: ${{ secrets.MIRROR_GIT_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MIRROR_GIT_URL:-}" ] || [ -z "${MIRROR_GIT_TOKEN:-}" ]; then
+            echo "::notice::mirror-anchors: MIRROR_GIT_URL / MIRROR_GIT_TOKEN not set; nothing to do (see registry/live/SECOND-PEN.md)"
+            exit 0
+          fi
+          workdir="$(mktemp -d)"
+          trap 'rm -rf "$workdir"' EXIT
+          git clone --bare --branch live-anchors --single-branch \
+            "https://github.com/${GITHUB_REPOSITORY}.git" "$workdir/src"
+          cd "$workdir/src"
+          git fetch origin main:refs/heads/main
+          authed="${MIRROR_GIT_URL/https:\/\//https://oauth2:${MIRROR_GIT_TOKEN}@}"
+          # Plain pushes only. If the mirror has diverged, this fails, and that
+          # failure is the finding: somebody rewrote one side's history.
+          git push "$authed" refs/heads/live-anchors:refs/heads/live-anchors
+          git push "$authed" refs/heads/main:refs/heads/main
+          echo "::notice::mirror-anchors: live-anchors and main mirrored"
