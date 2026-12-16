@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OCTA — live evidence status</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 980px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+  h1 { font-size: 1.5rem; } code, pre { font-family: ui-monospace, monospace; }
+  .ok { color: #0a7a2f; } .fail { color: #b00020; } .muted { color: #666; font-size: .9rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { border: 1px solid #ddd; padding: .4rem .55rem; text-align: left; vertical-align: top; }
+  th { background: #f6f6f6; }
+  pre { background: #f6f6f6; padding: 1rem; overflow-x: auto; font-size: 12px; }
+  button { font-size: .9rem; padding: .25rem .7rem; cursor: pointer; }
+  .legend li { margin: .15rem 0; }
+</style>
+</head>
+<body>
+<h1>OCTA <span class="muted">— live evidence status</span></h1>
+<p>Every day of the <a href="https://github.com/MattyIceMatrix/moore-labs">OCTA</a> gateway's four logs
+(office journal and witness, site journal and witness), as independently checkable right now. Nothing on
+this page is taken from a database of claims: every cell is fetched live, in your browser, from the
+<a href="https://octa-witness.moorematthew131.workers.dev/v1/witness/days">public witness</a> and the
+<a href="https://github.com/MattyIceMatrix/vlc-1/tree/live-anchors">public anchors branch</a>, and the
+witness's signed day statements are verified here with WebCrypto against the key the witness serves.</p>
+<ul class="legend muted">
+  <li><b>live</b>: the witness serves the day now (head shown, first 12 hex).</li>
+  <li><b>anchored S/A</b>: the nightly job exported the day, graded it (structural / attested level) and
+      committed its hash to the public anchors branch.</li>
+  <li><b>absent, recorded</b>: the witness answered &ldquo;no such day&rdquo; and that answer is itself a
+      committed record (and, once the day's statement exists, a witness-signed claim).</li>
+  <li><b>bytes</b>: <code>level_shown_by_bytes</code> from the checker's <code>--report-v2</code> grade —
+      the most the delivered bytes establish, as distinct from what is attested.</li>
+  <li><b>⏱</b>: the day's heads carry an OpenTimestamps proof (Bitcoin-anchored once the calendars commit).</li>
+</ul>
+<p id="status" class="muted">Loading…</p>
+<div id="table"></div>
+<h2 style="font-size:1.1rem">The witness's signed statement</h2>
+<p class="muted">The witness holds an Ed25519 key generated inside its own storage. Ask it for any day and
+it signs what it serves for that day — including that a log is absent, so a quiet day is a first-party
+claim, not a missing file. Key custody honesty: the operator's cloud account could extract the key, so
+this proves the statement came through the deployed witness, not operator-independence; for that, see the
+OpenTimestamps proofs and the outside copies.</p>
+<p>
+  <label>Day: <input id="stDay" size="12" placeholder="YYYY-MM-DD"></label>
+  <button id="stBtn">Fetch and verify</button>
+  <span id="stKey" class="muted"></span>
+</p>
+<pre id="stOut" hidden></pre>
+<p class="muted">Independent re-checks, from the repo: grade any exported day in the
+<a href="checker.html">live checker</a> (adapters <code>octa-edge*</code>), or run
+<code>conformance.py</code> and <code>tools/verify_witness_statement.py</code> yourself.
+Context: <a href="https://github.com/MattyIceMatrix/vlc-1/blob/main/FINDINGS-EXTERNAL.md">EXT-038</a>,
+the external findings this page exists because of.</p>
+<script>
+(async () => {
+  const W = "https://octa-witness.moorematthew131.workers.dev";
+  const RAW = "https://raw.githubusercontent.com/MattyIceMatrix/vlc-1/live-anchors";
+  const KINDS = ["journal", "witness", "site-journal", "site-witness"];
+  const PATHS = { "journal": "/v1/journal/days", "witness": "/v1/witness/days",
+                  "site-journal": "/v1/journal/site/days", "site-witness": "/v1/witness/site/days" };
+  const status = document.getElementById("status");
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const jget = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url + " -> " + r.status); return r.json(); };
+  const lines = (t) => t.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
+  try {
+    const live = {};
+    for (const k of KINDS) {
+      try { live[k] = await jget(W + PATHS[k]); } catch { live[k] = null; }
+    }
+    let anchors = [], absent = [];
+    try { anchors = lines(await (await fetch(`${RAW}/anchors.jsonl`)).text()); } catch { /* branch unreadable */ }
+    try { const r = await fetch(`${RAW}/absent.jsonl`); if (r.ok) absent = lines(await r.text()); } catch { /* none yet */ }
+    const days = new Set();
+    for (const k of KINDS) for (const r of live[k] ?? []) days.add(r.day);
+    for (const r of anchors) days.add(r.day);
+    for (const r of absent) days.add(r.day);
+    const sorted = [...days].sort().reverse().slice(0, 14);
+    const bytesLevel = async (day, k) => {
+      try { const g = await jget(`${RAW}/live/${day}/${k}.grade.v2.json`); return g.level_shown_by_bytes; }
+      catch { return null; }
+    };
+    let html = "<table><tr><th>day (UTC)</th>" + KINDS.map((k) => `<th>${k}</th>`).join("") + "<th>⏱</th></tr>";
+    for (const day of sorted) {
+      html += `<tr><td><code>${esc(day)}</code></td>`;
+      for (const k of KINDS) {
+        const l = (live[k] ?? []).find((r) => r.day === day);
+        const a = anchors.find((r) => r.day === day && r.log === k);
+        const ab = absent.find((r) => r.day === day && r.log === k);
+        let cell = "";
+        if (l) cell += `live <code>${esc(l.head.slice(0, 12))}</code> · ${l.events} events<br>`;
+        if (a) {
+          const b = await bytesLevel(day, k);
+          cell += `<span class="ok">anchored S${esc(a.structural)}/A${esc(a.attested)}</span>` +
+                  (b !== null ? ` · bytes L${esc(b)}` : "");
+        } else if (ab) {
+          cell += `<span class="muted">absent, recorded ${esc(new Date(ab.checked_at * 1000).toISOString().slice(0, 16))}Z</span>`;
+        } else if (l) {
+          cell += `<span class="muted">not yet anchored (nightly)</span>`;
+        } else {
+          cell += `<span class="muted">—</span>`;
+        }
+        html += `<td>${cell}</td>`;
+      }
+      let ots = "—";
+      try {
+        const r = await fetch(`${RAW}/live/${day}/heads.txt.ots`, { method: "HEAD" });
+        if (r.ok) ots = `<a href="${RAW}/live/${day}/heads.txt.ots">✓</a>`;
+      } catch { /* leave dash */ }
+      html += `<td>${ots}</td></tr>`;
+    }
+    html += "</table>";
+    document.getElementById("table").innerHTML = html;
+    status.textContent = `Fetched live just now: ${sorted.length} day(s) shown (newest first, capped at 14).` +
+      (anchors.length === 0 ? " Anchors branch unreachable from this browser." : "");
+  } catch (e) {
+    status.innerHTML = `<span class="fail">Could not load: ${esc(e.message)}</span>`;
+  }
+
+  // ---- signed day statement: fetch, canonicalise, verify with WebCrypto Ed25519 ----
+  const asciiJson = (s) => JSON.stringify(s).replace(/[\u007f-￿]/g,
+    (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+  const canon = (o) => {
+    if (typeof o === "string") return asciiJson(o);
+    if (o === null || typeof o !== "object") return JSON.stringify(o);
+    if (Array.isArray(o)) return "[" + o.map(canon).join(",") + "]";
+    return "{" + Object.keys(o).sort().map((k) => asciiJson(k) + ":" + canon(o[k])).join(",") + "}";
+  };
+  const b64b = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  document.getElementById("stDay").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("stBtn").onclick = async () => {
+    const out = document.getElementById("stOut");
+    out.hidden = false;
+    out.textContent = "Fetching…";
+    try {
+      const day = document.getElementById("stDay").value.trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error("day must be YYYY-MM-DD");
+      const st = await jget(`${W}/v1/witness/statement/${day}`);
+      const pk = await jget(`${W}/v1/witness/pubkey`);
+      document.getElementById("stKey").textContent = `key id ${pk.key_id.slice(0, 16)}… (served by the witness — pin it independently)`;
+      let verdict = "signature NOT CHECKED (this browser lacks WebCrypto Ed25519)";
+      try {
+        const key = await crypto.subtle.importKey("spki", b64b(pk.spki_b64), "Ed25519", false, ["verify"]);
+        const good = await crypto.subtle.verify("Ed25519", key, b64b(st.signature_b64),
+          new TextEncoder().encode(canon(st.statement)));
+        verdict = good ? "signature VERIFIES over the canonical statement bytes"
+                       : "signature DOES NOT VERIFY — do not trust this statement";
+      } catch { /* keep the not-checked verdict */ }
+      out.textContent = verdict + "\n\n" + JSON.stringify(st.statement, null, 1);
+      out.className = verdict.startsWith("signature VERIFIES") ? "ok" : (verdict.includes("NOT VERIFY") ? "fail" : "");
+    } catch (e) {
+      out.textContent = "Unavailable: " + e.message +
+        "\n(The statement endpoint ships with the witness-signer release; if it just merged, redeploy may be in flight.)";
+      out.className = "";
+    }
+  };
+})();
+</script>
+</body>
+</html>
