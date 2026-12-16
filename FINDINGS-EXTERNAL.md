@@ -1234,9 +1234,10 @@ his permission given on the thread. Four findings and one minor point; how each 
    and the log still passes on its own; the checker skips line 0 the same way. An anchored export hash catches
    it. Closed in the checker in 1.4.18-draft: advisory VLC-ADV-1 under `--report-v2` names those fields, and
    a new root kind, `canonical_first_record`, roots a chain in the SHA-256 of the whole first record. The OCTA
-   edge and witness gain an opt-in v2 chain built that way (moore-labs, in review), graded with the new v2
+   edge and witness gain an opt-in v2 chain built that way (moore-labs, merged 16 Dec), graded with the new v2
    adapters; editing any field of a v2 EPOCH_START fails VLC-L1-1 (`examples/octa-chain-v2/`). v1 days stay
-   readable as they were.
+   readable as they were. Merged and switched on the same day: 17 December is the first v2 day, office and
+   site logs both.
 2. **Silence is not anchored.** A day with no traffic left no anchor line, so it could not be told apart from
    a day whose logs were held back. The nightly anchor jobs now write a line for a day the witness reports
    as absent (HTTP 404 at a stated time). A signed empty day from the witness itself is to follow.
@@ -1249,4 +1250,7 @@ his permission given on the thread. Four findings and one minor point; how each 
    requests OpenTimestamps proofs of each day's heads.
 
 Minor: the witness record of an unauthenticated (401) request carries an actor name that the request body
-claimed and nothing verified. New witness records mark it as claimed (moore-labs, in review).
+claimed and nothing verified. New witness records mark it as claimed (`actor_basis`; moore-labs, merged 16 Dec). The same day the witness also
+gained its own Ed25519 pen, generated inside its own storage: `GET /v1/witness/statement/<day>` signs what it
+serves for any day, absence included, so a quiet day is the witness's first-party claim
+(`tools/verify_witness_statement.py` re-checks one; finding 4 follow-through).
