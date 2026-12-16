@@ -53,8 +53,12 @@ jobs:
         run: |
           set -euo pipefail
           A=main/registry/live/adapters
-          python -I main/conformance.py --log "$RUNNER_TEMP/ev/journal.jsonl" --adapter "$A/octa-edge.vlc1-adapter.v1.json" --json > "$RUNNER_TEMP/ev/journal.grade.json" || true
-          python -I main/conformance.py --log "$RUNNER_TEMP/ev/witness.jsonl" --adapter "$A/octa-edge-witness.vlc1-adapter.v1.json" --json > "$RUNNER_TEMP/ev/witness.grade.json" || true
+          # 2026-12-16 (EXT-038): a day whose EPOCH_START carries chain "octa-chain.v2" grades with the v2 adapter;
+          # every other day with v1, exactly as before.
+          ver() { head -n 1 "$1" | python -c 'import json,sys; print("v2" if json.loads(sys.stdin.read() or "{}").get("chain") == "octa-chain.v2" else "v1")'; }
+          jv=$(ver "$RUNNER_TEMP/ev/journal.jsonl"); wv=$(ver "$RUNNER_TEMP/ev/witness.jsonl"); echo "adapters: journal $jv, witness $wv"
+          python -I main/conformance.py --log "$RUNNER_TEMP/ev/journal.jsonl" --adapter "$A/octa-edge.vlc1-adapter.$jv.json" --json > "$RUNNER_TEMP/ev/journal.grade.json" || true
+          python -I main/conformance.py --log "$RUNNER_TEMP/ev/witness.jsonl" --adapter "$A/octa-edge-witness.vlc1-adapter.$wv.json" --json > "$RUNNER_TEMP/ev/witness.grade.json" || true
           python - "$RUNNER_TEMP/ev" <<'PY'
           import json, sys
           d = sys.argv[1]
