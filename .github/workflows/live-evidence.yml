@@ -5,6 +5,8 @@ name: live-evidence
 on:
   schedule:
     - cron: "40 0 * * *"
+    - cron: "40 3 * * *"   # backups (added 16 Dec 2026): GitHub schedules can be hours late or skipped; a repeat run is a no-op
+    - cron: "40 6 * * *"
   workflow_dispatch:
     inputs:
       day:
