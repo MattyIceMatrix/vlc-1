@@ -69,7 +69,10 @@ jobs:
             f="live/$DAY/$k.jsonl"
             if [ -f "$f" ]; then
               if [ ! -f "live/$DAY/$k.grade.v2.json" ]; then
-                python -I ../main/conformance.py --log "$f" --adapter "$A/${AD[$k]}" --json --report-v2 > "live/$DAY/$k.grade.v2.json" || true
+                ad="${AD[$k]}"
+                # a v2 OCTA day (EPOCH_START chain "octa-chain.v2") grades with the v2 adapter of the same log
+                if head -n 1 "$f" | grep -q '"chain":"octa-chain.v2"'; then ad="${ad/.v1.json/.v2.json}"; fi
+                python -I ../main/conformance.py --log "$f" --adapter "$A/$ad" --json --report-v2 > "live/$DAY/$k.grade.v2.json" || true
                 python -c "import json,sys; json.load(open(sys.argv[1]))" "live/$DAY/$k.grade.v2.json" || { echo "::error::$k v2 grade is not JSON"; exit 1; }
                 echo "$k: v2 grade written"
               fi
