@@ -1,0 +1,83 @@
+{
+  "name": "octa-edge-vlc1-v2",
+  "producer": "OCTA edge decision journal for the Moore & Sons office (Cloudflare Worker octa-edge; GET /v1/journal/<day>.jsonl through octa-witness)",
+  "description": "Canonical-JSON SHA-256 chain, one per UTC day, of every decision octa-edge gives an AI agent of the Moore & Sons office, rooted in a digest of the edge policy, with an in-chain COVERAGE record, a POLICY record on any policy change and a self-bound END marker on export. A decision is journaled in one Durable Object transaction before it is answered; one that cannot be journaled is not given. Added 2026-12-14. v2 (added 2026-12-16, EXT-038): for days whose EPOCH_START carries chain \"octa-chain.v2\"; the chain root is SHA-256 of the whole first record, canonical, without its hash (root kind canonical_first_record, 1.4.18-draft), so day, producer and started_at are bound as well as policy_digest. Days without that marker grade with v1.",
+  "record_class_field": "class",
+  "marker_classes": [
+    "EPOCH_START",
+    "END"
+  ],
+  "integrity": {
+    "mechanism": "sha256-chain-canonical",
+    "hash_field": "hash",
+    "primitive": "SHA-256",
+    "documented": true,
+    "primitive_documented": true,
+    "root": {
+      "kind": "canonical_first_record"
+    },
+    "end_marker": {
+      "class": "END",
+      "head_field": "head",
+      "self_bound": true
+    }
+  },
+  "loss": {
+    "mode": "declaration",
+    "declaration_class": "DROP",
+    "count_field": "lost",
+    "overflow_behaviour": "block",
+    "produced": {
+      "kind": "sum_of_end_marker_fields",
+      "fields": [
+        "records",
+        "lost_total"
+      ]
+    },
+    "interval_fields": [
+      "from_seq",
+      "to_seq"
+    ],
+    "event_ordinal_field": "seq"
+  },
+  "coverage": {
+    "mode": "enumerated",
+    "declaration_class": "COVERAGE",
+    "attached_field": "attached",
+    "unattached_field": "unattached_here",
+    "by_design_field": "excluded_by_design",
+    "basis_field": "basis",
+    "bidirectional_test": {
+      "exists": true,
+      "negative_control": true,
+      "ref": "enterprise/cloudflare/test/edge_e2e.test.ts: every POST /v1/decide with a valid identity token must append exactly one decision record and every request refused before a decision (no token, a bad token, a malformed body) must append none; negative controls: a journal with a decision removed and re-chained, and one with an edited record, are each caught (the first by reconciliation against octa-witness, the second by the chain)."
+    }
+  },
+  "policy": {
+    "mode": "chain_root",
+    "digest_field": "policy_digest",
+    "change_class": "POLICY",
+    "replay": {
+      "deterministic": true,
+      "reference": "decide() in enterprise/cloudflare/src/policy.ts is a pure function of (role, tool, resource) and the policy bound into the chain root or the latest POLICY record; enterprise/cloudflare/tools/reconcile_edge.py replays it over every decision in a journal."
+    },
+    "change_note": "The edge policy is fixed in code (enterprise/cloudflare/src/policy.ts); a deploy that changes it appends a POLICY record (before, after) to the day's chain before the next decision."
+  },
+  "non_event_classes": [
+    "EPOCH_START",
+    "END",
+    "DROP",
+    "COVERAGE",
+    "POLICY"
+  ],
+  "independence": {
+    "mode": "external_proxy",
+    "audited_process_can_write_records": false,
+    "boundary_statement": "The audited process is the Moore & Sons office: AI agents running in GitHub Actions. They ask octa-edge, a Cloudflare Worker on separate infrastructure, before each tool call, authenticated by a short-lived GitHub identity token. The office has no credential for octa-edge's storage and no route to it except octa-witness, so it cannot write, delete, reorder or suppress a journal record. The office can still: run a tool without asking (in shadow mode it proceeds whatever the answer; in enforce mode its own code refuses), so the journal shows what was asked and answered, not what the office then did; and send a false role, tool or resource, which is recorded as sent. Cloudflare, as host of both Workers, is trusted.",
+    "reconciliation": {
+      "bidirectional": true,
+      "scope_declared": true,
+      "ref": "enterprise/cloudflare/tools/reconcile_edge.py <witness day> <journal day> reports claimed_not_witnessed and witnessed_not_claimed over (actor, verb, resource, allowed), and replays every decision against the policy; enterprise/cloudflare/test/edge_e2e.test.ts asserts zero findings on an honest run and the signature of a suppressed and a bypassing decision."
+    }
+  }
+}
