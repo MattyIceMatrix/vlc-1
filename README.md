@@ -218,6 +218,19 @@ action share one log. When they sit in two logs, it needs an anchor, the
 registry state the agent checked, and says `NO_VERDICT` without one. It is not a
 conformance level. → [**AUTHORIZED-AT.md**](AUTHORIZED-AT.md)
 
+## The live estate, watching itself (added 2026-12-16)
+
+The spec's own producer runs in public. The [OCTA live status page](https://vlc-1.moorematthew131.workers.dev/octa-status.html)
+fetches the live witness and the public anchors branch in **your** browser and
+re-verifies the signatures, grades and OpenTimestamps proofs there — no trust
+in this repository required. Quiet days carry witness-signed absence
+statements; the witness key is pinned at the anchors branch root and a key
+change fails the nightly run. The first outside review of this estate
+(EXT-038 in [FINDINGS-EXTERNAL.md](FINDINGS-EXTERNAL.md)) found four real
+gaps; every fix shipped the same day, and the fixes are themselves graded
+here. To run the same gateway in front of your own agents for two weeks,
+recording only: [the shadow trial](https://vlc-1.moorematthew131.workers.dev/octa-trial.html).
+
 ## Scoring other people's logs
 
 [`THIRD-PARTY.md`](THIRD-PARTY.md) scores eight formats. Six are scored from their
