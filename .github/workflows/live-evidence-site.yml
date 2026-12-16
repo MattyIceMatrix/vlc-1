@@ -6,6 +6,8 @@ name: live-evidence-site
 on:
   schedule:
     - cron: "55 0 * * *"
+    - cron: "55 3 * * *"   # backups (added 16 Dec 2026): a repeat run skips logs already anchored
+    - cron: "55 6 * * *"
   workflow_dispatch:
     inputs:
       day:
