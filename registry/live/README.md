@@ -51,6 +51,11 @@ and changes nothing they wrote:
   proof, so the day's state is fixed in Bitcoin by a party other than Moore Labs. A fresh proof is pending until the
   calendars commit (a few hours); later runs of the same workflow upgrade it in place to a self-contained Bitcoin
   attestation, and `ots verify heads.txt.ots` checks it.
+- `live/<day>/witness-statement.json` (from the witness-signer release on): the witness's own
+  Ed25519-signed account of the day — each served log present (head, counts) or absent — verified against
+  the key the witness serves (`/v1/witness/pubkey`, pinned at `witness-pubkey.json`) before it is
+  committed. Re-check any statement yourself: `tools/verify_witness_statement.py`. The live status page
+  (`octa-status.html` on the site) fetches and verifies all of this in the browser.
 - The browser checker at the site front page serves the four office adapters (octa-edge and octa-edge-witness,
   v1 and v2) since 16 Dec 2026, so any exported day can be pasted in and graded on the L1/L2 live subset, v2
   chain root included. The parity sweep proves the live subset against the reference checker on the OCTA
