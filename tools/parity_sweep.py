@@ -35,12 +35,22 @@ CHECKS = ("VLC-L1-1", "VLC-L1-3", "VLC-L2-5")
 
 # exactly the set the live endpoint serves (worker/index.mjs ADAPTERS)
 SERVED = ["generic-appjsonl", "generic-appjsonl-policy", "observer", "observer-legacy", "observer-unnumbered",
-          "halo-runtime-record"]
+          "halo-runtime-record", "octa-edge", "octa-edge-v2", "octa-edge-witness", "octa-edge-witness-v2"]
+
+# adapters that live outside adapters/ (the live OCTA registry adapters, served since 2026-12-16)
+SERVED_PATHS = {
+    "octa-edge": os.path.join("registry", "live", "adapters", "octa-edge.vlc1-adapter.v1.json"),
+    "octa-edge-v2": os.path.join("registry", "live", "adapters", "octa-edge.vlc1-adapter.v2.json"),
+    "octa-edge-witness": os.path.join("registry", "live", "adapters", "octa-edge-witness.vlc1-adapter.v1.json"),
+    "octa-edge-witness-v2": os.path.join("registry", "live", "adapters", "octa-edge-witness.vlc1-adapter.v2.json"),
+}
 
 MUTATIONS = ["flip-byte", "drop-interior", "truncate-tail"]
 
 JOURNAL_DIRS = ["examples", os.path.join("examples", "reference-impl"),
-                os.path.join("examples", "third-party", "halo-record-synthetic")]
+                os.path.join("examples", "third-party", "halo-record-synthetic"),
+                os.path.join("examples", "report-v2"),          # the real 15 Dec OCTA day (v1 chain)
+                os.path.join("examples", "octa-chain-v2")]      # synthetic v1 + v2 OCTA days
 
 
 def journals():
@@ -78,7 +88,7 @@ def main():
             with open(jpath, encoding="utf-8", errors="replace") as f:
                 base_lines = [l.rstrip("\n") for l in f if l.strip()]
             for name in SERVED:
-                apath = os.path.join(REPO, "adapters", name + ".json")
+                apath = os.path.join(REPO, SERVED_PATHS.get(name, os.path.join("adapters", name + ".json")))
                 ad = json.load(open(apath))
                 for mut in [None] + MUTATIONS:
                     if mut is None:

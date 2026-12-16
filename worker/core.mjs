@@ -60,6 +60,17 @@ export async function chainRoot(recs, ad) {
     if (r.transform === "sha256") return sha256Hex(String(v));
     return String(v);
   }
+  if (k === "canonical_first_record") {
+    // 1.4.18-draft (EXT-038, ported to the live subset 2026-12-16): the root is SHA-256 of the whole
+    // first record, canonical, without its hash MEMBER -- every field of the root statement is bound,
+    // not one. Reference: conformance.py chain_root, same release.
+    const first = recs[0].obj;
+    if (first === null || typeof first !== "object" || Array.isArray(first)) return null;
+    const hf = ad.integrity.hash_field;
+    const body = {};
+    for (const key of Object.keys(first)) if (key !== hf) body[key] = first[key];
+    return sha256Hex(canon(body));
+  }
   throw new Error(`unknown integrity.root.kind ${k}`);
 }
 
@@ -227,7 +238,9 @@ export async function check(journalText, ad) {
     fail("VLC-L1-3", "not evaluated: no chain root");
     l1Done = true;
   }
-  const skipFirst = (ad.integrity.root?.kind === "field_of_first_record");
+  // canonical_first_record walks like field_of_first_record: record 0 IS the root statement
+  // (minimal stated change, 2026-12-16, with the new root kind above).
+  const skipFirst = ["field_of_first_record", "canonical_first_record"].includes(ad.integrity.root?.kind);
   if (!l1Done && skipFirst && recs[0].hash && recs[0].hash !== rootHex) {
     fail("VLC-L1-1", "root record hash does not equal the derived root");
     fail("VLC-L1-3", "not evaluated: the chain binding is broken at record 0, before the end marker could be checked");

@@ -49,7 +49,12 @@ and changes nothing they wrote:
   leaves unbound (`day`, `producer`, `started_at`): on v1 days those are protected by `export_sha256` alone.
 - `live/<day>/heads.txt` lists every head and absence for the day, and `heads.txt.ots` is its OpenTimestamps
   proof, so the day's state is fixed in Bitcoin by a party other than Moore Labs. A fresh proof is pending until the
-  calendars commit (a few hours); `ots upgrade heads.txt.ots` completes it and `ots verify heads.txt.ots` checks it.
+  calendars commit (a few hours); later runs of the same workflow upgrade it in place to a self-contained Bitcoin
+  attestation, and `ots verify heads.txt.ots` checks it.
+- The browser checker at the site front page serves the four office adapters (octa-edge and octa-edge-witness,
+  v1 and v2) since 16 Dec 2026, so any exported day can be pasted in and graded on the L1/L2 live subset, v2
+  chain root included. The parity sweep proves the live subset against the reference checker on the OCTA
+  examples before serving, as with every served adapter.
 
 **v2 adapters (added 16 Dec 2026, EXT-038).** `octa-edge.vlc1-adapter.v2.json` and
 `octa-edge-witness.vlc1-adapter.v2.json` are for days whose EPOCH_START carries `chain: "octa-chain.v2"`: the
