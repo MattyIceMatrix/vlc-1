@@ -1,0 +1,2 @@
+{"attested": 5, "day": "2026-12-15", "events": 38, "export_sha256": "9a2f465bcbfdf07aca8f249373ae785dea7cfe5853161ce8516cdcf98be7ea0e", "head": "96d0b8f957afbc494492e555161ef8576f114a415928137602a7176902dde3dd", "log": "journal", "records_before_end": 40, "structural": 4}
+{"attested": 5, "day": "2026-12-15", "events": 39, "export_sha256": "e91c247beb7ac8499384d1dc9694e531db80db91340b8ad2dd6fcf5a8569741a", "head": "15dd4c97398eba07f17c00a59bb051c6aaae358da3b0ee5e402c67c50da68c13", "log": "witness", "records_before_end": 41, "structural": 4}
