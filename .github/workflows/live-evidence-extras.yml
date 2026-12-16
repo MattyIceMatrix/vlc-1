@@ -6,7 +6,10 @@
 #      (level_shown_by_bytes, level_demonstrated_is, advisories). The existing <log>.grade.json is untouched.
 #   3. Second pen: live/<day>/heads.txt lists each anchored head and each recorded absence, and
 #      heads.txt.ots is its OpenTimestamps proof (pending until the calendars commit to Bitcoin;
-#      `ots upgrade` completes it, `ots verify` checks it). A failed stamp is reported, not fatal.
+#      `ots verify` checks it). A failed stamp is reported, not fatal.
+#   4. Upgrade pass (added 16 Dec 2026, same day): every pending heads.txt.ots is upgraded from the
+#      public calendars, so proofs become self-contained Bitcoin attestations a few hours after
+#      stamping, with no hand step. Complete proofs are left untouched.
 # Blast radius: a GitHub-hosted runner; writes only to this repo's live-anchors branch. A repeat run is a no-op.
 name: live-evidence-extras
 on:
@@ -70,8 +73,12 @@ jobs:
             if [ -f "$f" ]; then
               if [ ! -f "live/$DAY/$k.grade.v2.json" ]; then
                 ad="${AD[$k]}"
-                # a v2 OCTA day (EPOCH_START chain "octa-chain.v2") grades with the v2 adapter of the same log
-                if head -n 1 "$f" | grep -q '"chain":"octa-chain.v2"'; then ad="${ad/.v1.json/.v2.json}"; fi
+                # a chain-v2 day (first record carries chain "octa-chain.v2") grades with that log's
+                # chain-v2 adapter edition (explicit map, 2026-12-16: the site adapters' file versions
+                # do not line up with a .v1->.v2 substitution)
+                declare -A ADV2=( [journal]=octa-edge.vlc1-adapter.v2.json [witness]=octa-edge-witness.vlc1-adapter.v2.json
+                                  [site-journal]=octa-edge-site.vlc1-adapter.v3.json [site-witness]=octa-witness-site.vlc1-adapter.v2.json )
+                if head -n 1 "$f" | grep -q '"chain":"octa-chain.v2"'; then ad="${ADV2[$k]}"; fi
                 python -I ../main/conformance.py --log "$f" --adapter "$A/$ad" --json --report-v2 > "live/$DAY/$k.grade.v2.json" || true
                 python -c "import json,sys; json.load(open(sys.argv[1]))" "live/$DAY/$k.grade.v2.json" || { echo "::error::$k v2 grade is not JSON"; exit 1; }
                 echo "$k: v2 grade written"
@@ -123,6 +130,18 @@ jobs:
               else echo "::warning::OpenTimestamps stamp failed; heads.txt committed without a proof"; fi
             else rm -f "live/$DAY/heads.txt.new"; fi
           fi
+      - name: Upgrade pending OpenTimestamps proofs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd anchors
+          shopt -s nullglob
+          for f in live/*/heads.txt.ots; do
+            # completes a pending proof once the calendars have committed; exits non-zero when
+            # there is nothing to upgrade yet, which is not a failure
+            timeout 120 ots upgrade "$f" 2>&1 | sed "s|^|$f: |" || true
+            rm -f "$f.bak"
+          done
       - name: Commit to live-anchors
         shell: bash
         env:
@@ -132,6 +151,8 @@ jobs:
           cd anchors
           git add -- "live/$DAY"
           [ ! -f absent.jsonl ] || git add -- absent.jsonl
+          shopt -s nullglob
+          for f in live/*/heads.txt.ots; do git add -- "$f"; done   # proofs upgraded this run
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git -c user.name="vlc-1 live evidence" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Live evidence extras for $DAY (silence, v2 grades, timestamped heads)"
           for i in 1 2 3; do

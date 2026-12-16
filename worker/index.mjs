@@ -10,6 +10,13 @@ import observerAdapter from "../adapters/observer.json";
 import observerLegacyAdapter from "../adapters/observer-legacy.json";
 import observerUnnumberedAdapter from "../adapters/observer-unnumbered.json";
 import haloAdapter from "../adapters/halo-runtime-record.json";
+// 2026-12-16 (EXT-038): the live OCTA adapters, served once the parity sweep covered the OCTA example
+// journals under all four (same proof-before-serving rule as the prefix pair). v2 is for days whose
+// EPOCH_START carries chain "octa-chain.v2" (root kind canonical_first_record); v1 for every earlier day.
+import octaEdgeV1 from "../registry/live/adapters/octa-edge.vlc1-adapter.v1.json";
+import octaEdgeV2 from "../registry/live/adapters/octa-edge.vlc1-adapter.v2.json";
+import octaWitnessV1 from "../registry/live/adapters/octa-edge-witness.vlc1-adapter.v1.json";
+import octaWitnessV2 from "../registry/live/adapters/octa-edge-witness.vlc1-adapter.v2.json";
 
 // ---------------------------------------------------------------------------
 // Signups: a mailing list for future advanced services (conformance marks,
@@ -139,6 +146,11 @@ const ADAPTERS = {
   // 2026-11-25: the RFC 8785 family (1.4.5-draft), served once the parity
   // sweep covered it -- same proof-before-serving rule as the prefix pair.
   "halo-runtime-record": haloAdapter,
+  // 2026-12-16: the OCTA office logs, as anchored nightly on the live-anchors branch
+  "octa-edge": octaEdgeV1,
+  "octa-edge-v2": octaEdgeV2,
+  "octa-edge-witness": octaWitnessV1,
+  "octa-edge-witness-v2": octaWitnessV2,
 };
 const MAX_BYTES = 2_000_000;
 

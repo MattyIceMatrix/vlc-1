@@ -1,0 +1,83 @@
+{
+  "name": "octa-edge-site-vlc1-v3",
+  "producer": "OCTA front door for the public VLC-1 site API (Cloudflare Worker octa-edge, Durable Object instance \"site\"; GET /v1/journal/site/<day>.jsonl through octa-witness)",
+  "description": "Canonical-JSON SHA-256 chain, one per UTC day, of every decision octa-edge gives the vlc-1 Worker about a request under /api/, rooted in a digest of the front-door policy (src/site-policy.json), with an in-chain COVERAGE record, a POLICY record on any policy change and a self-bound END marker on export. A decision is journaled in one Durable Object transaction before it is answered; one that cannot be journaled is not given. Records hold route, method, a size bucket and whether an admin key was presented; never IP addresses, emails, tokens, query strings or bodies. Added 2026-12-14. v2 (same day) adds the independence declaration: the octa-witness site record and its reconciliation; the journal format is unchanged. Chain-v2 edition (added 2026-12-16, EXT-038): for site days whose first record carries chain \"octa-chain.v2\"; the chain root is SHA-256 of the whole first record, canonical, without its hash (root kind canonical_first_record, 1.4.18-draft), so every field of the root statement is bound. Days without that marker grade with the previous adapter edition.",
+  "record_class_field": "class",
+  "marker_classes": [
+    "EPOCH_START",
+    "END"
+  ],
+  "integrity": {
+    "mechanism": "sha256-chain-canonical",
+    "hash_field": "hash",
+    "primitive": "SHA-256",
+    "documented": true,
+    "primitive_documented": true,
+    "root": {
+      "kind": "canonical_first_record"
+    },
+    "end_marker": {
+      "class": "END",
+      "head_field": "head",
+      "self_bound": true
+    }
+  },
+  "loss": {
+    "mode": "declaration",
+    "declaration_class": "DROP",
+    "count_field": "lost",
+    "overflow_behaviour": "block",
+    "produced": {
+      "kind": "sum_of_end_marker_fields",
+      "fields": [
+        "records",
+        "lost_total"
+      ]
+    },
+    "interval_fields": [
+      "from_seq",
+      "to_seq"
+    ],
+    "event_ordinal_field": "seq"
+  },
+  "coverage": {
+    "mode": "enumerated",
+    "declaration_class": "COVERAGE",
+    "attached_field": "attached",
+    "unattached_field": "unattached_here",
+    "by_design_field": "excluded_by_design",
+    "basis_field": "basis",
+    "bidirectional_test": {
+      "exists": true,
+      "negative_control": true,
+      "ref": "enterprise/cloudflare/test/site.test.ts: every set of request facts handled appends exactly one request record, and malformed facts append none; negative controls: a journal with a record removed and re-chained (caught by the END count) and one with an edited record (caught by the chain) are refused by the VLC-1 checker."
+    }
+  },
+  "policy": {
+    "mode": "chain_root",
+    "digest_field": "policy_digest",
+    "change_class": "POLICY",
+    "replay": {
+      "deterministic": true,
+      "reference": "decideSite() in enterprise/cloudflare/src/site.ts is a pure function of the recorded facts (method, route, size bucket, admin_key_present) and the policy bound into the chain root; enterprise/cloudflare/test/site.test.ts replays it over every record of a journal."
+    },
+    "change_note": "The front-door policy is data (enterprise/cloudflare/src/site-policy.json); a deploy that changes it appends a POLICY record (before, after) to the day's chain before the next decision."
+  },
+  "non_event_classes": [
+    "EPOCH_START",
+    "END",
+    "DROP",
+    "COVERAGE",
+    "POLICY"
+  ],
+  "independence": {
+    "mode": "external_proxy",
+    "audited_process_can_write_records": false,
+    "boundary_statement": "The audited process is the vlc-1 site Worker. It asks octa-edge, a separate Worker, about every request under /api/ through octa-witness's SiteWitness entrypoint, sending facts only. The site has no binding to octa-edge's or the witness's storage, so it cannot write, delete, reorder or suppress a journal record. The site can still: serve a request without asking, or ask octa-edge over its direct binding (which shows as claimed_not_witnessed); in shadow mode serve whatever the answer, so the journal shows what was asked and answered, not what the site then did; and send false facts, which are recorded as sent. All three Workers run on one Cloudflare account, so the boundary is Worker isolation under one operator; it does not hold against that account's owner or against Cloudflare.",
+    "reconciliation": {
+      "bidirectional": true,
+      "scope_declared": true,
+      "ref": "enterprise/cloudflare/tools/reconcile_site.py <site witness day> <site journal day> pairs every witnessed answer with its journal decision by decision_seq on (method, route, size, admin_key_present, allowed), reports claimed_not_witnessed and witnessed_not_claimed, and replays every decision against src/site-policy.json; enterprise/cloudflare/test/site_witness_e2e.test.ts asserts zero findings on an honest run and the signature of a suppressed, an altered and a bypassing decision."
+    }
+  }
+}
