@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OCTA — two-week shadow trial</title>
+<style>
+  body { font: 16px/1.55 system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.15rem; margin-top: 2rem; }
+  code { font-family: ui-monospace, monospace; background: #f6f6f6; padding: .1rem .3rem; }
+  .muted { color: #666; font-size: .9rem; }
+  .steps li { margin: .6rem 0; }
+  .honest { border-left: 4px solid #b58900; background: #fdf8ec; padding: .8rem 1rem; }
+  .cta { border: 1px solid #ddd; background: #f6f6f6; padding: 1rem 1.2rem; margin-top: 2rem; }
+  a { color: #0b5fa5; }
+</style>
+</head>
+<body>
+<h1>Two weeks of evidence before one blocked call</h1>
+<p class="muted">The OCTA shadow trial, plainly stated.</p>
+
+<p>Your agents already make decisions someone will eventually have to defend. OCTA sits in front of
+them and produces the defense: every tool call judged against a policy, journaled in a hash chain,
+witnessed by a separate process the agents cannot write to &mdash; graded nightly by an
+<a href="https://github.com/MattyIceMatrix/vlc-1">open, public-domain checker</a>, timestamped into
+Bitcoin, with quiet days signed as quiet. In shadow mode it blocks nothing: it only records, so the
+trial carries zero operational risk.</p>
+
+<h2>What happens in the trial</h2>
+<ol class="steps">
+  <li><b>Day 0.</b> Your agent runner sends each tool call's facts to your OCTA endpoint before acting
+      &mdash; one HTTP call. Shadow mode: the answer changes nothing.</li>
+  <li><b>Days 1&ndash;14.</b> Four logs accumulate &mdash; a decision journal and an independent
+      witness, each hash-chained per day and anchored nightly. Publicly or privately, your choice.</li>
+  <li><b>Day 14.</b> You get a status page like <a href="octa-status.html">the live one here</a>, built
+      from <em>your</em> fleet: every refusal OCTA would have made, with the evidence beside it, plus a
+      readout of what your record demonstrates against the control frameworks you answer to.</li>
+  <li><b>Then you decide.</b> Enforce, tune the policy first, or walk away with the evidence. It is
+      your record either way.</li>
+</ol>
+
+<h2>What it costs</h2>
+<p>The trial: nothing but the HTTP call. The infrastructure is a pair of Cloudflare Workers, in your
+account or mine &mdash; the <a href="octa-status.html">live estate</a> runs on free tier.</p>
+
+<h2>Why believe any of this</h2>
+<p>Don't. Check it. The checker is public domain, the
+<a href="https://github.com/MattyIceMatrix/vlc-1/blob/main/SPEC.md">spec</a> is CC0, and the live
+estate has been attacked by an outside reviewer &mdash; every finding and every fix is public in the
+<a href="https://github.com/MattyIceMatrix/vlc-1/blob/main/FINDINGS-EXTERNAL.md">findings register</a>
+(see EXT-038). The <a href="octa-status.html">status page</a> re-verifies the signatures, grades and
+timestamps in your own browser.</p>
+
+<h2>What this honestly is and isn't</h2>
+<div class="honest">
+<p>Shadow mode records what was asked of the gateway; an agent wired around it leaves no record, and
+the journal says so on its face. The witness's signing key proves statements came through the deployed
+code &mdash; it is not operator-independence, which rests on the Bitcoin timestamps and outside copies
+of the anchors. First-party evidence is labelled as first-party. No certification is claimed, and
+nothing here is marketed as quantum-safe or post-quantum.</p>
+</div>
+
+<div class="cta">
+<p><b>Want in?</b> Open an issue on
+<a href="https://github.com/MattyIceMatrix/vlc-1/issues">the VLC-1 repo</a> with the word
+&ldquo;trial&rdquo;, or message <a href="https://www.linkedin.com/in/matthew-moore-35b982212/">Matthew
+Moore on LinkedIn</a>. First cohort: you will be dealing with the operator directly, and your findings
+&mdash; like everyone's &mdash; go in the public register if you want them there.</p>
+</div>
+
+<p class="muted" style="margin-top:2rem"><a href="index.html">&larr; VLC-1 home</a> &middot;
+<a href="octa-status.html">OCTA live status</a></p>
+</body>
+</html>
