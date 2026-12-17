@@ -9,7 +9,9 @@
 **Watch it run against a real system:** the author's own AI gateway grades itself
 against this spec every night and publishes the evidence where no human edits it —
 [live status page](https://vlc-1.moorematthew131.workers.dev/octa-status.html) ·
-[evidence branch](https://github.com/MattyIceMatrix/vlc-1/tree/live-anchors). (Added 2026-12-17.)
+[evidence branch](https://github.com/MattyIceMatrix/vlc-1/tree/live-anchors) ·
+[84-second demo](https://vlc-1.moorematthew131.workers.dev/vlc1-demo.mp4) — two real
+forgeries of a real production day, caught on camera. (Added 2026-12-17.)
 
 *Current version **1.4.17-draft**, packaged as `vlc-check` 1.1.0 on PyPI. The newest
 version with a DOI is 1.4.17-draft ([10.5281/zenodo.25205213](https://doi.org/10.5281/zenodo.25205213));
