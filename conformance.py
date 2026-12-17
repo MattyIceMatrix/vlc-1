@@ -39,7 +39,7 @@ Exit codes (EXT-023):
 """
 import argparse, hashlib, json, os, re, shutil, sys, tempfile
 
-VERSION = "VLC-1 1.4.18-draft"
+VERSION = "VLC-1 1.4.19-draft"
 
 PASS, FAIL, NA = "PASS", "FAIL", "n/a"
 
@@ -1313,10 +1313,21 @@ def check_l1(recs, ad, res, ctx):
     # after the removal catches that. The report says so.
     ordn = ad["integrity"].get("ordinal")
     want = ordn.get("start", 1) if ordn else None
+    # EXT-039 (1.4.19-draft). Opt-in: integrity.ordinal.where. A mixed-class
+    # chain numbers one class of record (the events) and frames it with records
+    # that carry no ordinal (a coverage declaration, a policy note, the end
+    # marker). Where the adapter declares where = {"field": f, "equals": v},
+    # the walk reads the ordinal only on records whose f equals v, exactly as
+    # EXT-035 reads it on every record otherwise. The limit is unchanged and
+    # still stated in the report: a removal with the survivors renumbered
+    # leaves no gap here, and only an independent witness or a head held from
+    # after the removal catches that.
+    o_where = ordn.get("where") if ordn else None
     heads = []                 # heads[k-1]: the running head after k body records (#37)
     raws = []
     for r in body:
-        if ordn:
+        if ordn and (o_where is None
+                     or dig(r.obj, o_where.get("field", "")) == o_where.get("equals")):
             got = dig(r.obj, ordn["field"])
             if isinstance(got, bool) or not isinstance(got, int) or got != want:
                 res.fail("VLC-L1-1", f"record {r.i} carries {ordn['field']} {got!r} where {want} is expected: "
@@ -2844,8 +2855,20 @@ def validate_adapter(ad):
                  "integrity.ordinal.start must be a JSON integer")
             need(o.get("end_marker_field") is None or isinstance(o.get("end_marker_field"), str),
                  "integrity.ordinal.end_marker_field must be a string")
-            need(set(o) <= {"field", "start", "end_marker_field", "note"},
-                 f"integrity.ordinal has unknown key(s) {sorted(set(o) - {'field', 'start', 'end_marker_field', 'note'})}")
+            need(set(o) <= {"field", "start", "end_marker_field", "note", "where"},
+                 f"integrity.ordinal has unknown key(s) {sorted(set(o) - {'field', 'start', 'end_marker_field', 'note', 'where'})}")
+            # EXT-039, 1.4.19-draft: integrity.ordinal.where, opt-in. Scopes the
+            # walk to records of one class in a mixed-class chain; the ordinal
+            # field itself is still bound by the chain exactly as above, because
+            # the walk reads it from the same hashed record text.
+            w = o.get("where")
+            if w is not None:
+                need(isinstance(w, dict) and isinstance(w.get("field"), str)
+                     and isinstance(w.get("equals"), (str, int))
+                     and not isinstance(w.get("equals"), bool)
+                     and set(w) <= {"field", "equals"},
+                     "integrity.ordinal.where must be {'field': <string>, 'equals': <string or integer>} "
+                     "and nothing else")
             # An ordinal the hash does not cover can be rewritten without breaking
             # a link, so walking it would report a sequence nothing binds.
             if integ["mechanism"] in ("sha256-canonical-fields", "sha256-cbor-fields"):

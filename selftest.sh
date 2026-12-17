@@ -1548,6 +1548,15 @@ case "$R26b" in
 esac
 
 hr
+echo "27. CLASS-SCOPED ORDINAL -- integrity.ordinal.where on a mixed-class chain (EXT-039, 1.4.19-draft)"
+# Real input: the anchored 2026-12-16 journal and two real forgeries of it, rebuilt in a temp dir.
+R27=$(python3 -I examples/ordinal-where/cases.py 2>&1 | tail -1) || true
+case "$R27" in
+  "ordinal-where: all hold, 3 of 3 mutants killed") ok "ordinal.where: drop-and-rechain fails L1-1 in the grade; honest day and renumbered forgery unchanged; 3 of 3 mutants killed" ;;
+  *) bad "ordinal-where: $R27 (python3 examples/ordinal-where/cases.py)" ;;
+esac
+
+hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
 exit $FAIL

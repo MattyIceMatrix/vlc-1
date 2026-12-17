@@ -57,6 +57,9 @@ jobs:
           # every other day with v1, exactly as before.
           ver() { head -n 1 "$1" | python -c 'import json,sys; print("v2" if json.loads(sys.stdin.read() or "{}").get("chain") == "octa-chain.v2" else "v1")'; }
           jv=$(ver "$RUNNER_TEMP/ev/journal.jsonl"); wv=$(ver "$RUNNER_TEMP/ev/witness.jsonl"); echo "adapters: journal $jv, witness $wv"
+          # EXT-039 (2026-12-17): v2-chain journal days grade under v3, which is v2
+          # plus the class-scoped decision ordinal; v1 days and the witness are untouched.
+          [ "$jv" = "v2" ] && jv=v3
           python -I main/conformance.py --log "$RUNNER_TEMP/ev/journal.jsonl" --adapter "$A/octa-edge.vlc1-adapter.$jv.json" --json > "$RUNNER_TEMP/ev/journal.grade.json" || true
           python -I main/conformance.py --log "$RUNNER_TEMP/ev/witness.jsonl" --adapter "$A/octa-edge-witness.vlc1-adapter.$wv.json" --json > "$RUNNER_TEMP/ev/witness.grade.json" || true
           python - "$RUNNER_TEMP/ev" <<'PY'

@@ -1,0 +1,165 @@
+{
+  "name": "octa-edge-vlc1-v3",
+  "producer": "OCTA edge decision journal for the Moore & Sons office (Cloudflare Worker octa-edge; GET /v1/journal/<day>.jsonl through octa-witness)",
+  "description": "v3 (added 2026-12-17, EXT-039): declares the per-day decision ordinal (integrity.ordinal on seq, scoped to class decision), so a decision removed with the later hashes re-derived and the survivors' numbers left as issued fails VLC-L1-1 in the grade itself, not only in reconciliation. Otherwise byte-identical to v2. Canonical-JSON SHA-256 chain, one per UTC day, of every decision octa-edge gives an AI agent of the Moore & Sons office, rooted in a digest of the edge policy, with an in-chain COVERAGE record, a POLICY record on any policy change and a self-bound END marker on export. A decision is journaled in one Durable Object transaction before it is answered; one that cannot be journaled is not given. Added 2026-12-14. v2 (added 2026-12-16, EXT-038): for days whose EPOCH_START carries chain \"octa-chain.v2\"; the chain root is SHA-256 of the whole first record, canonical, without its hash (root kind canonical_first_record, 1.4.18-draft), so day, producer and started_at are bound as well as policy_digest. Days without that marker grade with v1.",
+  "record_class_field": "class",
+  "marker_classes": [
+    "EPOCH_START",
+    "END"
+  ],
+  "integrity": {
+    "mechanism": "sha256-chain-canonical",
+    "ordinal": {"field": "seq", "start": 0, "where": {"field": "class", "equals": "decision"}},
+    "hash_field": "hash",
+    "primitive": "SHA-256",
+    "documented": true,
+    "primitive_documented": true,
+    "root": {
+      "kind": "canonical_first_record"
+    },
+    "end_marker": {
+      "class": "END",
+      "head_field": "head",
+      "self_bound": true
+    }
+  },
+  "loss": {
+    "mode": "declaration",
+    "declaration_class": "DROP",
+    "count_field": "lost",
+    "overflow_behaviour": "block",
+    "produced": {
+      "kind": "sum_of_end_marker_fields",
+      "fields": [
+        "records",
+        "lost_total"
+      ]
+    },
+    "interval_fields": [
+      "from_seq",
+      "to_seq"
+    ],
+    "event_ordinal_field": "seq"
+  },
+  "coverage": {
+    "mode": "enumerated",
+    "declaration_class": "COVERAGE",
+    "attached_field": "attached",
+    "unattached_field": "unattached_here",
+    "by_design_field": "excluded_by_design",
+    "basis_field": "basis",
+    "bidirectional_test": {
+      "exists": true,
+      "negative_control": true,
+      "ref": "enterprise/cloudflare/test/edge_e2e.test.ts: every POST /v1/decide with a valid identity token must append exactly one decision record and every request refused before a decision (no token, a bad token, a malformed body) must append none; negative controls: a journal with a decision removed and re-chained, and one with an edited record, are each caught (the first by reconciliation against octa-witness, the second by the chain)."
+    }
+  },
+  "policy": {
+    "mode": "chain_root",
+    "digest_field": "policy_digest",
+    "change_class": "POLICY",
+    "replay": {
+      "deterministic": true,
+      "reference": "decide() in enterprise/cloudflare/src/policy.ts is a pure function of (role, tool, resource) and the policy bound into the chain root or the latest POLICY record; enterprise/cloudflare/tools/reconcile_edge.py replays it over every decision in a journal."
+    },
+    "change_note": "The edge policy is fixed in code (enterprise/cloudflare/src/policy.ts); a deploy that changes it appends a POLICY record (before, after) to the day's chain before the next decision."
+  },
+  "non_event_classes": [
+    "EPOCH_START",
+    "END",
+    "DROP",
+    "COVERAGE",
+    "POLICY"
+  ],
+  "independence": {
+    "mode": "external_proxy",
+    "audited_process_can_write_records": false,
+    "boundary_statement": "The audited process is the Moore & Sons office: AI agents running in GitHub Actions. They ask octa-edge, a Cloudflare Worker on separate infrastructure, before each tool call, authenticated by a short-lived GitHub identity token. The office has no credential for octa-edge's storage and no route to it except octa-witness, so it cannot write, delete, reorder or suppress a journal record. The office can still: run a tool without asking (in shadow mode it proceeds whatever the answer; in enforce mode its own code refuses), so the journal shows what was asked and answered, not what the office then did; and send a false role, tool or resource, which is recorded as sent. Cloudflare, as host of both Workers, is trusted.",
+    "reconciliation": {
+      "bidirectional": true,
+      "scope_declared": true,
+      "ref": "enterprise/cloudflare/tools/reconcile_edge.py <witness day> <journal day> reports claimed_not_witnessed and witnessed_not_claimed over (actor, verb, resource, allowed), and replays every decision against the policy; enterprise/cloudflare/test/edge_e2e.test.ts asserts zero findings on an honest run and the signature of a suppressed and a bypassing decision."
+    }
+  },
+"evidence": {
+    "VLC-L4-3": {
+      "test": "policy-replay-2026-12-16",
+      "what": "decide() replayed over every one of the 76 decisions of 2026-12-16 by reconcile_edge.py against the policy bound into the chain root: replay_mismatches 0, claimed_not_witnessed 0, witnessed_not_claimed 0.",
+      "runner": "enterprise/cloudflare/tools/reconcile_edge.py (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:58710251ede2f0c8d1ec58dec6effa2fc57a3e7fbb33152132289218f9ce59a9",
+      "output": "reconcile_edge output for 2026-12-16 (witness vs journal)",
+      "output_digest": "sha256:2877dce8e30bfb66e798411b3a53a2e9b7f88000e2ed22798f1019e571cb1d5a",
+      "negative_control": "a journal with one record edited is refused loud ('line 3: chain broken', exit 2); the producer's CI mutants (tools/mutate_edge.py) include a suppressed and a bypassing decision, both caught",
+      "result": "PASS",
+      "availability": "producer repository, private; the public twin tools/reconcile_day.py (this repository) re-derives the presence findings from the published logs alone"
+    },
+    "VLC-L4-4": {
+      "test": "replay-determinism-2026-12-16",
+      "what": "two independent runs of the full replay-and-reconcile over the same day's bytes produced byte-identical output (the one digest below); the pipeline reads only the two published log files and the in-chain policy.",
+      "runner": "enterprise/cloudflare/tools/reconcile_edge.py (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:58710251ede2f0c8d1ec58dec6effa2fc57a3e7fbb33152132289218f9ce59a9",
+      "output": "both runs hash to the one output digest below",
+      "output_digest": "sha256:2877dce8e30bfb66e798411b3a53a2e9b7f88000e2ed22798f1019e571cb1d5a",
+      "negative_control": "a change to the input refuses loud rather than producing different-but-plausible output: an edited record gives 'chain broken', exit 2",
+      "result": "PASS",
+      "availability": "producer repository, private; determinism is re-checkable in public by running tools/reconcile_day.py twice over the published logs"
+    },
+    "VLC-L5-3": {
+      "test": "public-reconcile-2026-12-16",
+      "what": "tools/reconcile_day.py (this repository, stdlib only) verifies both chains and joins witnessed REQUESTs answered 200 against claimed decisions in BOTH directions on (actor, verb, resource, allowed): zero findings on 2026-12-16 (76 decisions). Scope: presence both ways; the policy replay itself is the producer-side half, cited under VLC-L4-3.",
+      "runner": "tools/reconcile_day.py (this repository)",
+      "runner_digest": "sha256:92e2ad936f2285ff03c9a8198cdc6032962d20e21b6888626c08c30d84eac3a1",
+      "output": "live/<day>/reconcile.json, committed nightly to the live-anchors branch from 2026-12-17 on",
+      "output_digest": "sha256:789f0721d7c61b5ed6afa629c36adc206315e3006c7ba5aabe12e5005cdd6e98",
+      "negative_control": "the examples/octa-reconcile-vectors/ fixture carries one decision the witness never saw; the tool names it (post_message, seq 5) and exits 1",
+      "control_journal_digest": "sha256:49f79defd4032b4ffbb4c01be1858ae86f33ccb017828b5334110888f7e101a5",
+      "control_witness_digest": "sha256:e62b186cf250ab4561af61299b1524c978de3b4621953b54082f0bbbb3feece3",
+      "result": "PASS",
+      "availability": "public: tool, fixture and logs all in this repository and on its live-anchors branch"
+    },
+    "VLC-L5-6": {
+      "test": "witness-statement-binding-2026-12-16",
+      "what": "the witness's COVERAGE record states its exhaustiveness basis in-stream, and the witness's Ed25519 day statement signs the day's chain head, binding the record that carries the basis; tools/verify_witness_statement.py verified the 2026-12-16 statement against the pinned public key over all four logs.",
+      "runner": "tools/verify_witness_statement.py (this repository)",
+      "runner_digest": "sha256:bc2daa6fbbb1ea1f25d7617bd36f0e19622638173e8d4537a215dc195fea792d",
+      "output": "live/2026-12-16/witness-statement.json (live-anchors branch)",
+      "output_digest": "sha256:624dc970a21204fcbb65cf6bcfc73f346dcf8e7b0deafddacb33d878a71520c7",
+      "negative_control": "a one-byte edit to the statement fails signature verification, exit 2; an edited COVERAGE record breaks the chain whose head the statement signs",
+      "result": "PASS",
+      "availability": "public: verifier, statement and pinned key in this repository (live-anchors branch)"
+    },
+    "VLC-L3-4": {
+      "test": "edge-e2e-exactly-one-decision-2026-12-17",
+      "what": "test/edge_e2e.test.ts run against the real checker (VLC1_REPO): every decision journaled in one Durable Object transaction before it is answered, witnessed, reconciled, replayed and graded in one flow; requests refused before a decision append nothing; AuthZEN evaluations take the same path. 4/4 pass.",
+      "runner": "enterprise/cloudflare/test/edge_e2e.test.ts (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:f719dcc30d167b833179e21d3deefdce92d551618eacd8f749c553eb295cb8d1",
+      "output": "run log of 2026-12-17, kept in the operator's records",
+      "output_digest": "sha256:87d7aefdcc4750df196227a409a8fe30401a93b540453e25ac20e01e1b2c89a6",
+      "negative_control": "a decision removed and re-chained, and an edited record, are caught by the producer's CI mutant battery (tools/mutate_edge.py) on every push, and the same-day twin site run exercised a removal and an edit live, both caught",
+      "result": "PASS",
+      "availability": "producer repository, private; re-runnable with VLC1_REPO pointed at any vlc-1 checkout"
+    },
+    "VLC-L5-1": {
+      "test": "edge-e2e-no-path-around-the-witness-2026-12-17",
+      "what": "the same run's independence tests: no public route to decide; the journal is exported only through the witness; the witness pen holds one stable key whose signed day statements match what is served; a suppressed and a bypassing decision each surface as a reconcile divergence rather than vanish.",
+      "runner": "enterprise/cloudflare/test/edge_e2e.test.ts (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:f719dcc30d167b833179e21d3deefdce92d551618eacd8f749c553eb295cb8d1",
+      "output": "run log of 2026-12-17, kept in the operator's records",
+      "output_digest": "sha256:87d7aefdcc4750df196227a409a8fe30401a93b540453e25ac20e01e1b2c89a6",
+      "negative_control": "the suppressed and bypassing decisions in the run are the controls: each must produce a named divergence, and does",
+      "result": "PASS",
+      "availability": "producer repository, private; re-runnable with VLC1_REPO pointed at any vlc-1 checkout"
+    },
+    "VLC-L5-2": {
+      "test": "edge-e2e-audited-pipeline-as-stated-2026-12-17",
+      "what": "the pipeline the adapter describes is the one the run exercises end to end: an agent's request is decided by octa-edge, journaled before it is answered, relayed by the independent witness, and the pair reconciles; the front door offers no route around it.",
+      "runner": "enterprise/cloudflare/test/edge_e2e.test.ts (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:f719dcc30d167b833179e21d3deefdce92d551618eacd8f749c553eb295cb8d1",
+      "output": "run log of 2026-12-17, kept in the operator's records",
+      "output_digest": "sha256:87d7aefdcc4750df196227a409a8fe30401a93b540453e25ac20e01e1b2c89a6",
+      "negative_control": "a request refused before a decision must append nothing and does; a bypass of the pipeline surfaces as a reconcile divergence in the same run",
+      "result": "PASS",
+      "availability": "producer repository, private; re-runnable with VLC1_REPO pointed at any vlc-1 checkout"
+    }
+  }
+}

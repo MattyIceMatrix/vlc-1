@@ -268,9 +268,14 @@ export async function check(journalText, ad) {
     // exactly as in the reference.
     const ordn = ad.integrity.ordinal ?? null;
     let wantOrd = ordn ? (ordn.start ?? 1) : null;
+    // EXT-039 (1.4.19-draft), as in the reference: integrity.ordinal.where,
+    // opt-in. In a mixed-class chain the walk reads the ordinal only on
+    // records whose declared field equals the declared value; otherwise it
+    // reads every record, as before. The stated limit is unchanged.
+    const ordWhere = ordn ? (ordn.where ?? null) : null;
     for (let i = start; i < stop; i++) {
       const r = recs[i];
-      if (ordn) {
+      if (ordn && (ordWhere == null || dig(r.obj, ordWhere.field ?? "") === ordWhere.equals)) {
         const got = dig(r.obj, ordn.field);
         if (typeof got !== "number" || !Number.isInteger(got) || got !== wantOrd) {
           fail("VLC-L1-1", `record ${i} carries ${ordn.field} ${JSON.stringify(got ?? null)} where ${wantOrd} is expected: the declared ordinal does not run without a gap or a repeat`);
