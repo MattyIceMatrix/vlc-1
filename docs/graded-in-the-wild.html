@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graded in the wild — VLC-1</title>
+<meta name="description" content="Real systems graded against VLC-1, the audit-log completeness specification: what each scored, what changed, and how to re-verify it.">
+<style>
+  :root{color-scheme:light}
+  body{margin:0;background:#f6f5f1;color:#1a1c20;font:17px/1.65 Georgia,"Times New Roman",serif;}
+  .wrap{max-width:720px;margin:0 auto;padding:48px 20px 80px}
+  h1{font-size:2.1rem;line-height:1.15;margin:0 0 6px}
+  .sub{color:#555;margin:0 0 36px;font-style:italic}
+  .entry{border-top:1px solid #d8d6cf;padding:26px 0}
+  .entry h2{font-size:1.25rem;margin:0 0 4px}
+  .meta{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:#4a6;letter-spacing:.02em;margin:0 0 10px}
+  .meta .l0{color:#b33}
+  p{margin:.6em 0}
+  a{color:#20507a}
+  .cta{border-top:1px solid #d8d6cf;margin-top:10px;padding:28px 0 0}
+  .cta a{font-weight:bold}
+  .back{font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="back"><a href="index.html">&larr; VLC-1</a></p>
+  <h1>Graded in the wild</h1>
+  <p class="sub">Every system publicly graded against the completeness spec — what it
+  scored, what changed because of the grade, and how to recompute it yourself.
+  Honest scores only: an L0 that improved is worth more here than a claimed L5.</p>
+
+  <div class="entry">
+    <h2>JIDEC — HORIZON SHIELD's public evidence ledger (The HORIZONs Co., Ltd.)</h2>
+    <p class="meta"><span class="l0">started L0</span> &rarr; L1 on the log alone &rarr; L2 design adopted &middot; operator-scored &middot; blind cross-runs ongoing</p>
+    <p>A production ledger in Japan with real per-entry cryptography — ordinals, canonical
+    SHA-256, Bitcoin anchoring — that still graded <b>L0</b>, because entries verified one
+    at a time and nothing stated how many should exist. The operator scored their own
+    export, chained their entries the same day, and adopted the spec's L2 checkpoint
+    design into their format. Independent blind verification runs between the two
+    estates are ongoing.
+    <a href="https://github.com/MattyIceMatrix/vlc-1/blob/main/docs/case-studies/2026-11-28-jidec-first-operator-verified-ledger.md">The full case study</a>,
+    published with the operator's written approval.</p>
+  </div>
+
+  <div class="entry">
+    <h2>OCTA — the author's own AI gateway (disclosed first-party)</h2>
+    <p class="meta">structural L4 &middot; attested L5 &middot; nightly &middot; 7/16 attested requirements carry reproducible evidence</p>
+    <p>The spec's standing lab rat, disclosed as the author's own product: every tool
+    call the gateway's agents make is journaled, witnessed, graded nightly, reconciled
+    in both directions and Bitcoin-anchored — with the grades, the witness statements
+    and any divergence committed to a
+    <a href="https://github.com/MattyIceMatrix/vlc-1/tree/live-anchors">public branch no human edits</a>.
+    It was <a href="vlc1-demo.mp4">forged twice on camera</a> to prove the catches are real,
+    and the forgery exposed a real adapter gap that shipped as a spec extension the same
+    evening (EXT-039). <a href="octa-status.html">Live status</a> &middot;
+    <a href="https://github.com/MattyIceMatrix/vlc-1/blob/main/challenge/CHALLENGE.md">standing forgery challenge</a>.</p>
+  </div>
+
+  <div class="entry">
+    <h2>Twenty years of famous outages, replayed (synthetic, labelled)</h2>
+    <p class="meta">25/25 legacy-style logs: L0, forgeries indistinguishable &middot; 25/25 instrumented trails: L4, forgeries caught</p>
+    <p>Era-defining incidents from 2006&ndash;2026, reconstructed from their public
+    postmortems and run both as the logs those systems typically kept and as
+    instrumented trails &mdash; every artifact committed and re-verifiable with one
+    command. Fully simulated and labelled as such; the point is the contrast, not
+    the history. <a href="https://github.com/MattyIceMatrix/vlc-1">In the repository.</a></p>
+  </div>
+
+  <div class="cta">
+    <p><b>Your logs, on this page.</b> Send the field names of your log format and get
+    back its level, every failed requirement, and what reaching L4 would take —
+    free, no export needed to start:
+    <a href="https://github.com/MattyIceMatrix/vlc-1/blob/main/GRADE-MY-LOGS.md">GRADE-MY-LOGS.md</a>.
+    A listing here always states who ran the grade, and nothing is listed without
+    the operator's written approval.</p>
+  </div>
+</div>
+</body>
+</html>
