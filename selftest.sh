@@ -1557,6 +1557,14 @@ case "$R27" in
 esac
 
 hr
+echo "28. CROSS-WITNESS VERIFIER -- Annex L draft, statement binding and signature (synthetic keys)"
+R28=$(python3 -I examples/cross-witness/cases.py 2>&1 | tail -1) || true
+case "$R28" in
+  "cross-witness: all hold, 3 of 3 mutants killed") ok "cross-witness: heads binding, signature, kind and key checks all bite; 3 of 3 mutants killed" ;;
+  *) bad "cross-witness: $R28 (python3 examples/cross-witness/cases.py)" ;;
+esac
+
+hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
 exit $FAIL

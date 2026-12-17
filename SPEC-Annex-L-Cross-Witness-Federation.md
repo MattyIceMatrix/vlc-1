@@ -70,7 +70,7 @@ past A's committed, anchored receipt of it — and symmetrically.
 - **Failure is a finding** — a peer's served key differing from the pinned key, or
   a day's heads differing from a previously committed observation, is committed as
   a finding and the run goes red, exactly like a reconciliation divergence.
-- **Verification** — a public stdlib tool (planned: `tools/verify_cross_witness.py`)
+- **Verification** — a public stdlib tool, `tools/verify_cross_witness.py` (shipped with this draft, with its own planted-mutant cases in `examples/cross-witness/`),
   checks any cross-witness statement against the peer's branch and both pinned keys.
 
 ## Becoming a peer
