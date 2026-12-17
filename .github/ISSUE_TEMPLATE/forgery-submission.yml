@@ -1,0 +1,40 @@
+name: Forgery submission (Break VLC-1)
+description: You produced a forgery of the anchored day that survives the checker, the reconciler, and the witness. Claim your hall-of-fame slot.
+title: "Forgery submission"
+labels: ["forgery-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The challenge and pass bar are in [challenge/CHALLENGE.md](https://github.com/MattyIceMatrix/vlc-1/blob/main/challenge/CHALLENGE.md).
+        A successful forgery is the point of this spec, not an embarrassment to it: it gets
+        recorded in FINDINGS-EXTERNAL.md, fixed in the open, and credited to you by name in
+        the revision history (Annex F). A failed-but-interesting attempt is welcome too —
+        say so below and it may still earn a writeup.
+  - type: textarea
+    id: approach
+    attributes:
+      label: What did you do?
+      description: Which record(s) you dropped, altered or inserted, and the idea behind surviving the checks.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: The three check outputs
+      description: Paste the output of the grader and the reconciler run against your forged.jsonl, per the commands in CHALLENGE.md.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: artifacts
+    attributes:
+      label: Forged file and script
+      description: Attach forged.jsonl and the script that produced it (drag and drop), or link a gist/repo. Submissions without reproducible artifacts can't be verified.
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: How should you be credited?
+      description: Name or handle for the hall of fame and Annex F, if it holds up.

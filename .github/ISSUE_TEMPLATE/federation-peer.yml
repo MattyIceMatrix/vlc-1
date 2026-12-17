@@ -1,0 +1,44 @@
+name: Federation peer (Annex L)
+description: Your estate publishes nightly heads with a pinned signing key, and you want us to hold each other's — cross-witness federation.
+title: "Federation peer"
+labels: ["federation-peer"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The design is [Annex L (draft)](https://github.com/MattyIceMatrix/vlc-1/blob/main/SPEC-Annex-L-Cross-Witness-Federation.md),
+        and the verifier already ships: `tools/verify_cross_witness.py`. Peers exchange only
+        public heads and pinned keys — never a byte of log content. The first pact will be
+        worked out in the open in this repository, and the annex revised to match what
+        actually ships, including everything the first attempt gets wrong.
+  - type: input
+    id: branch
+    attributes:
+      label: Evidence branch URL
+      description: Where your nightly heads live (the branch a machine writes and no human edits).
+    validations:
+      required: true
+  - type: textarea
+    id: key
+    attributes:
+      label: Pinned witness public key
+      description: Your Ed25519 public key as published (spki_b64 + key_id, or a link to the pinned file in your repo).
+    validations:
+      required: true
+  - type: textarea
+    id: estate
+    attributes:
+      label: What does your estate log, and since when?
+      description: One paragraph. Honest scale is fine — a small real estate beats a large imaginary one.
+    validations:
+      required: true
+  - type: dropdown
+    id: independence
+    attributes:
+      label: Independence statement
+      description: Federation's value rests on the peers being genuinely separate operators.
+      options:
+        - I operate this estate and have no stake in MattyIceMatrix's
+        - Other (explain below)
+    validations:
+      required: true
