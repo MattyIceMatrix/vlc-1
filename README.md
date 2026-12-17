@@ -231,6 +231,16 @@ gaps; every fix shipped the same day, and the fixes are themselves graded
 here. To run the same gateway in front of your own agents for two weeks,
 recording only: [the shadow trial](https://vlc-1.moorematthew131.workers.dev/octa-trial.html).
 
+Two additions from 17 Dec 2026: every night [`tools/reconcile_day.py`](tools/reconcile_day.py)
+re-derives, in public and from the published logs alone, that what the gateway
+claimed and what the witness saw agree in both directions, committing the result
+as `live/<day>/reconcile.json` (a divergence is committed too, then the run goes
+red); and all four production adapters now carry per-requirement **evidence
+citations** — runner digest, output digest, negative control — so their grades
+read "4 of 16 attested requirements carry a reproducible evidence artefact"
+rather than resting on bare assertions. The timestamp-renewal rule is written
+down in [`registry/live/README.md`](registry/live/README.md).
+
 ## Scoring other people's logs
 
 [`THIRD-PARTY.md`](THIRD-PARTY.md) scores eight formats. Six are scored from their
