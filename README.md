@@ -1,6 +1,15 @@
 # VLC-1 — Verifiable Completeness for AI System Logs
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22728393.svg)](https://doi.org/10.5281/zenodo.22728393)
+[![CI](https://github.com/MattyIceMatrix/vlc-1/actions/workflows/ci.yml/badge.svg)](https://github.com/MattyIceMatrix/vlc-1/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/vlc-check?label=vlc-check)](https://pypi.org/project/vlc-check/)
+[![licence](https://img.shields.io/badge/licence-MIT%20code%20%2B%20CC0%20spec-blue)](LICENSE)
+[![live evidence](https://img.shields.io/badge/live%20evidence-nightly%2C%20Bitcoin--anchored-brightgreen)](https://vlc-1.moorematthew131.workers.dev/octa-status.html)
+
+**Watch it run against a real system:** the author's own AI gateway grades itself
+against this spec every night and publishes the evidence where no human edits it —
+[live status page](https://vlc-1.moorematthew131.workers.dev/octa-status.html) ·
+[evidence branch](https://github.com/MattyIceMatrix/vlc-1/tree/live-anchors). (Added 2026-12-17.)
 
 *Current version **1.4.17-draft**, packaged as `vlc-check` 1.1.0 on PyPI. The newest
 version with a DOI is 1.4.17-draft ([10.5281/zenodo.25205213](https://doi.org/10.5281/zenodo.25205213));
