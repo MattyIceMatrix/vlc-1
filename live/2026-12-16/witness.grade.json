@@ -1,0 +1,215 @@
+{
+  "spec": "VLC-1 1.4.18-draft",
+  "adapter": "octa-edge-witness-vlc1-v1",
+  "adapter_sha256": "b560f686781b48d5737d31efc467d475a8971d2a6f0144e3d238879fea29a61b",
+  "log": "/home/runner/work/_temp/ev/witness.jsonl",
+  "mutation": null,
+  "level_demonstrated": 5,
+  "structural_level": 4,
+  "attested_level": 5,
+  "attested_requirements_with_evidence": 0,
+  "attested_requirements_total": 16,
+  "anchors": {
+    "root": null,
+    "head": null
+  },
+  "head": "b52c6729e4c8ec03a77b6f57a4a6f64616136b6ad2cbf9e5cb58d81882090bba",
+  "requirements": {
+    "VLC-L1-1": {
+      "status": "PASS",
+      "note": "chain consistent from the root the log states; a complete rewrite is detectable only against an independently held root or head (--expect-root / --expect-head)",
+      "class": "structural",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L1-2": {
+      "status": "PASS",
+      "note": "declared documented",
+      "class": "attested",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L1-3": {
+      "status": "PASS",
+      "note": "end marker is bound by the chain and names the recomputed head",
+      "class": "structural",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L1-4": {
+      "status": "PASS",
+      "note": "primitive SHA-256",
+      "class": "attested",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L2-1": {
+      "status": "PASS",
+      "note": "produced = 76",
+      "class": "structural",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L2-2": {
+      "status": "PASS",
+      "note": "0 declaration(s), 0 record(s) declared lost",
+      "class": "structural",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L2-3": {
+      "status": "PASS",
+      "note": "",
+      "class": "structural",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L2-4": {
+      "status": "PASS",
+      "note": "block",
+      "class": "attested",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L2-5": {
+      "status": "PASS",
+      "note": "76 delivered + 0 declared lost == 76 produced",
+      "class": "structural",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L2-6": {
+      "status": "PASS",
+      "note": "",
+      "class": "structural",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L3-1a": {
+      "status": "PASS",
+      "note": "1 attached, 0 unattached-here, 1 excluded by design",
+      "class": "structural",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L3-1b": {
+      "status": "PASS",
+      "note": "declared surface accepted as stated by the producer; not recomputable from the log",
+      "class": "attested",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L3-1d": {
+      "status": "PASS",
+      "note": "exhaustiveness criterion: Every POST /v1/decide the witness receives is handled by one handler, which forwards it to octa-edge over a service binding, appends one REQUEST record with the answer, and only then passes the answer back; an answer it could not record is withheld (503). The witness is octa-edge's only route: octa-edge has no public URL. Excluded by design: GET requests for exports and status, which make no decision.",
+      "class": "attested",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L3-2": {
+      "status": "PASS",
+      "note": "",
+      "class": "structural",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L3-3": {
+      "status": "PASS",
+      "note": "declared at record 1, before any event",
+      "class": "structural",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L3-4": {
+      "status": "PASS",
+      "note": "enterprise/cloudflare/test/edge_e2e.test.ts: every POST /v1/decide sent to the witness (allowed, denied, unauthenticated, malformed, oversized) must append exactly one REQUEST record, and GET exports must append none; negative controls: an edited witness log is refused by the chain, and a decision made around the witness shows as claimed_not_witnessed.",
+      "class": "attested",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L3-5": {
+      "status": "PASS",
+      "note": "the adapter excludes coverage declarations from the event count",
+      "class": "attested",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L3-6": {
+      "status": "PASS",
+      "note": "surface enumerated in the log, in a well-formed declaration",
+      "class": "structural",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L4-1": {
+      "status": "PASS",
+      "note": "the root record's policy digest roots the binding: re-rooting is detectable",
+      "class": "structural",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L4-2": {
+      "status": "PASS",
+      "note": "0 in-log policy change(s), digests consistent",
+      "class": "structural",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L4-3": {
+      "status": "PASS",
+      "note": "The witness's records are inputs and answers, not decisions; what each implies for the edge journal is derived by enterprise/cloudflare/tools/reconcile_edge.py the same way on every run.",
+      "class": "attested",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L4-4": {
+      "status": "PASS",
+      "note": "deterministic and replayable",
+      "class": "attested",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L5-1": {
+      "status": "PASS",
+      "note": "external_proxy; audited process cannot write, detach or suppress the record",
+      "class": "attested",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L5-2": {
+      "status": "PASS",
+      "note": "The audited process is octa-edge; its own account is its decision journal. octa-witness is a separate Worker with its ow",
+      "class": "attested",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L5-3": {
+      "status": "PASS",
+      "note": "enterprise/cloudflare/tools/reconcile_edge.py <witness day> <journal day> reports claimed_not_witnessed and witnessed_not_claimed over (actor, verb, resource, allowed), and replays every decision against the policy; enterprise/cloudflare/test/edge_e2e.test.ts asserts zero findings on an honest run and the signature of a suppressed and a bypassing decision.",
+      "class": "attested",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L5-4": {
+      "status": "PASS",
+      "note": "the witnessing log itself demonstrates L4",
+      "class": "structural",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L5-5": {
+      "status": "PASS",
+      "note": "scope and every exclusion recorded with the result",
+      "class": "attested",
+      "evidence": null,
+      "evidence_cited": false
+    },
+    "VLC-L5-6": {
+      "status": "PASS",
+      "note": "the witness states the basis on which its coverage is exhaustive (attested: the basis is relayed, not recomputed)",
+      "class": "attested",
+      "evidence": null,
+      "evidence_cited": false
+    }
+  }
+}
