@@ -33,6 +33,9 @@ witness's signed day statements are verified here with WebCrypto against the key
   <li><b>bytes</b>: <code>level_shown_by_bytes</code> from the checker's <code>--report-v2</code> grade —
       the most the delivered bytes establish, as distinct from what is attested.</li>
   <li><b>⏱</b>: the day's heads carry an OpenTimestamps proof (Bitcoin-anchored once the calendars commit).</li>
+  <li><b>reconcile</b>: the nightly public re-derivation (<code>tools/reconcile_day.py</code>, added 17 Dec 2026)
+      that what the gateway claimed and what the witness saw agree in both directions; a ✓ is the committed
+      artifact's own verdict, fetched from the anchors branch, and a divergence shows red with its finding count.</li>
 </ul>
 <p id="status" class="muted">Loading…</p>
 <div id="table"></div>
@@ -81,7 +84,7 @@ the external findings this page exists because of.</p>
       try { const g = await jget(`${RAW}/live/${day}/${k}.grade.v2.json`); return g.level_shown_by_bytes; }
       catch { return null; }
     };
-    let html = "<table><tr><th>day (UTC)</th>" + KINDS.map((k) => `<th>${k}</th>`).join("") + "<th>⏱</th></tr>";
+    let html = "<table><tr><th>day (UTC)</th>" + KINDS.map((k) => `<th>${k}</th>`).join("") + "<th>⏱</th><th>reconcile</th></tr>";
     for (const day of sorted) {
       html += `<tr><td><code>${esc(day)}</code></td>`;
       for (const k of KINDS) {
@@ -108,7 +111,17 @@ the external findings this page exists because of.</p>
         const r = await fetch(`${RAW}/live/${day}/heads.txt.ots`, { method: "HEAD" });
         if (r.ok) ots = `<a href="${RAW}/live/${day}/heads.txt.ots">✓</a>`;
       } catch { /* leave dash */ }
-      html += `<td>${ots}</td></tr>`;
+      const recParts = [];
+      for (const [nm, file] of [["office", "reconcile.json"], ["site", "site-reconcile.json"]]) {
+        try {
+          const j = await jget(`${RAW}/live/${day}/${file}`);
+          const n = (j.claimed_not_witnessed?.length ?? 0) + (j.witnessed_not_claimed?.length ?? 0);
+          recParts.push(j.result === "consistent" && n === 0
+            ? `<span class="ok">${nm} ✓</span>`
+            : `<span class="fail">${nm}: ${esc(j.result)} (${n} finding${n === 1 ? "" : "s"})</span>`);
+        } catch { /* no artifact for this day/kind */ }
+      }
+      html += `<td>${ots}</td><td>${recParts.length ? recParts.join("<br>") : '<span class="muted">—</span>'}</td></tr>`;
     }
     html += "</table>";
     document.getElementById("table").innerHTML = html;
