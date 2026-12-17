@@ -79,3 +79,18 @@ The nightly extras run commits its output as `live/<day>/reconcile.json`
 artifact anyone can re-run, not a claim. Deliberately not included: the policy
 replay, which needs the producer's policy source and stays with the producer's
 own tools; the artifact says so in its `scope`.
+
+## Timestamp renewal (written down 17 Dec 2026)
+
+The `heads.txt.ots` proofs are SHA-256 OpenTimestamps attestations into Bitcoin. The nightly
+extras run upgrades every pending proof until the calendar servers deliver the Bitcoin
+attestation, usually within a day; an upgraded proof is committed, never hand-edited.
+
+A timestamp's strength is its hash function's, so the renewal rule — raised on the SCITT list,
+17 Dec 2026, and adopted here — is: if SHA-256's collision resistance is credibly threatened
+(a published attack materially below the generic bound), every day's `heads.txt` is
+re-timestamped with a successor hash function before relying on the old proofs, and the new
+proofs are committed alongside the old ones, which stay in history as what was known when.
+Until that day, the nightly upgrade pass is the whole policy. A reader who needs a stricter
+deadline than "credibly threatened" should apply their own and treat an un-renewed proof past
+it as "cannot be determined", not as invalid.
