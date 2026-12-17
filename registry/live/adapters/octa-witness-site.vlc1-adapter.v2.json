@@ -80,8 +80,7 @@
       "ref": "enterprise/cloudflare/tools/reconcile_site.py <site witness day> <site journal day> pairs every witnessed answer with its journal decision by decision_seq on (method, route, size, admin_key_present, allowed), reports claimed_not_witnessed and witnessed_not_claimed, and replays every decision against src/site-policy.json; enterprise/cloudflare/test/site_witness_e2e.test.ts asserts zero findings on an honest run and the signature of a suppressed, an altered and a bypassing decision."
     }
   },
-
-  "evidence": {
+"evidence": {
     "VLC-L4-3": {
       "test": "site-policy-replay-2026-12-16",
       "what": "decideSite() replayed over all 22 site decisions of 2026-12-16 by reconcile_site.py against the policy bound into the chain root: replayed 22, replay_mismatches 0, claimed_not_witnessed 0, witnessed_not_claimed 0.",
@@ -127,6 +126,39 @@
       "negative_control": "a one-byte edit to the statement fails signature verification, exit 2; an edited COVERAGE record breaks the chain whose head the statement signs",
       "result": "PASS",
       "availability": "public: verifier, statement and pinned key in this repository (live-anchors branch)"
+    },
+    "VLC-L3-4": {
+      "test": "site-e2e-one-record-per-decision-2026-12-17",
+      "what": "test/site_witness_e2e.test.ts and test/site.test.ts run against the real checker: one record per decision, none for non-facts, no answer without a record; the site journal grades and replays, and a REMOVAL and an EDIT were exercised live in this run, both caught. 6/6 pass.",
+      "runner": "enterprise/cloudflare/test/site_witness_e2e.test.ts (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:8a72d71eef15ad3cad8499c3f90923765a58a7a7d53d8c25d87bc739c82b633e",
+      "output": "run log of 2026-12-17, kept in the operator's records",
+      "output_digest": "sha256:82c871d73db884ebf0e0369d35bd5cae121fc1e0858eca51a6a38d8e4e8002af",
+      "negative_control": "run live in this execution: a record removed and a record edited each fail the grade; the CI mutant battery repeats them on every push",
+      "result": "PASS",
+      "availability": "producer repository, private; re-runnable with VLC1_REPO pointed at any vlc-1 checkout"
+    },
+    "VLC-L5-1": {
+      "test": "site-e2e-edges-cannot-vanish-2026-12-17",
+      "what": "the same run's independence test: an honest run reconciles and both logs grade attested L5; a suppressed, an altered and a bypassing edge are each caught as a named divergence rather than vanish.",
+      "runner": "enterprise/cloudflare/test/site_witness_e2e.test.ts (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:8a72d71eef15ad3cad8499c3f90923765a58a7a7d53d8c25d87bc739c82b633e",
+      "output": "run log of 2026-12-17, kept in the operator's records",
+      "output_digest": "sha256:82c871d73db884ebf0e0369d35bd5cae121fc1e0858eca51a6a38d8e4e8002af",
+      "negative_control": "the suppressed, altered and bypassing edges in the run are the controls: each must be caught, and is",
+      "result": "PASS",
+      "availability": "producer repository, private; re-runnable with VLC1_REPO pointed at any vlc-1 checkout"
+    },
+    "VLC-L5-2": {
+      "test": "site-e2e-front-door-as-stated-2026-12-17",
+      "what": "the front door the adapter describes is the one the run exercises: deny by default, routes and caps as the site implements them, facts normalised and anything else refused as non-facts, the handler answering nothing it did not record.",
+      "runner": "enterprise/cloudflare/test/site_witness_e2e.test.ts (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:8a72d71eef15ad3cad8499c3f90923765a58a7a7d53d8c25d87bc739c82b633e",
+      "output": "run log of 2026-12-17, kept in the operator's records",
+      "output_digest": "sha256:82c871d73db884ebf0e0369d35bd5cae121fc1e0858eca51a6a38d8e4e8002af",
+      "negative_control": "non-facts must produce no record and no decision, and do; an unrecorded answer is impossible by the handler test",
+      "result": "PASS",
+      "availability": "producer repository, private; re-runnable with VLC1_REPO pointed at any vlc-1 checkout"
     }
   }
 }

@@ -80,8 +80,7 @@
       "ref": "enterprise/cloudflare/tools/reconcile_edge.py <witness day> <journal day> reports claimed_not_witnessed and witnessed_not_claimed over (actor, verb, resource, allowed), and replays every decision against the policy; enterprise/cloudflare/test/edge_e2e.test.ts asserts zero findings on an honest run and the signature of a suppressed and a bypassing decision."
     }
   },
-
-  "evidence": {
+"evidence": {
     "VLC-L4-3": {
       "test": "policy-replay-2026-12-16",
       "what": "decide() replayed over every one of the 76 decisions of 2026-12-16 by reconcile_edge.py against the policy bound into the chain root: replay_mismatches 0, claimed_not_witnessed 0, witnessed_not_claimed 0.",
@@ -127,6 +126,39 @@
       "negative_control": "a one-byte edit to the statement fails signature verification, exit 2; an edited COVERAGE record breaks the chain whose head the statement signs",
       "result": "PASS",
       "availability": "public: verifier, statement and pinned key in this repository (live-anchors branch)"
+    },
+    "VLC-L3-4": {
+      "test": "edge-e2e-exactly-one-decision-2026-12-17",
+      "what": "test/edge_e2e.test.ts run against the real checker (VLC1_REPO): every decision journaled in one Durable Object transaction before it is answered, witnessed, reconciled, replayed and graded in one flow; requests refused before a decision append nothing; AuthZEN evaluations take the same path. 4/4 pass.",
+      "runner": "enterprise/cloudflare/test/edge_e2e.test.ts (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:f719dcc30d167b833179e21d3deefdce92d551618eacd8f749c553eb295cb8d1",
+      "output": "run log of 2026-12-17, kept in the operator's records",
+      "output_digest": "sha256:87d7aefdcc4750df196227a409a8fe30401a93b540453e25ac20e01e1b2c89a6",
+      "negative_control": "a decision removed and re-chained, and an edited record, are caught by the producer's CI mutant battery (tools/mutate_edge.py) on every push, and the same-day twin site run exercised a removal and an edit live, both caught",
+      "result": "PASS",
+      "availability": "producer repository, private; re-runnable with VLC1_REPO pointed at any vlc-1 checkout"
+    },
+    "VLC-L5-1": {
+      "test": "edge-e2e-no-path-around-the-witness-2026-12-17",
+      "what": "the same run's independence tests: no public route to decide; the journal is exported only through the witness; the witness pen holds one stable key whose signed day statements match what is served; a suppressed and a bypassing decision each surface as a reconcile divergence rather than vanish.",
+      "runner": "enterprise/cloudflare/test/edge_e2e.test.ts (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:f719dcc30d167b833179e21d3deefdce92d551618eacd8f749c553eb295cb8d1",
+      "output": "run log of 2026-12-17, kept in the operator's records",
+      "output_digest": "sha256:87d7aefdcc4750df196227a409a8fe30401a93b540453e25ac20e01e1b2c89a6",
+      "negative_control": "the suppressed and bypassing decisions in the run are the controls: each must produce a named divergence, and does",
+      "result": "PASS",
+      "availability": "producer repository, private; re-runnable with VLC1_REPO pointed at any vlc-1 checkout"
+    },
+    "VLC-L5-2": {
+      "test": "edge-e2e-audited-pipeline-as-stated-2026-12-17",
+      "what": "the pipeline the adapter describes is the one the run exercises end to end: an agent's request is decided by octa-edge, journaled before it is answered, relayed by the independent witness, and the pair reconciles; the front door offers no route around it.",
+      "runner": "enterprise/cloudflare/test/edge_e2e.test.ts (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:f719dcc30d167b833179e21d3deefdce92d551618eacd8f749c553eb295cb8d1",
+      "output": "run log of 2026-12-17, kept in the operator's records",
+      "output_digest": "sha256:87d7aefdcc4750df196227a409a8fe30401a93b540453e25ac20e01e1b2c89a6",
+      "negative_control": "a request refused before a decision must append nothing and does; a bypass of the pipeline surfaces as a reconcile divergence in the same run",
+      "result": "PASS",
+      "availability": "producer repository, private; re-runnable with VLC1_REPO pointed at any vlc-1 checkout"
     }
   }
 }
