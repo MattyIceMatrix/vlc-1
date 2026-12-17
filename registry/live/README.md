@@ -67,3 +67,15 @@ chain root is the SHA-256 of that whole record (root kind `canonical_first_recor
 `started_at` are bound too. The OCTA Workers write v2 only once switched on; until then every day is v1 and
 grades with the v1 adapters, exactly as before. Each adapter refuses the other version's days at L0, so a day
 graded with the wrong one fails loudly rather than passing.
+
+## The public reconcile (added 17 Dec 2026)
+
+`tools/reconcile_day.py` is the public re-derivation of the producer's own
+reconcile tools: it recomputes both chains (v1 and v2 roots) and matches every
+journal decision against the witness in both directions — `claimed_not_witnessed`
+(made around the witness) and `witnessed_not_claimed` (suppressed or altered).
+The nightly extras run commits its output as `live/<day>/reconcile.json`
+(and `site-reconcile.json`), so the daily "none made around the witness" is an
+artifact anyone can re-run, not a claim. Deliberately not included: the policy
+replay, which needs the producer's policy source and stays with the producer's
+own tools; the artifact says so in its `scope`.

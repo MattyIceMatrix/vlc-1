@@ -14,6 +14,10 @@
 #      the witness's own Ed25519-signed account of the day (per log: head and counts, or absent),
 #      verified here against the served key before it is committed. The key is pinned at
 #      witness-pubkey.json in the branch root: a key change fails the run until stated deliberately.
+#   6. Public reconcile (added 17 Dec 2026): live/<day>/reconcile.json (and site-reconcile.json) is
+#      tools/reconcile_day.py's account of the day — both chains recomputed, every decision matched
+#      against the witness in both directions. "None made around the witness" becomes a committed
+#      artifact, not a nightly claim; a divergence is committed first and THEN fails the run.
 # Blast radius: a GitHub-hosted runner; writes only to this repo's live-anchors branch. A repeat run is a no-op.
 name: live-evidence-extras
 on:
@@ -160,6 +164,27 @@ jobs:
             echo "::error::the witness statement did not verify against its own served key"
             exit 1
           fi
+      - name: Reconcile the day's logs, in public
+        shell: bash
+        env:
+          DAY: ${{ steps.day.outputs.day }}
+        run: |
+          set -euo pipefail
+          cd anchors
+          findings=0
+          if [ -f "live/$DAY/journal.jsonl" ] && [ -f "live/$DAY/witness.jsonl" ]; then
+            python -I ../main/tools/reconcile_day.py --kind office \
+              --journal "live/$DAY/journal.jsonl" --witness "live/$DAY/witness.jsonl" \
+              --out "live/$DAY/reconcile.json" || findings=1
+          fi
+          if [ -f "live/$DAY/site-journal.jsonl" ] && [ -f "live/$DAY/site-witness.jsonl" ]; then
+            python -I ../main/tools/reconcile_day.py --kind site \
+              --journal "live/$DAY/site-journal.jsonl" --witness "live/$DAY/site-witness.jsonl" \
+              --out "live/$DAY/site-reconcile.json" || findings=1
+          fi
+          # A divergence is evidence first, alarm second: the artifact is committed either
+          # way (next steps), and the run goes red at the end so the watch alerts.
+          echo "RECONCILE_FINDINGS=$findings" >> "$GITHUB_ENV"
       - name: Upgrade pending OpenTimestamps proofs
         shell: bash
         run: |
@@ -192,3 +217,10 @@ jobs:
             git pull -q --rebase origin live-anchors
           done
           echo "::error::could not push live-anchors"; exit 1
+      - name: Fail loud on reconcile findings (evidence already committed)
+        shell: bash
+        run: |
+          if [ "${RECONCILE_FINDINGS:-0}" = "1" ]; then
+            echo "::error::the public reconcile found divergences between journal and witness; see live/<day>/reconcile.json"
+            exit 1
+          fi
