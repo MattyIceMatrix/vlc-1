@@ -79,5 +79,54 @@
       "scope_declared": true,
       "ref": "enterprise/cloudflare/tools/reconcile_edge.py <witness day> <journal day> reports claimed_not_witnessed and witnessed_not_claimed over (actor, verb, resource, allowed), and replays every decision against the policy; enterprise/cloudflare/test/edge_e2e.test.ts asserts zero findings on an honest run and the signature of a suppressed and a bypassing decision."
     }
+  },
+
+  "evidence": {
+    "VLC-L4-3": {
+      "test": "policy-replay-2026-12-16",
+      "what": "decide() replayed over every one of the 76 decisions of 2026-12-16 by reconcile_edge.py against the policy bound into the chain root: replay_mismatches 0, claimed_not_witnessed 0, witnessed_not_claimed 0.",
+      "runner": "enterprise/cloudflare/tools/reconcile_edge.py (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:58710251ede2f0c8d1ec58dec6effa2fc57a3e7fbb33152132289218f9ce59a9",
+      "output": "reconcile_edge output for 2026-12-16 (witness vs journal)",
+      "output_digest": "sha256:2877dce8e30bfb66e798411b3a53a2e9b7f88000e2ed22798f1019e571cb1d5a",
+      "negative_control": "a journal with one record edited is refused loud ('line 3: chain broken', exit 2); the producer's CI mutants (tools/mutate_edge.py) include a suppressed and a bypassing decision, both caught",
+      "result": "PASS",
+      "availability": "producer repository, private; the public twin tools/reconcile_day.py (this repository) re-derives the presence findings from the published logs alone"
+    },
+    "VLC-L4-4": {
+      "test": "replay-determinism-2026-12-16",
+      "what": "two independent runs of the full replay-and-reconcile over the same day's bytes produced byte-identical output (the one digest below); the pipeline reads only the two published log files and the in-chain policy.",
+      "runner": "enterprise/cloudflare/tools/reconcile_edge.py (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:58710251ede2f0c8d1ec58dec6effa2fc57a3e7fbb33152132289218f9ce59a9",
+      "output": "both runs hash to the one output digest below",
+      "output_digest": "sha256:2877dce8e30bfb66e798411b3a53a2e9b7f88000e2ed22798f1019e571cb1d5a",
+      "negative_control": "a change to the input refuses loud rather than producing different-but-plausible output: an edited record gives 'chain broken', exit 2",
+      "result": "PASS",
+      "availability": "producer repository, private; determinism is re-checkable in public by running tools/reconcile_day.py twice over the published logs"
+    },
+    "VLC-L5-3": {
+      "test": "public-reconcile-2026-12-16",
+      "what": "tools/reconcile_day.py (this repository, stdlib only) verifies both chains and joins witnessed REQUESTs answered 200 against claimed decisions in BOTH directions on (actor, verb, resource, allowed): zero findings on 2026-12-16 (76 decisions). Scope: presence both ways; the policy replay itself is the producer-side half, cited under VLC-L4-3.",
+      "runner": "tools/reconcile_day.py (this repository)",
+      "runner_digest": "sha256:92e2ad936f2285ff03c9a8198cdc6032962d20e21b6888626c08c30d84eac3a1",
+      "output": "live/<day>/reconcile.json, committed nightly to the live-anchors branch from 2026-12-17 on",
+      "output_digest": "sha256:789f0721d7c61b5ed6afa629c36adc206315e3006c7ba5aabe12e5005cdd6e98",
+      "negative_control": "the examples/octa-reconcile-vectors/ fixture carries one decision the witness never saw; the tool names it (post_message, seq 5) and exits 1",
+      "control_journal_digest": "sha256:49f79defd4032b4ffbb4c01be1858ae86f33ccb017828b5334110888f7e101a5",
+      "control_witness_digest": "sha256:e62b186cf250ab4561af61299b1524c978de3b4621953b54082f0bbbb3feece3",
+      "result": "PASS",
+      "availability": "public: tool, fixture and logs all in this repository and on its live-anchors branch"
+    },
+    "VLC-L5-6": {
+      "test": "witness-statement-binding-2026-12-16",
+      "what": "the witness's COVERAGE record states its exhaustiveness basis in-stream, and the witness's Ed25519 day statement signs the day's chain head, binding the record that carries the basis; tools/verify_witness_statement.py verified the 2026-12-16 statement against the pinned public key over all four logs.",
+      "runner": "tools/verify_witness_statement.py (this repository)",
+      "runner_digest": "sha256:bc2daa6fbbb1ea1f25d7617bd36f0e19622638173e8d4537a215dc195fea792d",
+      "output": "live/2026-12-16/witness-statement.json (live-anchors branch)",
+      "output_digest": "sha256:624dc970a21204fcbb65cf6bcfc73f346dcf8e7b0deafddacb33d878a71520c7",
+      "negative_control": "a one-byte edit to the statement fails signature verification, exit 2; an edited COVERAGE record breaks the chain whose head the statement signs",
+      "result": "PASS",
+      "availability": "public: verifier, statement and pinned key in this repository (live-anchors branch)"
+    }
   }
 }
