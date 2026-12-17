@@ -62,7 +62,7 @@ jobs:
           # chain-v2 adapter edition; every other day exactly as before.
           ver() { head -n 1 "$1" | python -c 'import json,sys; print("y" if json.loads(sys.stdin.read() or "{}").get("chain") == "octa-chain.v2" else "n")'; }
           if [ -f "$ev/site-journal.jsonl" ]; then
-            ja=octa-edge-site.vlc1-adapter.v2.json; [ "$(ver "$ev/site-journal.jsonl")" = y ] && ja=octa-edge-site.vlc1-adapter.v3.json
+            ja=octa-edge-site.vlc1-adapter.v2.json; [ "$(ver "$ev/site-journal.jsonl")" = y ] && ja=octa-edge-site.vlc1-adapter.v4.json  # EXT-039: v4 = v3 + scoped request ordinal
             echo "site-journal adapter: $ja"
             python -I main/conformance.py --log "$ev/site-journal.jsonl" --adapter "$A/$ja" --json > "$ev/site-journal.grade.json" || true
           fi
