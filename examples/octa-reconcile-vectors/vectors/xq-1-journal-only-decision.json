@@ -1,0 +1,36 @@
+{
+  "id": "xq-1",
+  "name": "Journal-only decision - lookup not verified, never none_attempted",
+  "description": "Decision seq 1 (post_message) is present in the gateway's hash-chained journal with no matching witness REQUEST record. Both chains recompute clean, so nothing was deleted from either log: the decision was made around the witness. With the journal's own claim as the only artifact, the expected finding about the independent check is lookup_not_verified. The verifier must not report none_attempted: absence of a witness record is not evidence that the witness path was skipped (the record could also be unavailable), exactly the matched pair of tests/test_lookup_verification.py in agorail-labs/agentproto-freshness-demo.",
+  "status": "proposed",
+  "section_ref": "AgentProto Q1 thread (Architecture Q1: authorization freshness), 15-17 Dec 2026; agorail-labs/agentproto-freshness-demo branch q1-lookup-not-verified, commit caf1661; VLC-1 SPEC.md reconciliation (claimed_not_witnessed)",
+  "verification_mode": "structural",
+  "input": {
+    "journal": {
+      "path": "../journal-2026-01-07.jsonl",
+      "sha256": "49f79defd4032b4ffbb4c01be1858ae86f33ccb017828b5334110888f7e101a5",
+      "chain": "octa-chain.v2",
+      "adapter": "vlc-1 registry/live/adapters/octa-edge.vlc1-adapter.v2.json"
+    },
+    "witness": {
+      "path": "../witness-2026-01-07.jsonl",
+      "sha256": "e62b186cf250ab4561af61299b1524c978de3b4621953b54082f0bbbb3feece3",
+      "chain": "octa-chain.v2",
+      "adapter": "vlc-1 registry/live/adapters/octa-edge-witness.vlc1-adapter.v2.json"
+    },
+    "reconcile_key": [
+      "seq <-> decision_seq",
+      "actor",
+      "verb",
+      "resource",
+      "allowed",
+      "args_sha256"
+    ],
+    "decision_seq": 1
+  },
+  "expected": {
+    "finding": "lookup_not_verified",
+    "never": "none_attempted"
+  },
+  "rationale": "The production shape this reproduces: OCTA's nightly reconcile names a decision present in the journal with no matching witness record (claimed_not_witnessed). The journal chain alone proves its own integrity, not that the independent check happened; only the witness's record can verify that. Reported as lookup_not_verified in both the skipped and record-unavailable histories, because the two are indistinguishable from this evidence."
+}

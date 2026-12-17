@@ -1,0 +1,35 @@
+{
+  "id": "xq-2",
+  "name": "Witness-backed decision - positive control",
+  "description": "Decision seq 0 (read_file) has a matching witness REQUEST record agreeing on actor, verb, resource, allowed and args_sha256, in a witness chain that recomputes clean. The same verifier that refuses to verify seq 1 verifies this one: the matched-case limit is about missing evidence, not about lookups being unverifiable in principle.",
+  "status": "proposed",
+  "section_ref": "AgentProto Q1 thread, 15-17 Dec 2026; agorail-labs/agentproto-freshness-demo test_independent_evidence_distinguishes_when_present",
+  "verification_mode": "structural",
+  "input": {
+    "journal": {
+      "path": "../journal-2026-01-07.jsonl",
+      "sha256": "49f79defd4032b4ffbb4c01be1858ae86f33ccb017828b5334110888f7e101a5",
+      "chain": "octa-chain.v2",
+      "adapter": "vlc-1 registry/live/adapters/octa-edge.vlc1-adapter.v2.json"
+    },
+    "witness": {
+      "path": "../witness-2026-01-07.jsonl",
+      "sha256": "e62b186cf250ab4561af61299b1524c978de3b4621953b54082f0bbbb3feece3",
+      "chain": "octa-chain.v2",
+      "adapter": "vlc-1 registry/live/adapters/octa-edge-witness.vlc1-adapter.v2.json"
+    },
+    "reconcile_key": [
+      "seq <-> decision_seq",
+      "actor",
+      "verb",
+      "resource",
+      "allowed",
+      "args_sha256"
+    ],
+    "decision_seq": 0
+  },
+  "expected": {
+    "finding": "lookup_verified"
+  },
+  "rationale": "Positive control, mirroring the freshness-demo regression's: with an independent witness record present and agreeing, the finding upgrades. Together with xq-1 this pins the evidence boundary from both sides."
+}
