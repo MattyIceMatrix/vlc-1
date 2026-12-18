@@ -1,0 +1,24 @@
+# 2026-12-18, additive (1.4.20-draft, flood-audit finding C-1): the
+# --low-memory reader must grade exactly as the default reader does, on every
+# log in the repository under every adapter (plus mutations, anchors and
+# reader edge cases), and use under 60% of its memory. The planted bugs in
+# tools/mutate_low_memory.py must all fail that parity test.
+name: low-memory-parity
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Full parity sweep (every log x every adapter, default vs --low-memory)
+        run: python3 -I tools/low_memory_parity.py
+      - name: Planted bugs in the low-memory reader (every one must be caught)
+        run: |
+          out=$(python3 -I tools/mutate_low_memory.py | tee /dev/stderr | tail -1)
+          n=$(echo "$out" | awk -F'[/ ]' '{print $1}')
+          m=$(echo "$out" | awk -F'[/ ]' '{print $2}')
+          [ "$n" = "$m" ] && [ "$m" -ge 14 ] || { echo "low-memory mutants: $out (floor 14)"; exit 1; }

@@ -39,7 +39,7 @@ Exit codes (EXT-023):
 """
 import argparse, hashlib, json, os, re, shutil, sys, tempfile
 
-VERSION = "VLC-1 1.4.19-draft"
+VERSION = "VLC-1 1.4.20-draft"
 
 PASS, FAIL, NA = "PASS", "FAIL", "n/a"
 
@@ -168,6 +168,94 @@ def load(path, ad):
             # a field of the line itself
             cls = dig(o, rb["unbound_class_field"])
         out.append(Rec(i, l, o, str(cls) if cf else "?", h if isinstance(h, str) else None))
+    return out
+
+
+# 1.4.20-draft, opt-in (--low-memory / check(..., low_memory=True)). Found by
+# the 2026-12-18 flood audit (finding C-1): load() holds the whole file three
+# times over while it reads, and then every record's parsed dict for the whole
+# run -- about 1.4 KB a record on a 200-byte line, so a billion-record day
+# needs terabytes. Under this option the delivered set is read twice, line by
+# line: once to prove it is UTF-8 (so the error a reader gets is the same one
+# load() gives, for the same byte), once to parse. Each record then keeps only
+# its line, class and hash; its parsed form is rebuilt from the line each time
+# a level check reads it. The verdict is required to be identical to load()'s,
+# report for report and error for error (tools/low_memory_parity.py, with the
+# planted bugs in tools/mutate_low_memory.py). It trades time for memory: the
+# levels and every requirement are computed exactly as without the option.
+class LeanRec:
+    __slots__ = ("i", "raw", "cls", "hash", "_rb")
+
+    def __init__(self, i, raw, cls, h, rb):
+        self.i, self.raw, self.cls, self.hash, self._rb = i, raw, cls, h, rb
+
+    @property
+    def obj(self):
+        # already parsed and bound once by load_lean, so this cannot raise
+        o = json.loads(self.raw, object_pairs_hook=_no_duplicate_names,
+                       parse_constant=_reject_nonfinite)
+        if self._rb:
+            _bind_record(o, self.i, self._rb)
+        return o
+
+
+def _lean_lines(path):
+    """Yield the delivered set's non-blank lines, exactly as load() splits them
+    (universal newlines, blank lines dropped), reading one line at a time."""
+    with open(path, "rb") as f:
+        for chunk in f:
+            # chunks end at b"\n", which is never inside a UTF-8 sequence, and a
+            # "\r\n" pair is never split across two of them
+            text = chunk.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+            for l in text.split("\n"):
+                if l.strip():
+                    yield l
+
+
+def load_lean(path, ad):
+    """load(), in bounded memory per record. Same verdicts, same errors."""
+    try:
+        with open(path, "rb") as f:
+            offset, newlines = 0, 0
+            for chunk in f:
+                try:
+                    chunk.decode("utf-8")
+                except UnicodeDecodeError as e:
+                    start = offset + e.start
+                    line = newlines + chunk.count(b"\n", 0, e.start) + 1
+                    raise LogError(f"line {line} is not valid UTF-8 (byte offset {start}); "
+                                   f"an undecodable record cannot be hashed as delivered")
+                offset += len(chunk)
+                newlines += chunk.count(b"\n")
+    except OSError as e:
+        raise UsageError(f"log not readable: {path}: {e.strerror or e}")
+    hf = ad["integrity"].get("hash_field")
+    cf = ad.get("record_class_field")
+    rb = ad.get("record_binding")
+    out = []
+    try:
+        for i, l in enumerate(_lean_lines(path)):
+            try:
+                o = json.loads(l, object_pairs_hook=_no_duplicate_names,
+                               parse_constant=_reject_nonfinite)
+            except LogError as e:
+                raise LogError(f"record {i}: {e}")
+            except Exception:
+                raise LogError(f"record {i} is not parseable as JSON")
+            if not isinstance(o, dict):
+                raise LogError(f"record {i} is not a JSON object")
+            if rb:
+                _bind_record(o, i, rb)
+            h = dig(o, hf)
+            cls = dig(o, cf) if cf else "?"
+            if rb and cf and cls is None and rb.get("unbound_class_field"):
+                cls = dig(o, rb["unbound_class_field"])
+            out.append(LeanRec(i, l, sys.intern(str(cls)) if cf else "?",
+                               h if isinstance(h, str) else None, rb))
+    except OSError as e:
+        raise UsageError(f"log not readable: {path}: {e.strerror or e}")
+    if not out:
+        raise LogError("the delivered set is empty: no record to verify")
     return out
 
 
@@ -3095,7 +3183,7 @@ def _parse_prefix_entry(v, entry_field):
 
 
 def _check(log_path, ad, adapter_sha256, expect_root=None, expect_head=None, mutation=None,
-           operator_key=None, expect_prefix_head=None, entry_field=None):
+           operator_key=None, expect_prefix_head=None, entry_field=None, low_memory=False):
     for name, v in (("expect_root", expect_root), ("expect_head", expect_head),
                     ("operator_key", operator_key)):
         if v is not None and not (isinstance(v, str) and HEX64.match(v.lower())):
@@ -3123,7 +3211,7 @@ def _check(log_path, ad, adapter_sha256, expect_root=None, expect_head=None, mut
     head = None
     try:
         try:
-            recs = load(path, ad)
+            recs = load_lean(path, ad) if low_memory else load(path, ad)
             head = check_l1(recs, ad, res, ctx)
             check_l2(recs, ad, res, ctx)
             check_l3(recs, ad, res)
@@ -3219,7 +3307,7 @@ def add_report_v2(rep, ad, log_path):
 
 
 def check(log_path, adapter_path, expect_root=None, expect_head=None, operator_key=None,
-          expect_prefix_head=None, entry_field=None, report_v2=False):
+          expect_prefix_head=None, entry_field=None, report_v2=False, low_memory=False):
     """Score one JSONL log against one adapter and return the report.
 
     The return value is exactly the object `conformance.py --json` prints:
@@ -3244,10 +3332,15 @@ def check(log_path, adapter_path, expect_root=None, expect_head=None, operator_k
     obtained out of band. Needed only by adapters that declare
     signatures.mode "key_statement_hop"; without it their declarations cannot
     be shown to be the producer's, and VLC-L2-3 fails saying so.
+
+    low_memory (1.4.20-draft): read the log line by line and keep only each
+    record's line, rebuilding its parsed form when a check reads it. Same
+    report, in a fraction of the memory, for more time.
     """
     ad, digest = load_adapter(adapter_path)
     rep = _check(log_path, ad, digest, expect_root, expect_head, operator_key=operator_key,
-                 expect_prefix_head=expect_prefix_head, entry_field=entry_field)
+                 expect_prefix_head=expect_prefix_head, entry_field=entry_field,
+                 low_memory=low_memory)
     return add_report_v2(rep, ad, log_path) if report_v2 else rep
 
 
@@ -3332,13 +3425,16 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--report-v2", action="store_true",
                     help="1.4.18-draft: add level_shown_by_bytes, level_demonstrated_is and advisories")
+    ap.add_argument("--low-memory", action="store_true",
+                    help="1.4.20-draft: read the log line by line and keep only each record's line; "
+                         "same report, a fraction of the memory, more time")
     a = ap.parse_args(argv)
 
     try:
         ad, digest = load_adapter(a.adapter)
         rep = _check(a.log, ad, digest, a.expect_root, a.expect_head, a.mutate,
                      operator_key=a.operator_key, expect_prefix_head=a.expect_prefix_head,
-                     entry_field=a.entry_field)
+                     entry_field=a.entry_field, low_memory=a.low_memory)
         if a.report_v2:
             rep = add_report_v2(rep, ad, a.log)
     except (AdapterError, UsageError) as e:

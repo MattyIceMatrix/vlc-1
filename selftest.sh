@@ -1565,6 +1565,17 @@ case "$R28" in
 esac
 
 hr
+echo "29. LOW-MEMORY READER -- --low-memory grades exactly as the default reader (1.4.20-draft, C-1)"
+R29=$(python3 -I tools/low_memory_parity.py --quick 2>&1 | tail -1) || true
+case "$R29" in
+  "low-memory parity: "*" cases identical")
+     A29=${R29#low-memory parity: }; A29=${A29% cases identical}
+     if [ "${A29%%/*}" = "${A29##*/}" ]; then ok "low-memory: $A29 cases identical, memory under 60% (full sweep and 14 planted bugs in CI)"
+     else bad "low-memory parity: $R29"; fi ;;
+  *) bad "low-memory parity: $R29 (python3 tools/low_memory_parity.py --quick)" ;;
+esac
+
+hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
 exit $FAIL
