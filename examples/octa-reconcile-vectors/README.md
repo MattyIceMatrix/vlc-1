@@ -62,3 +62,20 @@ Join journal `class:"decision"` records to witness `class:"REQUEST"` records
 on `seq == decision_seq`; a match must also agree on `actor`, `verb`,
 `resource`, `allowed` and `args_sha256`. Matched → `lookup_verified`.
 Unmatched → `lookup_not_verified`, with `none_attempted` never inferred.
+
+## Independent cross-suite comparison (added 2026-12-18)
+
+Arjun Garg published an independently implemented adapter and comparison
+matrix for these vectors on his branch `q1-lookup-not-verified`:
+[`q1-cross-suite/` at commit `ca56f45`](https://github.com/agorail-labs/agentproto-freshness-demo/tree/ca56f4574a4c61b156a90b1d696694ed2093f1f1/q1-cross-suite)
+([commit](https://github.com/agorail-labs/agentproto-freshness-demo/commit/ca56f4574a4c61b156a90b1d696694ed2093f1f1)).
+It carries the xq-1/xq-2 comparisons, four controlled cases (binding
+mismatch, ambiguous witnesses, missing records, invalid chain), the
+journal/witness-to-retained-report mapping, and the matrix with its
+applicability limits.
+
+Checked here, read-only, without running its code: its four fixture copies
+are byte-identical to this directory at commit `5766a2e` (SHA-256
+`49f79def…` journal, `e62b186c…` witness, `164620b1…` xq-1, `b95725d7…`
+xq-2). The findings agree across the shared cases only under its stated
+mapping; the package says so, and so does this note.
