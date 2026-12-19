@@ -117,3 +117,16 @@ First live check (19 Dec, part day): witness record structural L4 / attested L5;
 the journal; the 10 decisions made before the witness existed (seq 0 to 9) show as claimed_not_witnessed, as they
 should. 20 Dec is the first full day routed through the witness. Bot Gate is not witnessed: its callers reach it
 directly.
+
+## OCTA Bot Gate notary (added 2026-12-20)
+
+Bot Gate's visitors reach it directly, so no witness can stand in front of it. Since 20 Dec (about 01:10 Berlin)
+Bot Gate hands every decision, before answering, to octa-witness over a private service binding, and the witness
+keeps its own chained copy. `live-evidence-notary.yml` (01:50 UTC, backup 04:50) anchors that copy, grades it with
+`adapters/octa-notary-botgate.vlc1-adapter.v1.json`, and reconciles it against the anchored `botgate.jsonl` with
+`tools/reconcile_notary_day.py`. Limit: Bot Gate reports its own decisions, so this proves a second, independent
+copy exists and matches, not that each decision was right.
+
+First live check (19 Dec UTC, part day): copy structural L4 / attested L5; all 6 copies match their journal
+records by hash and fields; decisions 0 to 3, made before the notary existed, show as notary_missing, as they
+should. 20 Dec is the first full day.
