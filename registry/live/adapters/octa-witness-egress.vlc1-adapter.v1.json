@@ -1,0 +1,85 @@
+{
+ "name": "octa-witness-egress-vlc1-v1",
+ "producer": "OCTA Egress witness (Cloudflare Worker octa-witness, Durable Object instance \"egress\"; GET /v1/witness/egress/<day>.jsonl)",
+ "description": "Canonical-JSON SHA-256 chain, one per UTC day, of every outbound request the office sent to OCTA Egress through octa-witness and the answer Egress gave, rooted in a digest of the egress-witness configuration, with an in-chain COVERAGE record and a self-bound END marker on export. The record is written before the answer is passed back; an answer it could not record is withheld. Records hold method, host, SHA-256 of the URL and of the body, the HTTP status, the verdict and Egress's journal seq; never the URL, the body, headers or tokens. Added 2026-12-19.",
+ "record_class_field": "class",
+ "marker_classes": [
+  "EPOCH_START",
+  "END"
+ ],
+ "integrity": {
+  "mechanism": "sha256-chain-canonical",
+  "hash_field": "hash",
+  "primitive": "SHA-256",
+  "documented": true,
+  "primitive_documented": true,
+  "root": {
+   "kind": "field_of_first_record",
+   "field": "policy_digest",
+   "transform": "sha256"
+  },
+  "end_marker": {
+   "class": "END",
+   "head_field": "head",
+   "self_bound": true
+  }
+ },
+ "loss": {
+  "mode": "declaration",
+  "declaration_class": "DROP",
+  "count_field": "lost",
+  "overflow_behaviour": "block",
+  "produced": {
+   "kind": "sum_of_end_marker_fields",
+   "fields": [
+    "records",
+    "lost_total"
+   ]
+  },
+  "interval_fields": [
+   "from_seq",
+   "to_seq"
+  ],
+  "event_ordinal_field": "seq"
+ },
+ "coverage": {
+  "mode": "enumerated",
+  "declaration_class": "COVERAGE",
+  "attached_field": "attached",
+  "unattached_field": "unattached_here",
+  "by_design_field": "excluded_by_design",
+  "basis_field": "basis",
+  "bidirectional_test": {
+   "exists": true,
+   "negative_control": true,
+   "ref": "enterprise/cloudflare/test/egress_witness.test.ts: every request (forwarded, refused, refused before a decision) appends exactly one REQUEST record; an answer that cannot be recorded is withheld; negative controls: test/reconcile_egress_test.py refuses an edited chain and finds a decision made around the witness."
+  }
+ },
+ "policy": {
+  "mode": "chain_root",
+  "digest_field": "policy_digest",
+  "change_class": "POLICY",
+  "change_note": "The egress-witness configuration (enterprise/cloudflare/src/gate_witness.ts EGRESS_WITNESS_CONFIG) is bound into each day's root.",
+  "replay": {
+   "deterministic": true,
+   "reference": "The witness's records are requests and answers, not decisions; what each implies for Egress's journal is derived by enterprise/cloudflare/tools/reconcile_egress.py the same way on every run."
+  }
+ },
+ "non_event_classes": [
+  "EPOCH_START",
+  "END",
+  "DROP",
+  "COVERAGE",
+  "POLICY"
+ ],
+ "independence": {
+  "mode": "external_proxy",
+  "audited_process_can_write_records": false,
+  "boundary_statement": "The audited process is OCTA Egress; its own account is its egress journal. octa-witness is a separate Worker with its own Durable Object storage; octa-egress has no binding to it and no channel to it except its answers, so it cannot write, delete, reorder or suppress the witness's records. Egress can still decide on requests that reach its public URL directly; those show as claimed_not_witnessed. Both Workers run on one Cloudflare account: the boundary is Worker isolation under one operator; it does not hold against that account's owner or against Cloudflare.",
+  "reconciliation": {
+   "bidirectional": true,
+   "scope_declared": true,
+   "ref": "enterprise/cloudflare/tools/reconcile_egress.py <egress witness day> <egress journal day> pairs every witnessed request Egress answered with a journal seq with its journal decision by seq on (method, host, url_sha256, body_sha256, allowed), and reports claimed_not_witnessed and witnessed_not_claimed; test/reconcile_egress_test.py asserts zero findings on an honest pair and the signature of a bypassing, an altered, a suppressed and a double-named decision; tools/mutate_egress_witness.py plants 13 bugs, all caught. Public re-derivation: vlc-1 tools/reconcile_egress_day.py."
+  }
+ }
+}

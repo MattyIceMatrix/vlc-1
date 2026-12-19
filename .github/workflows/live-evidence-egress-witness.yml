@@ -1,0 +1,94 @@
+# Live OCTA Egress witness evidence (added 2026-12-19): once a day, after live-evidence-egress has anchored the
+# previous UTC day's Egress journal, fetch octa-witness's egress record for the same day, grade it, reconcile it both
+# ways against the anchored journal (tools/reconcile_egress_day.py), and commit the record, its grade and the
+# reconcile result to live-anchors. A day with no witnessed egress is skipped.
+# Blast radius: a GitHub-hosted runner; writes only to this repo's live-anchors branch.
+name: live-evidence-egress-witness
+on:
+  schedule:
+    - cron: "35 1 * * *"
+    - cron: "35 4 * * *"    # backup: a repeat run skips days already anchored
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "UTC day (YYYY-MM-DD); empty = yesterday"
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: live-evidence
+  cancel-in-progress: false
+jobs:
+  anchor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WITNESS: ${{ vars.OCTA_WITNESS_URL || 'https://octa-witness.moorematthew131.workers.dev' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch the witness record and the anchored journal
+        id: fetch
+        shell: bash
+        env:
+          DAY_IN: ${{ inputs.day }}
+        run: |
+          set -euo pipefail
+          day="${DAY_IN:-$(date -u -d yesterday +%F)}"
+          [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "bad day: $day"; exit 1; }
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+          ev="$RUNNER_TEMP/ev"; mkdir -p "$ev"
+          code=$(curl -sS --max-time 30 -o "$ev/egress-witness.jsonl" -w '%{http_code}' "$WITNESS/v1/witness/egress/$day.jsonl")
+          echo "egress-witness: HTTP $code"
+          if [ "$code" = 404 ]; then echo "none=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ "$code" = 200 ] || { echo "::error::witness export failed (HTTP $code)"; exit 1; }
+          git init -q anchors && cd anchors
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin live-anchors && git checkout -q -b live-anchors FETCH_HEAD
+          if [ -e "live/$day/egress-witness.jsonl" ]; then echo "already anchored"; echo "none=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ -f "live/$day/egress.jsonl" ] || { echo "::error::the Egress journal for $day is not anchored yet (live-evidence-egress runs first)"; exit 1; }
+      - name: Grade and reconcile
+        if: steps.fetch.outputs.none != '1'
+        shell: bash
+        env:
+          DAY: ${{ steps.fetch.outputs.day }}
+        run: |
+          set -uo pipefail
+          ev="$RUNNER_TEMP/ev"
+          python -I main/conformance.py --log "$ev/egress-witness.jsonl" --adapter main/registry/live/adapters/octa-witness-egress.vlc1-adapter.v1.json --json > "$ev/egress-witness.grade.json" || true
+          python -c "import json,sys; g=json.load(open(sys.argv[1])); print('structural', g.get('structural_level'), 'attested', g.get('attested_level')); sys.exit(0 if isinstance(g.get('structural_level'),int) and g['structural_level']>=4 else 1)" "$ev/egress-witness.grade.json" || { echo "::error::witness record grades below structural L4"; exit 1; }
+          python -I main/tools/reconcile_egress_day.py --journal "anchors/live/$DAY/egress.jsonl" --witness "$ev/egress-witness.jsonl" --out "$ev/egress-reconcile.json"; rc=$?
+          cat "$ev/egress-reconcile.json"
+          [ "$rc" -le 1 ] || { echo "::error::cannot reconcile (exit $rc)"; exit 1; }
+          [ "$rc" -eq 0 ] || echo "::warning::reconcile found divergence for $DAY; anchored as found"
+      - name: Commit to live-anchors
+        if: steps.fetch.outputs.none != '1'
+        shell: bash
+        env:
+          DAY: ${{ steps.fetch.outputs.day }}
+        run: |
+          set -euo pipefail
+          cd anchors
+          cp "$RUNNER_TEMP/ev/egress-witness.jsonl" "$RUNNER_TEMP/ev/egress-witness.grade.json" "$RUNNER_TEMP/ev/egress-reconcile.json" "live/$DAY/"
+          python - "$DAY" <<'PY' >> anchors.jsonl
+          import hashlib, json, sys
+          day = sys.argv[1]
+          recs = [json.loads(l) for l in open(f"live/{day}/egress-witness.jsonl") if l.strip()]
+          g = json.load(open(f"live/{day}/egress-witness.grade.json"))
+          r = json.load(open(f"live/{day}/egress-reconcile.json"))
+          print(json.dumps({"day": day, "log": "egress-witness", "head": recs[-1]["head"], "records_before_end": len(recs) - 1,
+                            "events": recs[-1]["records"], "structural": g.get("structural_level"), "attested": g.get("attested_level"),
+                            "reconcile": r.get("verdict"),
+                            "export_sha256": hashlib.sha256(open(f"live/{day}/egress-witness.jsonl", "rb").read()).hexdigest()}, sort_keys=True))
+          PY
+          git add "live/$DAY" anchors.jsonl
+          git -c user.name="vlc-1 live evidence" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Anchor live OCTA Egress witness evidence for $DAY"
+          for i in 1 2 3; do
+            git push -q origin live-anchors && exit 0
+            git pull -q --rebase origin live-anchors
+          done
+          echo "::error::could not push live-anchors"; exit 1
