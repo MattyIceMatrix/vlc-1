@@ -1,0 +1,114 @@
+# Live OCTA Egress evidence (added 2026-12-19): once a day, fetch the previous UTC day's OCTA Egress journal and
+# OCTA Interlock grant journal from the public octa-egress Worker, grade both, and commit them with their heads
+# and SHA-256 to the live-anchors branch, next to the office and site logs. A day with no activity is skipped.
+# Blast radius: a GitHub-hosted runner; writes only to this repo's live-anchors branch.
+name: live-evidence-egress
+on:
+  schedule:
+    - cron: "5 1 * * *"
+    - cron: "5 4 * * *"    # backup: a repeat run skips logs already anchored
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "UTC day to anchor (YYYY-MM-DD); empty = yesterday"
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: live-evidence   # shared with live-evidence.yml, so the two never push live-anchors at once
+  cancel-in-progress: false
+jobs:
+  anchor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      EGRESS: ${{ vars.OCTA_EGRESS_URL || 'https://octa-egress.moorematthew131.workers.dev' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch the day
+        id: fetch
+        shell: bash
+        env:
+          DAY_IN: ${{ inputs.day }}
+        run: |
+          set -euo pipefail
+          day="${DAY_IN:-$(date -u -d yesterday +%F)}"
+          [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "bad day: $day"; exit 1; }
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/ev"
+          got=0
+          for kind in egress interlock; do
+            code=$(curl -sS --max-time 30 -o "$RUNNER_TEMP/ev/$kind.jsonl" -w '%{http_code}' "$EGRESS/v1/$kind/journal/$day.jsonl")
+            echo "$kind: HTTP $code"
+            if [ "$code" = 404 ]; then rm -f "$RUNNER_TEMP/ev/$kind.jsonl"; continue; fi
+            [ "$code" = 200 ] || { echo "::error::$kind export failed (HTTP $code)"; exit 1; }
+            got=$((got + 1))
+          done
+          [ "$got" -gt 0 ] || echo "none=1" >> "$GITHUB_OUTPUT"
+      - name: Grade
+        if: steps.fetch.outputs.none != '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          A=main/registry/live/adapters
+          ev="$RUNNER_TEMP/ev"
+          for k in egress interlock; do
+            [ -f "$ev/$k.jsonl" ] || continue
+            python -I main/conformance.py --log "$ev/$k.jsonl" --adapter "$A/octa-$k.vlc1-adapter.v1.json" --json > "$ev/$k.grade.json" || true
+          done
+          python - "$ev" <<'PY'
+          import json, os, sys
+          d = sys.argv[1]
+          for k in ("egress", "interlock"):
+              if not os.path.exists(f"{d}/{k}.jsonl"):
+                  print(k, "no activity"); continue
+              g = json.load(open(f"{d}/{k}.grade.json"))
+              print(k, "structural", g.get("structural_level"), "attested", g.get("attested_level"))
+              if not isinstance(g.get("structural_level"), int) or g["structural_level"] < 4:
+                  sys.exit(f"::error::{k} grades below structural L4")
+          PY
+      - name: Commit to live-anchors
+        if: steps.fetch.outputs.none != '1'
+        shell: bash
+        env:
+          DAY: ${{ steps.fetch.outputs.day }}
+        run: |
+          set -euo pipefail
+          git init -q anchors && cd anchors
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin live-anchors; then git checkout -q -b live-anchors FETCH_HEAD; else git checkout -q --orphan live-anchors; fi
+          mkdir -p "live/$DAY"
+          added=()
+          for k in egress interlock; do
+            [ -f "$RUNNER_TEMP/ev/$k.jsonl" ] || continue
+            if [ -e "live/$DAY/$k.jsonl" ]; then echo "$k for $DAY already anchored"; continue; fi
+            cp "$RUNNER_TEMP/ev/$k.jsonl" "$RUNNER_TEMP/ev/$k.grade.json" "live/$DAY/"
+            added+=("$k")
+          done
+          [ ${#added[@]} -gt 0 ] || { echo "nothing new to anchor"; exit 0; }
+          python - "$DAY" "${added[@]}" <<'PY' >> anchors.jsonl
+          import hashlib, json, sys
+          day, kinds = sys.argv[1], sys.argv[2:]
+          for k in kinds:
+              recs = [json.loads(l) for l in open(f"live/{day}/{k}.jsonl") if l.strip()]
+              end = recs[-1]
+              g = json.load(open(f"live/{day}/{k}.grade.json"))
+              print(json.dumps({"day": day, "log": k, "head": end["head"], "records_before_end": len(recs) - 1,
+                                "events": end["records"], "structural": g.get("structural_level"),
+                                "attested": g.get("attested_level"),
+                                "export_sha256": hashlib.sha256(open(f"live/{day}/{k}.jsonl", "rb").read()).hexdigest()},
+                               sort_keys=True))
+          PY
+          git add "live/$DAY" anchors.jsonl
+          git -c user.name="vlc-1 live evidence" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Anchor live OCTA Egress evidence for $DAY"
+          for i in 1 2 3; do
+            git push -q origin live-anchors && exit 0
+            echo "push rejected; rebasing onto the new live-anchors (attempt $i)"
+            git pull -q --rebase origin live-anchors
+          done
+          echo "::error::could not push live-anchors"; exit 1

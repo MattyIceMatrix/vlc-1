@@ -1,0 +1,85 @@
+{
+ "name": "octa-egress-vlc1-v1",
+ "producer": "OCTA Egress decision journal for the Moore & Sons office agents' outbound HTTPS (Cloudflare Worker octa-egress; GET /v1/egress/journal/<day>.jsonl)",
+ "description": "Canonical-JSON SHA-256 chain, one per UTC day, of every outbound-request decision OCTA Egress makes, rooted in a digest of the egress policy, with an in-chain COVERAGE record and a self-bound END marker on export. A decision is journaled in one Durable Object transaction before anything is forwarded; if it cannot be journaled nothing is forwarded. Added 2026-12-19. No independent witness yet.",
+ "record_class_field": "class",
+ "marker_classes": [
+  "EPOCH_START",
+  "END"
+ ],
+ "integrity": {
+  "mechanism": "sha256-chain-canonical",
+  "hash_field": "hash",
+  "primitive": "SHA-256",
+  "documented": true,
+  "primitive_documented": true,
+  "root": {
+   "kind": "field_of_first_record",
+   "field": "policy_digest",
+   "transform": "sha256"
+  },
+  "end_marker": {
+   "class": "END",
+   "head_field": "head",
+   "self_bound": true
+  }
+ },
+ "loss": {
+  "mode": "declaration",
+  "declaration_class": "DROP",
+  "count_field": "lost",
+  "overflow_behaviour": "block",
+  "produced": {
+   "kind": "sum_of_end_marker_fields",
+   "fields": [
+    "records",
+    "lost_total"
+   ]
+  },
+  "interval_fields": [
+   "from_seq",
+   "to_seq"
+  ],
+  "event_ordinal_field": "seq"
+ },
+ "coverage": {
+  "mode": "enumerated",
+  "declaration_class": "COVERAGE",
+  "attached_field": "attached",
+  "unattached_field": "unattached_here",
+  "by_design_field": "excluded_by_design",
+  "basis_field": "basis",
+  "bidirectional_test": {
+   "exists": true,
+   "negative_control": true,
+   "ref": "enterprise/cloudflare/test/egress.test.ts: every request with a well-formed body appends exactly one egress record before any forward, a failed append forwards nothing, malformed bodies append none; negative control: an edited record is caught by the chain."
+  }
+ },
+ "policy": {
+  "mode": "chain_root",
+  "digest_field": "policy_digest",
+  "change_class": "POLICY",
+  "replay": {
+   "deterministic": false,
+   "reference": "decideEgress() in enterprise/cloudflare/src/egress.ts is a pure function of (method, target, body size, hourly count, stop flag, approval outcome) and the egress policy bound into the chain root; the journal records the inputs except the hourly count and the exact approval failure."
+  },
+  "change_note": "The egress policy is data (enterprise/cloudflare/src/egress-policy.json); its digest roots each day."
+ },
+ "non_event_classes": [
+  "EPOCH_START",
+  "END",
+  "DROP",
+  "COVERAGE",
+  "POLICY"
+ ],
+ "independence": {
+  "mode": "external_proxy",
+  "audited_process_can_write_records": false,
+  "boundary_statement": "The audited process is the Moore & Sons office agents' outbound HTTPS. They send each request to octa-egress, a Cloudflare Worker on separate infrastructure, authenticated by a short-lived GitHub identity token; octa-egress decides, journals, and only then forwards. The office has no credential for its storage. The office can still make a request directly without going through octa-egress; this journal shows what was routed through it. Cloudflare, as host, is trusted. No independent witness of egress requests exists yet.",
+  "reconciliation": {
+   "bidirectional": false,
+   "scope_declared": true,
+   "ref": "None yet: OCTA Egress v1 has no witness, so its journal cannot be reconciled against an independent record."
+  }
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "name": "octa-botgate-vlc1-v1",
+ "producer": "OCTA Bot Gate decision journal for incoming automated traffic (Cloudflare Worker octa-botgate; GET /_octa/botgate/journal/<day>.jsonl)",
+ "description": "Canonical-JSON SHA-256 chain, one per UTC day, of every incoming-request decision OCTA Bot Gate makes (class, route bucket, verified agent if any, decision), rooted in a digest of the Bot Gate policy. A decision is journaled before the request is answered or passed to the origin. Added 2026-12-19. No independent witness yet.",
+ "record_class_field": "class",
+ "marker_classes": [
+  "EPOCH_START",
+  "END"
+ ],
+ "integrity": {
+  "mechanism": "sha256-chain-canonical",
+  "hash_field": "hash",
+  "primitive": "SHA-256",
+  "documented": true,
+  "primitive_documented": true,
+  "root": {
+   "kind": "field_of_first_record",
+   "field": "policy_digest",
+   "transform": "sha256"
+  },
+  "end_marker": {
+   "class": "END",
+   "head_field": "head",
+   "self_bound": true
+  }
+ },
+ "loss": {
+  "mode": "declaration",
+  "declaration_class": "DROP",
+  "count_field": "lost",
+  "overflow_behaviour": "block",
+  "produced": {
+   "kind": "sum_of_end_marker_fields",
+   "fields": [
+    "records",
+    "lost_total"
+   ]
+  },
+  "interval_fields": [
+   "from_seq",
+   "to_seq"
+  ],
+  "event_ordinal_field": "seq"
+ },
+ "coverage": {
+  "mode": "enumerated",
+  "declaration_class": "COVERAGE",
+  "attached_field": "attached",
+  "unattached_field": "unattached_here",
+  "by_design_field": "excluded_by_design",
+  "basis_field": "basis",
+  "bidirectional_test": {
+   "exists": true,
+   "negative_control": true,
+   "ref": "enterprise/cloudflare/test/suite.test.ts (Bot Gate): every request appends exactly one record before it is answered or passed on; a failed append passes nothing; an edited record is caught by the chain."
+  }
+ },
+ "policy": {
+  "mode": "chain_root",
+  "digest_field": "policy_digest",
+  "change_class": "POLICY",
+  "replay": {
+   "deterministic": false,
+   "reference": "The decision function in enterprise/cloudflare/src/botgate.ts (classify, decideBot) with the policy bound into the chain root."
+  },
+  "change_note": "The policy is data or configuration; its digest roots each day."
+ },
+ "non_event_classes": [
+  "EPOCH_START",
+  "END",
+  "DROP",
+  "COVERAGE",
+  "POLICY"
+ ],
+ "independence": {
+  "mode": "external_proxy",
+  "audited_process_can_write_records": false,
+  "boundary_statement": "The audited process is the Moore & Sons office agents' outbound HTTPS. They send each request to the Worker, a Cloudflare Worker on separate infrastructure, authenticated by a short-lived GitHub identity token; the Worker decides, journals, and only then forwards. The office has no credential for its storage. The office can still make a request directly without going through the Worker; this journal shows what was routed through it. Cloudflare, as host, is trusted. No independent witness of egress requests exists yet.",
+  "reconciliation": {
+   "bidirectional": false,
+   "scope_declared": true,
+   "ref": "None yet: OCTA Egress v1 has no witness, so its journal cannot be reconciled against an independent record."
+  }
+ }
+}
