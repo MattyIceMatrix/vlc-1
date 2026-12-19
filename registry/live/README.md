@@ -99,7 +99,7 @@ it as "cannot be determined", not as invalid.
 `https://octa-egress.moorematthew131.workers.dev` serves its own journal at `/v1/egress/journal/<day>.jsonl`
 and the Interlock grant journal at `/v1/interlock/journal/<day>.jsonl`. `.github/workflows/live-evidence-egress.yml`
 grades both nightly with `adapters/octa-egress.vlc1-adapter.v1.json` and `adapters/octa-interlock.vlc1-adapter.v1.json`
-and anchors them on `live-anchors` as `live/<day>/egress.jsonl` and `interlock.jsonl`. Adapters for OCTA Bot Gate
+and anchors them on `live-anchors` as `live/<day>/egress.jsonl` and `interlock.jsonl`; the OCTA Bot Gate journal (from `octa-botgate`, `/_octa/botgate/journal/<day>.jsonl`) is anchored the same way as `botgate.jsonl`. Adapters for OCTA Bot Gate
 (`octa-botgate`) and OCTA MCP Gate (`octa-mcpgate`) are here too. All four are first-party with **no independent
 witness yet**, so their attested level stops below L5 by design. OCTA Egress signs what it forwards (Web Bot Auth);
 its public key directory is `/.well-known/http-message-signatures-directory` on the same host.

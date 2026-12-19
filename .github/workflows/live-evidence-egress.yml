@@ -1,5 +1,5 @@
 # Live OCTA Egress evidence (added 2026-12-19): once a day, fetch the previous UTC day's OCTA Egress journal and
-# OCTA Interlock grant journal from the public octa-egress Worker, grade both, and commit them with their heads
+# OCTA Interlock grant journal from the public octa-egress Worker (and the OCTA Bot Gate journal from octa-botgate), grade both, and commit them with their heads
 # and SHA-256 to the live-anchors branch, next to the office and site logs. A day with no activity is skipped.
 # Blast radius: a GitHub-hosted runner; writes only to this repo's live-anchors branch.
 name: live-evidence-egress
@@ -23,6 +23,7 @@ jobs:
     timeout-minutes: 10
     env:
       EGRESS: ${{ vars.OCTA_EGRESS_URL || 'https://octa-egress.moorematthew131.workers.dev' }}
+      BOTGATE: ${{ vars.OCTA_BOTGATE_URL || 'https://octa-botgate.moorematthew131.workers.dev' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,6 +50,11 @@ jobs:
             [ "$code" = 200 ] || { echo "::error::$kind export failed (HTTP $code)"; exit 1; }
             got=$((got + 1))
           done
+          code=$(curl -sS --max-time 30 -o "$RUNNER_TEMP/ev/botgate.jsonl" -w '%{http_code}' "$BOTGATE/_octa/botgate/journal/$day.jsonl")
+          echo "botgate: HTTP $code"
+          if [ "$code" = 404 ]; then rm -f "$RUNNER_TEMP/ev/botgate.jsonl"
+          elif [ "$code" = 200 ]; then got=$((got + 1))
+          else echo "::error::botgate export failed (HTTP $code)"; exit 1; fi
           [ "$got" -gt 0 ] || echo "none=1" >> "$GITHUB_OUTPUT"
       - name: Grade
         if: steps.fetch.outputs.none != '1'
@@ -57,14 +63,14 @@ jobs:
           set -euo pipefail
           A=main/registry/live/adapters
           ev="$RUNNER_TEMP/ev"
-          for k in egress interlock; do
+          for k in egress interlock botgate; do
             [ -f "$ev/$k.jsonl" ] || continue
             python -I main/conformance.py --log "$ev/$k.jsonl" --adapter "$A/octa-$k.vlc1-adapter.v1.json" --json > "$ev/$k.grade.json" || true
           done
           python - "$ev" <<'PY'
           import json, os, sys
           d = sys.argv[1]
-          for k in ("egress", "interlock"):
+          for k in ("egress", "interlock", "botgate"):
               if not os.path.exists(f"{d}/{k}.jsonl"):
                   print(k, "no activity"); continue
               g = json.load(open(f"{d}/{k}.grade.json"))
@@ -84,7 +90,7 @@ jobs:
           if git fetch -q --depth 1 origin live-anchors; then git checkout -q -b live-anchors FETCH_HEAD; else git checkout -q --orphan live-anchors; fi
           mkdir -p "live/$DAY"
           added=()
-          for k in egress interlock; do
+          for k in egress interlock botgate; do
             [ -f "$RUNNER_TEMP/ev/$k.jsonl" ] || continue
             if [ -e "live/$DAY/$k.jsonl" ]; then echo "$k for $DAY already anchored"; continue; fi
             cp "$RUNNER_TEMP/ev/$k.jsonl" "$RUNNER_TEMP/ev/$k.grade.json" "live/$DAY/"
