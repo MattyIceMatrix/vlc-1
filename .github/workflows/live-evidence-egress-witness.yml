@@ -61,7 +61,9 @@ jobs:
           ev="$RUNNER_TEMP/ev"
           python -I main/conformance.py --log "$ev/egress-witness.jsonl" --adapter main/registry/live/adapters/octa-witness-egress.vlc1-adapter.v1.json --json > "$ev/egress-witness.grade.json" || true
           python -c "import json,sys; g=json.load(open(sys.argv[1])); print('structural', g.get('structural_level'), 'attested', g.get('attested_level')); sys.exit(0 if isinstance(g.get('structural_level'),int) and g['structural_level']>=4 else 1)" "$ev/egress-witness.grade.json" || { echo "::error::witness record grades below structural L4"; exit 1; }
+          set +e
           python -I main/tools/reconcile_egress_day.py --journal "anchors/live/$DAY/egress.jsonl" --witness "$ev/egress-witness.jsonl" --out "$ev/egress-reconcile.json"; rc=$?
+          set -e
           cat "$ev/egress-reconcile.json"
           [ "$rc" -le 1 ] || { echo "::error::cannot reconcile (exit $rc)"; exit 1; }
           [ "$rc" -eq 0 ] || echo "::warning::reconcile found divergence for $DAY; anchored as found"
