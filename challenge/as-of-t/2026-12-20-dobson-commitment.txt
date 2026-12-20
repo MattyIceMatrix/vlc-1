@@ -1,0 +1,5 @@
+Commit-before-reveal: VLC-1 "as of T" answers for the shared test with Justin Dobson (sebbi.pro).
+Entry: octa-edge journal 2026-12-18, seq 17 (record hash 723d5d5b283a53291fc93aa12feb3f556b52ba38425a130633c5b0027b100c4d).
+Times: T1 2026-12-17T12:00:00Z, T2 2026-12-18T18:00:00Z, T3 2026-12-19T05:40:00Z, T4 2026-12-20T12:00:00Z.
+SHA-256 of the answers file (answers-2026-12-18-seq17.txt, published here after both sides reveal):
+3fc7e759aadc13f52c4bb35eff00babe2d4b5785eec13971d2087eae0bbda769
