@@ -429,3 +429,15 @@ engagement looks like. The deck in [`deck/`](deck/) tells the same story in
 sixteen slides.
 
 **Matthew Moore** — hello@moore-labs.com
+
+## Pairs reconcile (added 2026-12-20)
+
+`tools/reconcile_pairs_day.py` pairs a day's OCTA journal and witness one to one by `decision_seq` and compares every
+field both records carry. It sits beside `tools/reconcile_day.py`, which is unchanged: the office reconcile there
+joins as multisets on (actor, verb, resource, allowed), so a re-chained edit to a field outside that key, or two
+decisions trading places, passes it; the pairing catches both. Every anchored day from 15 to 19 December 2026 pairs
+with no findings, and the witness's clock is never earlier than the journal's (lag 0 or 1 second).
+`examples/pairs-day/cases.py` (selftest 30) runs it on the anchored 18 December office logs and on re-chained
+forgeries of them, with three planted bugs. Nightly: `.github/workflows/live-evidence-pairs.yml` commits
+`pairs.json` and `site-pairs.json` beside each day's `reconcile.json` on `live-anchors`. The approach was suggested
+by an independent reviewer whose own reader paired the logs this way; credit will be added with their consent.

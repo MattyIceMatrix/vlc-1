@@ -1576,6 +1576,14 @@ case "$R29" in
 esac
 
 hr
+echo "30. PAIRS RECONCILE -- journal and witness paired one to one by decision_seq (added 2026-12-20)"
+R30=$(python3 -I examples/pairs-day/cases.py 2>&1 | tail -1) || true
+case "$R30" in
+  "pairs-day: all hold, 3 of 3 mutants killed") ok "pairs: re-chained forgeries the multiset join misses are caught; 3 of 3 mutants killed" ;;
+  *) bad "pairs-day: $R30 (python3 examples/pairs-day/cases.py)" ;;
+esac
+
+hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
 exit $FAIL

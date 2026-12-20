@@ -1,0 +1,64 @@
+# Live OCTA pairs reconcile (added 2026-12-20): once a day, after live-evidence and live-evidence-site have anchored
+# the previous UTC day, pair each anchored journal with its witness one to one by decision_seq, comparing every
+# field both records carry (tools/reconcile_pairs_day.py), and commit pairs.json / site-pairs.json beside the
+# existing reconcile.json, which is unchanged. A day without both logs of a kind is skipped for that kind.
+# Blast radius: a GitHub-hosted runner; writes only to this repo's live-anchors branch.
+name: live-evidence-pairs
+on:
+  schedule:
+    - cron: "25 1 * * *"
+    - cron: "25 4 * * *"    # backups: a repeat run skips files already there
+    - cron: "25 7 * * *"
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "UTC day (YYYY-MM-DD); empty = yesterday"
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: live-evidence
+  cancel-in-progress: false
+jobs:
+  pairs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pair and commit
+        shell: bash
+        env:
+          DAY_IN: ${{ inputs.day }}
+        run: |
+          set -euo pipefail
+          day="${DAY_IN:-$(date -u -d yesterday +%F)}"
+          [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "bad day: $day"; exit 1; }
+          git init -q anchors && cd anchors
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin live-anchors && git checkout -q -b live-anchors FETCH_HEAD
+          made=0
+          for kind in office site; do
+            pre=""; [ "$kind" = site ] && pre="site-"
+            j="live/$day/${pre}journal.jsonl"; w="live/$day/${pre}witness.jsonl"; out="live/$day/${pre}pairs.json"
+            if [ ! -f "$j" ] || [ ! -f "$w" ]; then echo "$kind: no anchored pair for $day"; continue; fi
+            if [ -e "$out" ]; then echo "$kind: already paired"; continue; fi
+            set +e
+            python -I ../main/tools/reconcile_pairs_day.py --kind "$kind" --journal "$j" --witness "$w" --out "$out"; rc=$?
+            set -e
+            [ "$rc" -le 1 ] || { echo "::error::$kind: cannot pair (exit $rc)"; rm -f "$out"; exit 1; }
+            [ "$rc" -eq 0 ] || echo "::warning::$kind: pairing found divergence for $day; committed as found"
+            cat "$out"; made=1
+          done
+          [ "$made" = 1 ] || exit 0
+          git add "live/$day"
+          git -c user.name="vlc-1 live evidence" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Pair live OCTA evidence for $day by decision_seq"
+          for i in 1 2 3; do
+            git push -q origin live-anchors && exit 0
+            git pull -q --rebase origin live-anchors
+          done
+          echo "::error::could not push live-anchors"; exit 1
