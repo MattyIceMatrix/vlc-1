@@ -440,7 +440,7 @@ with no findings, and the witness's clock is never earlier than the journal's (l
 `examples/pairs-day/cases.py` (selftest 30) runs it on the anchored 18 December office logs and on re-chained
 forgeries of them, with three planted bugs. Nightly: `.github/workflows/live-evidence-pairs.yml` commits
 `pairs.json` and `site-pairs.json` beside each day's `reconcile.json` on `live-anchors`. The approach was suggested
-by an independent reviewer whose own reader paired the logs this way; credit will be added with their consent.
+by an independent reviewer whose own reader paired the logs this way (credited below).
 
 Credit: the pairing comes from Toshikatsu Oga (The HORIZONs Co., Ltd.), whose independent second reader paired the
 anchored 16, 17 and 18 December logs this way, agreed with `reconcile.json` on every day, and caught seven planted faults.
