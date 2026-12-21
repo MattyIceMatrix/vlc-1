@@ -1,0 +1,67 @@
+[
+ {
+  "id": "cfc8cf94-c68d-4d04-8d00-d07706436b80",
+  "name": "platform_viewer",
+  "description": "Read-only access to resources and admin UI",
+  "scope": "global",
+  "permissions": "[\"admin.dashboard\", \"gateways.read\", \"servers.read\", \"teams.join\", \"tools.read\", \"resources.read\", \"prompts.read\", \"a2a.read\", \"llm.read\", \"teams.read\", \"tokens.create\", \"tokens.read\", \"tokens.update\", \"tokens.revoke\", \"admin.overview\", \"servers.use\", \"metrics:read\"]",
+  "inherits_from": null,
+  "created_by": "admin@example.com",
+  "is_system_role": 1,
+  "is_active": 1,
+  "created_at": "2026-12-21 11:26:08.960592+00:00",
+  "updated_at": "2026-12-21 11:26:09.760840+00:00"
+ },
+ {
+  "id": "57e7a39a-21b2-4b59-bf0f-063d7a5b2aff",
+  "name": "platform_admin",
+  "description": "Platform administrator with all permissions",
+  "scope": "global",
+  "permissions": "[\"*\"]",
+  "inherits_from": null,
+  "created_by": "admin@example.com",
+  "is_system_role": 1,
+  "is_active": 1,
+  "created_at": "2026-12-21 11:26:10.299175",
+  "updated_at": "2026-12-21 11:26:10.299177"
+ },
+ {
+  "id": "089157c8-4e97-46e8-b7f0-494e4bd46e91",
+  "name": "team_admin",
+  "description": "Team administrator with team management permissions",
+  "scope": "team",
+  "permissions": "[\"admin.dashboard\", \"admin.overview\", \"gateways.read\", \"servers.read\", \"servers.use\", \"teams.read\", \"teams.update\", \"teams.join\", \"teams.delete\", \"teams.manage_members\", \"tools.read\", \"plugins.read\", \"tools.execute\", \"tools.preview\", \"resources.read\", \"prompts.read\", \"llm.read\", \"llm.invoke\", \"a2a.read\", \"gateways.token_read\", \"gateways.create\", \"servers.create\", \"tools.create\", \"resources.create\", \"prompts.create\", \"a2a.create\", \"gateways.update\", \"servers.update\", \"tools.update\", \"resources.update\", \"prompts.update\", \"a2a.update\", \"gateways.delete\", \"servers.delete\", \"tools.delete\", \"resources.delete\", \"prompts.delete\", \"a2a.delete\", \"a2a.invoke\", \"tokens.create\", \"tokens.read\", \"tokens.update\", \"tokens.revoke\", \"tools.manage_plugins\", \"validation_policy.manage\"]",
+  "inherits_from": null,
+  "created_by": "admin@example.com",
+  "is_system_role": 1,
+  "is_active": 1,
+  "created_at": "2026-12-21 11:26:10.303628",
+  "updated_at": "2026-12-21 11:26:10.303630"
+ },
+ {
+  "id": "fbf36405-4651-47b4-ab48-18bfc6e5f63e",
+  "name": "developer",
+  "description": "Developer with tool and resource access",
+  "scope": "team",
+  "permissions": "[\"admin.dashboard\", \"admin.overview\", \"gateways.read\", \"servers.read\", \"servers.use\", \"teams.read\", \"teams.join\", \"tools.read\", \"plugins.read\", \"tools.execute\", \"tools.preview\", \"resources.read\", \"prompts.read\", \"llm.read\", \"llm.invoke\", \"a2a.read\", \"gateways.token_read\", \"gateways.create\", \"servers.create\", \"tools.create\", \"resources.create\", \"prompts.create\", \"a2a.create\", \"gateways.update\", \"servers.update\", \"tools.update\", \"resources.update\", \"prompts.update\", \"a2a.update\", \"gateways.delete\", \"servers.delete\", \"tools.delete\", \"resources.delete\", \"prompts.delete\", \"a2a.delete\", \"a2a.invoke\", \"tokens.create\", \"tokens.read\", \"tokens.update\", \"tokens.revoke\"]",
+  "inherits_from": null,
+  "created_by": "admin@example.com",
+  "is_system_role": 1,
+  "is_active": 1,
+  "created_at": "2026-12-21 11:26:10.306997",
+  "updated_at": "2026-12-21 11:26:10.306999"
+ },
+ {
+  "id": "6a3fe028-c1d5-4f35-bb55-64da2b9b5a50",
+  "name": "viewer",
+  "description": "Read access and tool execution within team scope",
+  "scope": "team",
+  "permissions": "[\"admin.dashboard\", \"admin.overview\", \"gateways.read\", \"servers.read\", \"servers.use\", \"teams.read\", \"teams.join\", \"tools.read\", \"tools.execute\", \"tools.preview\", \"resources.read\", \"prompts.read\", \"llm.read\", \"a2a.read\", \"tokens.create\", \"tokens.read\", \"tokens.update\", \"tokens.revoke\"]",
+  "inherits_from": null,
+  "created_by": "admin@example.com",
+  "is_system_role": 1,
+  "is_active": 1,
+  "created_at": "2026-12-21 11:26:10.310289",
+  "updated_at": "2026-12-21 11:26:10.310291"
+ }
+]

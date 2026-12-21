@@ -1,0 +1,18 @@
+[
+ {
+  "id": 1,
+  "tool_id": "4e30401465c146cbb374215ffeda7ee8",
+  "timestamp": "2026-12-21 11:26:18.828361",
+  "response_time": 0.03868097999998099,
+  "is_success": 1,
+  "error_message": null
+ },
+ {
+  "id": 2,
+  "tool_id": "4e30401465c146cbb374215ffeda7ee8",
+  "timestamp": "2026-12-21 11:26:18.868754",
+  "response_time": 0.005857306999985212,
+  "is_success": 0,
+  "error_message": null
+ }
+]

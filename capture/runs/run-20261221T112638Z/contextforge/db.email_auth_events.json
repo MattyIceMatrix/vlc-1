@@ -1,0 +1,13 @@
+[
+ {
+  "id": 1,
+  "timestamp": "2026-12-21 11:26:10.286193",
+  "user_email": "admin@example.com",
+  "event_type": "registration",
+  "success": 1,
+  "ip_address": null,
+  "user_agent": null,
+  "failure_reason": null,
+  "details": null
+ }
+]

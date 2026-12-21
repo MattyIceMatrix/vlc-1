@@ -1,0 +1,15 @@
+[
+ {
+  "id": "06cf82c6-5e4d-42c5-aa39-4254c3caf0af",
+  "user_email": "admin@example.com",
+  "role_id": "57e7a39a-21b2-4b59-bf0f-063d7a5b2aff",
+  "scope": "global",
+  "scope_id": null,
+  "granted_by": "admin@example.com",
+  "granted_at": "2026-12-21 11:26:10.318385",
+  "expires_at": null,
+  "is_active": 1,
+  "migration_source": null,
+  "grant_source": null
+ }
+]

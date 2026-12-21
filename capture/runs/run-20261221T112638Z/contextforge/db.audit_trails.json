@@ -1,0 +1,30 @@
+[
+ {
+  "id": "837a38a294ab48009c930e465b921d89",
+  "timestamp": "2026-12-21 11:26:13.287924",
+  "correlation_id": "73329c48ee09457e81412d7eb735a4c0",
+  "request_id": null,
+  "action": "create_gateway",
+  "resource_type": "gateway",
+  "resource_id": "7a5d42024d334718b24d681eb54caa33",
+  "resource_name": "everything",
+  "user_id": "admin@example.com",
+  "user_email": "admin@example.com",
+  "team_id": null,
+  "client_ip": "127.0.0.1",
+  "user_agent": "curl/8.18.0",
+  "request_path": null,
+  "request_method": null,
+  "old_values": "null",
+  "new_values": "{\"name\": \"everything\", \"url\": \"http://localhost:9000/sse\", \"visibility\": \"public\", \"transport\": \"SSE\", \"tools_count\": 13, \"resources_count\": 9, \"prompts_count\": 4}",
+  "changes": "null",
+  "data_classification": null,
+  "requires_review": 0,
+  "success": 1,
+  "error_message": null,
+  "context": "{\"created_via\": \"api\"}",
+  "auth_method": null,
+  "acting_as": null,
+  "delegation_chain": "null"
+ }
+]

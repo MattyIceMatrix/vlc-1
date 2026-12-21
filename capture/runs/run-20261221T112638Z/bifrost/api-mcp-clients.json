@@ -1,0 +1,1 @@
+{"is_bifrost_error":false,"status_code":403,"error":{"message":"dashboard auth is not configured and no setup token is set; set setup_token in config.json (or the BIFROST_SETUP_TOKEN env var) and restart Bifrost"},"extra_fields":{"routing_info":{}}}
