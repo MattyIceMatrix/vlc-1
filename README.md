@@ -15,7 +15,7 @@ forgeries of a real production day, caught on camera. Think you can do better?
 [**Break VLC-1**](challenge/CHALLENGE.md) is a standing forgery challenge against
 the anchored bytes, hall of fame included. (Added 2026-12-17.)
 
-*Current version **1.4.17-draft**, packaged as `vlc-check` 1.1.0 on PyPI. The newest
+*Current version **1.4.20-draft**, packaged as `vlc-check` 1.2.0 on PyPI. The newest
 version with a DOI is 1.4.17-draft ([10.5281/zenodo.25205213](https://doi.org/10.5281/zenodo.25205213));
 1.4.5 to 1.4.16 were not deposited one by one, and the 1.4.17-draft archive carries their history. The badge is the concept DOI and always resolves to
 the newest deposited version; [`SPEC.md` Annex F](SPEC.md) is the revision history, with
