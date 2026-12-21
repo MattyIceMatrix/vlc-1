@@ -1,0 +1,4 @@
+VLC-1 as-of-T, commit-before-reveal with Justin Dobson (sebbi.pro): second commitment
+Sealed answers for sebbi.pro SCITT entry 403de497679358ee44dca12d0172efa766f7b6ccb12345098538659d190b2d09 (MMR index 11579)
+SHA-256 of the answers file: 4bd72a3711184b114e71367bd658a3ec413bbc6e536e3e830e4ca63be574b506
+The file itself is revealed at the swap.
