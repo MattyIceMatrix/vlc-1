@@ -1584,6 +1584,14 @@ case "$R30" in
 esac
 
 hr
+echo "31. PAIRS CROSS-CHECK -- pairs.json counts against the real conformance.py (added 2026-12-21)"
+R31=$(python3 -I examples/pairs-crosscheck/cases.py 2>&1 | tail -1) || true
+case "$R31" in
+  "pairs-crosscheck: all hold, 3 of 3 mutants killed") ok "pairs cross-check: counts agree with the real checker; off-by-one and dropped records caught; 3 of 3 mutants killed" ;;
+  *) bad "pairs-crosscheck: $R31 (python3 examples/pairs-crosscheck/cases.py)" ;;
+esac
+
+hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
 exit $FAIL

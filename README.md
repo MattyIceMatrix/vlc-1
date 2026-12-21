@@ -445,3 +445,13 @@ by an independent reviewer whose own reader paired the logs this way (credited b
 Credit: the pairing comes from Toshikatsu Oga (The HORIZONs Co., Ltd.), whose independent second reader paired the
 anchored 16, 17 and 18 December logs this way, agreed with `reconcile.json` on every day, and caught seven planted faults.
 Credited with his consent (20 December 2026).
+
+### Pairs cross-check against the real checker (added 2026-12-21)
+
+`tools/crosscheck_pairs_day.py` re-runs the real `conformance.py` on each paired day, with the very adapter the
+nightly grade used (found by SHA-256), and requires the decision count the checker states, the decision records in
+the journal file and the decisions `pairs.json` accounts for to agree, and the witness records naming a decision to
+match the witness side of `pairs.json`. The nightly `live-evidence-crosscheck` workflow commits `crosscheck.json`
+(and `site-crosscheck.json`) beside `pairs.json`. Cases and planted bugs: `examples/pairs-crosscheck/cases.py`
+(selftest 31). The idea, testing a reader against the real checker inside Actions rather than against a copy of its
+rules, is Toshikatsu Oga's (The HORIZONs Co., Ltd.).

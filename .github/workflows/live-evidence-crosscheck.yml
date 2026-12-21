@@ -1,0 +1,69 @@
+# Live pairs cross-check (added 2026-12-21): after live-evidence-pairs, re-run the REAL conformance.py on each paired
+# day with the adapter the nightly grade used, and require the decision counts in the journal file and in pairs.json
+# to agree with the checker (tools/crosscheck_pairs_day.py). Idea credited to Toshikatsu Oga (The HORIZONs Co., Ltd.).
+# Blast radius: a GitHub-hosted runner; writes only to this repo's live-anchors branch (crosscheck.json files).
+name: live-evidence-crosscheck
+on:
+  schedule:
+    - cron: "40 1 * * *"
+    - cron: "40 4 * * *"    # backups: a repeat run skips files already there
+    - cron: "40 7 * * *"
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "UTC day (YYYY-MM-DD); empty = yesterday"
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: live-evidence
+  cancel-in-progress: false
+jobs:
+  crosscheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: main
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Cross-check and commit
+        shell: bash
+        env:
+          DAY_IN: ${{ inputs.day }}
+        run: |
+          set -euo pipefail
+          day="${DAY_IN:-$(date -u -d yesterday +%F)}"
+          [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "bad day: $day"; exit 1; }
+          git init -q anchors && cd anchors
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin live-anchors && git checkout -q -b live-anchors FETCH_HEAD
+          made=0; bad=0
+          for kind in office site; do
+            pre=""; [ "$kind" = site ] && pre="site-"
+            d="live/$day"; out="$d/${pre}crosscheck.json"
+            if [ ! -f "$d/${pre}pairs.json" ]; then echo "$kind: no pairs.json for $day"; continue; fi
+            if [ -e "$out" ]; then echo "$kind: already cross-checked"; continue; fi
+            set +e
+            python -I ../main/tools/crosscheck_pairs_day.py --kind "$kind" --journal "$d/${pre}journal.jsonl" \
+              --witness "$d/${pre}witness.jsonl" --pairs "$d/${pre}pairs.json" \
+              --journal-grade "$d/${pre}journal.grade.json" --witness-grade "$d/${pre}witness.grade.json" \
+              --adapters ../main/registry/live/adapters --conformance ../main/conformance.py > "$out"; rc=$?
+            set -e
+            [ "$rc" -le 1 ] || { echo "::error::$kind: cannot cross-check (exit $rc)"; rm -f "$out"; exit 1; }
+            [ "$rc" -eq 0 ] || { echo "::error::$kind: counts disagree with conformance.py for $day"; bad=1; }
+            cat "$out"; made=1
+          done
+          if [ "$made" = 1 ]; then
+            git add "live/$day"
+            git -c user.name="vlc-1 live evidence" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Cross-check live pairs for $day against conformance.py"
+            pushed=0
+            for i in 1 2 3; do
+              if git push -q origin live-anchors; then pushed=1; break; fi
+              git pull -q --rebase origin live-anchors
+            done
+            [ "$pushed" = 1 ] || { echo "::error::could not push live-anchors"; exit 1; }
+          fi
+          exit "$bad"
