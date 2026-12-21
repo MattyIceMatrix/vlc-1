@@ -1,5 +1,7 @@
 # Scoring other people's logs
 
+How we report what we find in other people's software, and when we publish it: [DISCLOSURE.md](DISCLOSURE.md).
+
 ## In one minute
 
 What happened when VLC-1 was pointed at other people's work, newest first. Detail
