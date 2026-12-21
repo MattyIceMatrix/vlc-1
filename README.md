@@ -476,3 +476,11 @@ that the round time matches the drand schedule. It does not check the BLS signat
 can) or the rest of the chain (`conformance.py` does). A day started while the relay was down says so in-chain
 (`beacon_unavailable`) and has no floor. Cases and three planted bugs: `examples/beacon-floor/cases.py`, run by the
 self-test. The switch on the OCTA side is opt-in, and the live days carry no beacon until it is turned on.
+
+**v2 beacon (added 21 Dec 2026).** The default drand network is chained: each round's BLS signature covers the
+previous round's signature. A v1 beacon does not record that, so checking the signature means fetching the previous
+round from drand. A v2 beacon (`"v": "octa.beacon.drand.v2"`) also records `previous_signature`, which the root
+covers too, so the signature can be checked from the log alone. The idea came from The HORIZONs Co., who checked the
+BLS signature of the 21 Dec sample that way. `tools/beacon_floor.py` checks the field's shape (192 lowercase hex
+characters, not equal to `signature`); checking the BLS signature itself needs a BLS12-381 library, which this
+repository does not ship. Cases and three planted bugs: `examples/beacon-floor-v2/cases.py`, self-test section 33.

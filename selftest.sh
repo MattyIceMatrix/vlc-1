@@ -1600,6 +1600,14 @@ case "$R32" in
 esac
 
 hr
+echo "33. BEACON FLOOR v2 -- previous_signature, so the BLS signature is checkable from the log (added 2026-12-21)"
+R33=$(python3 -I examples/beacon-floor-v2/cases.py 2>&1 | tail -1) || true
+case "$R33" in
+  "beacon-floor-v2: all hold, 3 of 3 mutants killed") ok "beacon floor v2: real round 6746006 with round 6746005's signature read back; missing, malformed or reused previous_signature refused; 3 of 3 mutants killed" ;;
+  *) bad "beacon-floor-v2: $R33 (python3 examples/beacon-floor-v2/cases.py)" ;;
+esac
+
+hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
 exit $FAIL

@@ -11,6 +11,8 @@ Prints one JSON line. "floor" is the drand round time when all of these hold:
 Otherwise "floor" is null and "reason" says why. Every later record of the day chains from that root, so it
 was written after the floor. Not checked here: the BLS signature (the record keeps it, so it can be checked
 against the drand public key), and the rest of the chain (conformance.py does that).
+A v2 beacon ("octa.beacon.drand.v2") must also carry previous_signature (192 lowercase hex characters, not equal
+to signature): the default network is chained, so with it the BLS signature can be checked from the log alone.
 
 Blast radius: reads the one file named; writes nothing; no network.
 """
@@ -52,6 +54,12 @@ def floor_of(first):
     t = DRAND["genesis_time"] + (r - 1) * DRAND["period"]
     if b.get("round_time") != t:
         return None, "round_time does not match the drand schedule"
+    if b.get("v") == "octa.beacon.drand.v2":  # v2 (added 2026-12-21) also records previous_signature
+        ps = b.get("previous_signature")
+        if not (isinstance(ps, str) and len(ps) == 192 and all(c in "0123456789abcdef" for c in ps)):
+            return None, "bad previous_signature"
+        if ps == sig:
+            return None, "previous_signature equals signature"
     return t, ""
 
 
