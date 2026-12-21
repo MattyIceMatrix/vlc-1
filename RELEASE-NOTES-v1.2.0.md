@@ -7,8 +7,9 @@ spec 1.4.20-draft.*
 ---
 
 **Why this release:** `vlc-check` 1.1.0 carries spec 1.4.9-draft. Eleven spec revisions have landed since
-(1.4.10 to 1.4.20-draft), each driven by a real log or an outside reviewer. **No normative requirement changed
-in any of them, and no existing result moves:** every addition is an opt-in adapter key, mechanism or flag.
+(1.4.10 to 1.4.20-draft). **No normative requirement changed in any of them;** every addition is an opt-in adapter
+key, mechanism, form or flag. Two results did move, each recorded in its SPEC.md history row: 1.4.13 corrected one
+check under record binding, and 1.4.15 lets the secure-log capture read L1 on the log alone (L0 before).
 
 ## Added since 1.1.0
 - **Record-number walk** (1.4.10, EXT-035; scoped by class in 1.4.19, EXT-039): where the adapter declares the
@@ -25,7 +26,7 @@ in any of them, and no existing result moves:** every addition is an opt-in adap
   computed by the same code as the default reader.
 
 ## Unchanged
-- Every existing adapter grades every existing log exactly as under 1.1.0 (self-test, all sections).
+- The self-test's expected grade for every example in this repository still holds (all sections pass).
 - The GitHub Action interface (`uses: MattyIceMatrix/vlc-1@v1`) is unchanged.
 
 ## Upgrade
