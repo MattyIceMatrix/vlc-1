@@ -1,0 +1,33 @@
+name: bifrost-retest
+# Re-test of Bifrost after maximhq/bifrost#7913 with admin auth and a virtual key configured.
+# BLAST RADIUS: GitHub-hosted runner only; commits results to capture/runs/ on this branch.
+on:
+  push:
+    branches: [capture/gateways]
+    paths: ['.github/workflows/bifrost-retest.yml', 'capture/scripts/bifrost-retest-2.sh']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: capture
+        env: { OUT: '${{ github.workspace }}/out' }
+        run: |
+          mkdir -p "$OUT"
+          timeout 1200 bash capture/scripts/bifrost-retest-2.sh || echo "script exit $?" >> "$OUT/bifrost-retest-2/steps.txt"
+          echo "runner: $(uname -srm); $(date -u +%FT%TZ)" >> "$OUT/bifrost-retest-2/steps.txt"
+          grep -rlE 'vlc1-test-|sk-bf-vlc1test|vlc1-setup-' out && { echo "test secret leaked into output"; exit 1; } || true
+      - name: commit results
+        run: |
+          D=capture/runs/run-$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$D"; cp -r out/. "$D/"
+          find "$D" -type f -size +5M -print -delete
+          git config user.name "gateway-capture"; git config user.email "actions@users.noreply.github.com"
+          git add capture/runs && git commit -q -m "capture: bifrost re-test $(basename "$D")" && git push -q origin HEAD:capture/gateways
