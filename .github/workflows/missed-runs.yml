@@ -1,0 +1,29 @@
+# Missed-run watchdog (added 2026-12-21): re-dispatches any daily workflow in .github/missed-runs.json that has no
+# successful run today (UTC), one at a time, and writes a summary. GitHub drops or delays crons; this catches it.
+# Blast radius: this repository's Actions only (read runs, dispatch workflows with default inputs).
+name: missed-runs
+on:
+  schedule:
+    - cron: "12 9 * * *"
+    - cron: "12 15 * * *"
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: missed-runs
+  cancel-in-progress: false
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Check and recover
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WATCHDOG_REF: ${{ github.event.repository.default_branch }}
+        run: python -I tools/missed_runs.py .github/missed-runs.json

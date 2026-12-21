@@ -1,0 +1,11 @@
+{"note": "Workflows that must succeed every day, in dependency order (2026-12-21).",
+ "workflows": [
+  {"file": "live-evidence.yml", "days": "daily"},
+  {"file": "live-evidence-site.yml", "days": "daily"},
+  {"file": "live-evidence-egress.yml", "days": "daily"},
+  {"file": "live-evidence-extras.yml", "days": "daily"},
+  {"file": "live-evidence-pairs.yml", "days": "daily"},
+  {"file": "live-evidence-egress-witness.yml", "days": "daily"},
+  {"file": "live-evidence-notary.yml", "days": "daily"},
+  {"file": "mirror-anchors.yml", "days": "daily"}
+ ]}
