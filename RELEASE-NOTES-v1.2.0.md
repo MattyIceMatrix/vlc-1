@@ -8,7 +8,7 @@ spec 1.4.20-draft.*
 
 **Why this release:** `vlc-check` 1.1.0 carries spec 1.4.9-draft. Eleven spec revisions have landed since
 (1.4.10 to 1.4.20-draft). **No normative requirement changed in any of them;** every addition is an opt-in adapter
-key, mechanism, form or flag. Two results did move, each recorded in its SPEC.md history row: 1.4.13 corrected one
+key, mechanism, form or flag. Two revisions can change a result, each recorded in its SPEC.md history row: 1.4.13 corrected one
 check under record binding, and 1.4.15 lets the secure-log capture read L1 on the log alone (L0 before).
 
 ## Added since 1.1.0
