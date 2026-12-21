@@ -2,6 +2,15 @@
 
 How we report what we find in other people's software, and when we publish it: [DISCLOSURE.md](DISCLOSURE.md).
 
+**Disclosure log** (DISCLOSURE.md step 5; write-ups published before the policy, maintainers told on 2026-12-21):
+secure-log, by email to the maintainer; OpenAI Agents SDK
+[openai/openai-agents-python#6875](https://github.com/openai/openai-agents-python/issues/6875);
+OpenTelemetry GenAI
+[open-telemetry/opentelemetry-python-contrib#5521](https://github.com/open-telemetry/opentelemetry-python-contrib/issues/5521);
+Claude Agent SDK [anthropics/claude-agent-sdk-python#1700](https://github.com/anthropics/claude-agent-sdk-python/issues/1700);
+Falco [falcosecurity/falco#4105](https://github.com/falcosecurity/falco/issues/4105). The gateways, AER-1,
+OpenShell, controller-binding-v0 and metamorphic-log had been reported upstream at the time; see their rows.
+
 ## In one minute
 
 What happened when VLC-1 was pointed at other people's work, newest first. Detail
