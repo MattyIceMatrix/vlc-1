@@ -455,3 +455,24 @@ match the witness side of `pairs.json`. The nightly `live-evidence-crosscheck` w
 (and `site-crosscheck.json`) beside `pairs.json`. Cases and planted bugs: `examples/pairs-crosscheck/cases.py`
 (selftest 31). The idea, testing a reader against the real checker inside Actions rather than against a copy of its
 rules, is Toshikatsu Oga's (The HORIZONs Co., Ltd.).
+
+### A not-before floor from drand (added 2026-12-21)
+
+The live days can prove when an entry existed *by* (the OpenTimestamps anchor on each night's heads), but until now
+not that it did not exist *before* some time. The as-of-T exchange with Justin Dobson (sebbi.pro) showed the gap:
+his entry carried a drand beacon and could answer "not held" at a time before it; ours could only answer "not shown".
+
+OCTA's v2 chains can now put a [drand](https://drand.love) beacon (default network: round, randomness, signature)
+into each new day's `EPOCH_START`. A v2 root hashes the whole `EPOCH_START`, so every record of that day was written
+after the beacon's round time. `tools/beacon_floor.py` reads it back:
+
+```
+python3 -I tools/beacon_floor.py live/<day>/journal.jsonl
+{"file":"...","floor":"2026-12-12T19:23:00Z","round":6722412}
+```
+
+It checks that the day is v2, that the root covers the beacon, that the randomness is SHA-256 of the signature and
+that the round time matches the drand schedule. It does not check the BLS signature (kept in the record so anyone
+can) or the rest of the chain (`conformance.py` does). A day started while the relay was down says so in-chain
+(`beacon_unavailable`) and has no floor. Cases and three planted bugs: `examples/beacon-floor/cases.py`, run by the
+self-test. The switch on the OCTA side is opt-in, and the live days carry no beacon until it is turned on.
