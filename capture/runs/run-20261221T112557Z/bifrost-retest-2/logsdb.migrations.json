@@ -1,0 +1,746 @@
+[
+ {
+  "id": "logs_init",
+  "sequence": 1,
+  "applied_at": "2026-12-21 11:25:32.785354492+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_init_update_object_column_values",
+  "sequence": 2,
+  "applied_at": "2026-12-21 11:25:32.791349427+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_init_add_parent_request_id_column",
+  "sequence": 3,
+  "applied_at": "2026-12-21 11:25:32.791610526+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_init_add_responses_output_column",
+  "sequence": 4,
+  "applied_at": "2026-12-21 11:25:32.791902109+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_init_add_cost_and_cache_debug_column",
+  "sequence": 5,
+  "applied_at": "2026-12-21 11:25:32.792106002+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_guardrail_debug_column",
+  "sequence": 6,
+  "applied_at": "2026-12-21 11:25:32.792291238+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_init_add_responses_input_history_column",
+  "sequence": 7,
+  "applied_at": "2026-12-21 11:25:32.792473629+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_init_add_number_of_retries_and_fallback_index_and_selected_key_and_virtual_key_columns",
+  "sequence": 8,
+  "applied_at": "2026-12-21 11:25:32.792730742+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_performance_indexes",
+  "sequence": 9,
+  "applied_at": "2026-12-21 11:25:32.793100551+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_performance_indexes_v2",
+  "sequence": 10,
+  "applied_at": "2026-12-21 11:25:32.793831468+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_update_timestamp_format",
+  "sequence": 11,
+  "applied_at": "2026-12-21 11:25:32.794073639+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_raw_request_column",
+  "sequence": 12,
+  "applied_at": "2026-12-21 11:25:32.794272935+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_init",
+  "sequence": 13,
+  "applied_at": "2026-12-21 11:25:32.795586989+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_add_cost_column",
+  "sequence": 14,
+  "applied_at": "2026-12-21 11:25:32.795912854+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_image_generation_output_column",
+  "sequence": 15,
+  "applied_at": "2026-12-21 11:25:32.796103127+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_image_generation_input_column",
+  "sequence": 16,
+  "applied_at": "2026-12-21 11:25:32.796321391+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_routing_rule_id_and_routing_rule_name_columns",
+  "sequence": 17,
+  "applied_at": "2026-12-21 11:25:32.796543362+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_add_virtual_key_columns",
+  "sequence": 18,
+  "applied_at": "2026-12-21 11:25:32.796832231+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_routing_engine_used_column",
+  "sequence": 19,
+  "applied_at": "2026-12-21 11:25:32.79704023+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_routing_engines_used_column",
+  "sequence": 20,
+  "applied_at": "2026-12-21 11:25:32.797246768+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_list_models_output_column",
+  "sequence": 21,
+  "applied_at": "2026-12-21 11:25:32.797444992+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_rerank_output_column",
+  "sequence": 22,
+  "applied_at": "2026-12-21 11:25:32.797605721+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_routing_engine_logs_column",
+  "sequence": 23,
+  "applied_at": "2026-12-21 11:25:32.797754913+00:00",
+  "status": "success"
+ },
+ {
+  "id": "async_jobs_init",
+  "sequence": 24,
+  "applied_at": "2026-12-21 11:25:32.798240586+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_metadata_column",
+  "sequence": 25,
+  "applied_at": "2026-12-21 11:25:32.798480462+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_add_metadata_column",
+  "sequence": 26,
+  "applied_at": "2026-12-21 11:25:32.798644857+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_histogram_composite_indexes",
+  "sequence": 27,
+  "applied_at": "2026-12-21 11:25:32.799678283+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_video_columns",
+  "sequence": 28,
+  "applied_at": "2026-12-21 11:25:32.800333398+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_provider_histogram_index",
+  "sequence": 29,
+  "applied_at": "2026-12-21 11:25:32.800691531+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_large_payload_columns",
+  "sequence": 30,
+  "applied_at": "2026-12-21 11:25:32.80143807+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_passthrough_request_body_column",
+  "sequence": 31,
+  "applied_at": "2026-12-21 11:25:32.801711507+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_passthrough_response_body_column",
+  "sequence": 32,
+  "applied_at": "2026-12-21 11:25:32.801882081+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_metadata_gin_index_v3",
+  "sequence": 33,
+  "applied_at": "2026-12-21 11:25:32.802020977+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_dashboard_enhancements",
+  "sequence": 34,
+  "applied_at": "2026-12-21 11:25:32.80217089+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_and_dashboard_performance_indexes",
+  "sequence": 35,
+  "applied_at": "2026-12-21 11:25:32.80232525+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_image_edit_input_column",
+  "sequence": 36,
+  "applied_at": "2026-12-21 11:25:32.8024664+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_image_variation_input_column",
+  "sequence": 37,
+  "applied_at": "2026-12-21 11:25:32.802613569+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_plugin_logs_column",
+  "sequence": 38,
+  "applied_at": "2026-12-21 11:25:32.80274896+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_alias_column",
+  "sequence": 39,
+  "applied_at": "2026-12-21 11:25:32.802885783+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_governance_context_columns",
+  "sequence": 40,
+  "applied_at": "2026-12-21 11:25:32.803184748+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_recreate_matviews_with_governance_columns",
+  "sequence": 41,
+  "applied_at": "2026-12-21 11:25:32.803363724+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_ocr_output_column",
+  "sequence": 42,
+  "applied_at": "2026-12-21 11:25:32.803532595+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_add_request_id_column",
+  "sequence": 43,
+  "applied_at": "2026-12-21 11:25:32.803779943+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_has_object_column",
+  "sequence": 44,
+  "applied_at": "2026-12-21 11:25:32.803979149+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_add_has_object_column",
+  "sequence": 45,
+  "applied_at": "2026-12-21 11:25:32.804122222+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_attempt_trail_column",
+  "sequence": 46,
+  "applied_at": "2026-12-21 11:25:32.804301609+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_selected_prompt_columns",
+  "sequence": 47,
+  "applied_at": "2026-12-21 11:25:32.804476529+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_user_name_column",
+  "sequence": 48,
+  "applied_at": "2026-12-21 11:25:32.804607774+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_ocr_input_column",
+  "sequence": 49,
+  "applied_at": "2026-12-21 11:25:32.804749024+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_stop_reason_column",
+  "sequence": 50,
+  "applied_at": "2026-12-21 11:25:32.804871186+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_safe_jsonb_function",
+  "sequence": 51,
+  "applied_at": "2026-12-21 11:25:32.805012196+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_add_dac_columns",
+  "sequence": 52,
+  "applied_at": "2026-12-21 11:25:32.805265042+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_cluster_governance_columns",
+  "sequence": 53,
+  "applied_at": "2026-12-21 11:25:32.805505129+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_inc_number_column",
+  "sequence": 54,
+  "applied_at": "2026-12-21 11:25:32.80569439+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_recreate_filter_users_matview",
+  "sequence": 55,
+  "applied_at": "2026-12-21 11:25:32.805830883+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_multi_team_business_unit_columns",
+  "sequence": 56,
+  "applied_at": "2026-12-21 11:25:32.806044811+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_multi_team_bu_gin_indexes_v1",
+  "sequence": 57,
+  "applied_at": "2026-12-21 11:25:32.806176748+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_recreate_filter_team_bu_matviews_multivalue",
+  "sequence": 58,
+  "applied_at": "2026-12-21 11:25:32.806358248+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_customer_array_columns",
+  "sequence": 59,
+  "applied_at": "2026-12-21 11:25:32.806546047+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_customer_array_gin_indexes_v1",
+  "sequence": 60,
+  "applied_at": "2026-12-21 11:25:32.806703912+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_recreate_filter_customers_matview_multivalue",
+  "sequence": 61,
+  "applied_at": "2026-12-21 11:25:32.806873133+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_canonical_model_columns_v2",
+  "sequence": 62,
+  "applied_at": "2026-12-21 11:25:32.807056185+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_redaction_mapping_column",
+  "sequence": 63,
+  "applied_at": "2026-12-21 11:25:32.807212989+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_add_redaction_mapping_column",
+  "sequence": 64,
+  "applied_at": "2026-12-21 11:25:32.80737553+00:00",
+  "status": "success"
+ },
+ {
+  "id": "webhook_deliveries_init",
+  "sequence": 65,
+  "applied_at": "2026-12-21 11:25:32.807863075+00:00",
+  "status": "success"
+ },
+ {
+  "id": "async_jobs_add_webhook_endpoint_id_column",
+  "sequence": 66,
+  "applied_at": "2026-12-21 11:25:32.808095111+00:00",
+  "status": "success"
+ },
+ {
+  "id": "async_jobs_add_request_id_column",
+  "sequence": 67,
+  "applied_at": "2026-12-21 11:25:32.808257913+00:00",
+  "status": "success"
+ },
+ {
+  "id": "webhook_deliveries_add_request_id_column",
+  "sequence": 68,
+  "applied_at": "2026-12-21 11:25:32.808435477+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_content_hidden_column",
+  "sequence": 69,
+  "applied_at": "2026-12-21 11:25:32.808611619+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_server_side_fallback_model_column",
+  "sequence": 70,
+  "applied_at": "2026-12-21 11:25:32.808778016+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_billing_fidelity_columns",
+  "sequence": 71,
+  "applied_at": "2026-12-21 11:25:32.808991163+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_user_agent_column",
+  "sequence": 72,
+  "applied_at": "2026-12-21 11:25:32.809462394+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_add_user_agent_column",
+  "sequence": 73,
+  "applied_at": "2026-12-21 11:25:32.809717664+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_recreate_matviews_with_app_column",
+  "sequence": 74,
+  "applied_at": "2026-12-21 11:25:32.809865473+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_add_endpoint_columns",
+  "sequence": 75,
+  "applied_at": "2026-12-21 11:25:32.810113272+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_add_plugin_logs_column",
+  "sequence": 76,
+  "applied_at": "2026-12-21 11:25:32.810316244+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_video_edit_input_column",
+  "sequence": 77,
+  "applied_at": "2026-12-21 11:25:32.810539886+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_upstream_and_overhead_latency_columns",
+  "sequence": 78,
+  "applied_at": "2026-12-21 11:25:32.810775306+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_complexity_routing_columns",
+  "sequence": 79,
+  "applied_at": "2026-12-21 11:25:32.810991488+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_session_id_column",
+  "sequence": 80,
+  "applied_at": "2026-12-21 11:25:32.811311173+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_routing_metadata_column",
+  "sequence": 81,
+  "applied_at": "2026-12-21 11:25:32.811520404+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_batch_debug_column",
+  "sequence": 82,
+  "applied_at": "2026-12-21 11:25:32.81168535+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_cost_breakdown_columns",
+  "sequence": 83,
+  "applied_at": "2026-12-21 11:25:32.811943704+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_recreate_matviews_with_cost_breakdown",
+  "sequence": 84,
+  "applied_at": "2026-12-21 11:25:32.812106546+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_overhead_breakdown_column",
+  "sequence": 85,
+  "applied_at": "2026-12-21 11:25:32.812348596+00:00",
+  "status": "success"
+ },
+ {
+  "id": "webhook_deliveries_add_filter_indexes_v1",
+  "sequence": 86,
+  "applied_at": "2026-12-21 11:25:32.812599269+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_video_debug_column",
+  "sequence": 87,
+  "applied_at": "2026-12-21 11:25:32.812800528+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_project_columns",
+  "sequence": 88,
+  "applied_at": "2026-12-21 11:25:32.813031802+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_add_project_columns",
+  "sequence": 89,
+  "applied_at": "2026-12-21 11:25:32.813278739+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_served_model_column",
+  "sequence": 90,
+  "applied_at": "2026-12-21 11:25:32.813486598+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_tool_call_names_column",
+  "sequence": 91,
+  "applied_at": "2026-12-21 11:25:32.813653116+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_add_governance_snapshots",
+  "sequence": 92,
+  "applied_at": "2026-12-21 11:25:32.814087953+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_warp_conversation_tables",
+  "sequence": 93,
+  "applied_at": "2026-12-21 11:25:32.814579644+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_warp_conversations_updated_at_index",
+  "sequence": 94,
+  "applied_at": "2026-12-21 11:25:32.814798239+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_warp_message_outcome_columns",
+  "sequence": 95,
+  "applied_at": "2026-12-21 11:25:32.815078055+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_embedding_input_column",
+  "sequence": 96,
+  "applied_at": "2026-12-21 11:25:32.815305303+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_owner_timestamp_indexes",
+  "sequence": 97,
+  "applied_at": "2026-12-21 11:25:32.815992014+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_ranking_name_timestamp_indexes",
+  "sequence": 98,
+  "applied_at": "2026-12-21 11:25:32.816683733+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_live_session_column",
+  "sequence": 99,
+  "applied_at": "2026-12-21 11:25:32.816899414+00:00",
+  "status": "success"
+ },
+ {
+  "id": "agent_logs_init",
+  "sequence": 100,
+  "applied_at": "2026-12-21 11:25:32.818521456+00:00",
+  "status": "success"
+ },
+ {
+  "id": "agent_logs_add_raw_payload_columns",
+  "sequence": 101,
+  "applied_at": "2026-12-21 11:25:32.818942642+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_matview_refresh_state_table",
+  "sequence": 102,
+  "applied_at": "2026-12-21 11:25:32.819121919+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_is_passthrough_column",
+  "sequence": 103,
+  "applied_at": "2026-12-21 11:25:32.819341586+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_warp_topic_tables",
+  "sequence": 104,
+  "applied_at": "2026-12-21 11:25:32.819998122+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_warp_vector_deletes_table",
+  "sequence": 105,
+  "applied_at": "2026-12-21 11:25:32.820438417+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_add_method_column",
+  "sequence": 106,
+  "applied_at": "2026-12-21 11:25:32.820736159+00:00",
+  "status": "success"
+ },
+ {
+  "id": "add_relay_logs_table",
+  "sequence": 107,
+  "applied_at": "2026-12-21 11:25:32.822483318+00:00",
+  "status": "success"
+ },
+ {
+  "id": "relay_logs_add_object_columns",
+  "sequence": 108,
+  "applied_at": "2026-12-21 11:25:32.822996571+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_client_ip_column",
+  "sequence": 109,
+  "applied_at": "2026-12-21 11:25:32.824068334+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_user_email_column",
+  "sequence": 110,
+  "applied_at": "2026-12-21 11:25:32.824761255+00:00",
+  "status": "success"
+ },
+ {
+  "id": "relay_logs_add_session_id",
+  "sequence": 111,
+  "applied_at": "2026-12-21 11:25:32.825249901+00:00",
+  "status": "success"
+ },
+ {
+  "id": "relay_logs_add_large_payload_response",
+  "sequence": 112,
+  "applied_at": "2026-12-21 11:25:32.825594404+00:00",
+  "status": "success"
+ },
+ {
+  "id": "relay_logs_add_correlation_columns",
+  "sequence": 113,
+  "applied_at": "2026-12-21 11:25:32.826113025+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_add_round_trip_id_column",
+  "sequence": 114,
+  "applied_at": "2026-12-21 11:25:32.826648492+00:00",
+  "status": "success"
+ },
+ {
+  "id": "agent_logs_add_caller_correlation_id_column",
+  "sequence": 115,
+  "applied_at": "2026-12-21 11:25:32.826924072+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_model_routing_suggestion_tables",
+  "sequence": 116,
+  "applied_at": "2026-12-21 11:25:32.827778242+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_model_routing_columns",
+  "sequence": 117,
+  "applied_at": "2026-12-21 11:25:32.828129915+00:00",
+  "status": "success"
+ },
+ {
+  "id": "relay_logs_add_job_debug_widen_job_status",
+  "sequence": 118,
+  "applied_at": "2026-12-21 11:25:32.828347168+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_object_store_id_column",
+  "sequence": 119,
+  "applied_at": "2026-12-21 11:25:32.828619093+00:00",
+  "status": "success"
+ },
+ {
+  "id": "relay_logs_widen_job_id",
+  "sequence": 120,
+  "applied_at": "2026-12-21 11:25:32.828806311+00:00",
+  "status": "success"
+ },
+ {
+  "id": "logs_add_safeguards_column",
+  "sequence": 121,
+  "applied_at": "2026-12-21 11:25:32.828956394+00:00",
+  "status": "success"
+ },
+ {
+  "id": "mcp_tool_logs_add_inc_number_column",
+  "sequence": 122,
+  "applied_at": "2026-12-21 11:25:32.829099497+00:00",
+  "status": "success"
+ },
+ {
+  "id": "agent_logs_add_inc_number_column",
+  "sequence": 123,
+  "applied_at": "2026-12-21 11:25:32.829256811+00:00",
+  "status": "success"
+ },
+ {
+  "id": "relay_logs_add_inc_number_column",
+  "sequence": 124,
+  "applied_at": "2026-12-21 11:25:32.829404601+00:00",
+  "status": "success"
+ }
+]

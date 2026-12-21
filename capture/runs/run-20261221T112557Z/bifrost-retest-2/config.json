@@ -1,0 +1,6 @@
+{"client":{"enable_logging":true},
+ "governance":{"auth_config":{"is_enabled":true,"admin_username":"env.BIFROST_ADMIN_USERNAME","admin_password":"env.BIFROST_ADMIN_PASSWORD","disable_auth_on_inference":false},
+   "virtual_keys":[{"id":"vk-vlc1","name":"vlc1-retest","value":"env.VK_VLC1","is_active":true}]},
+ "mcp":{"client_configs":[{"name":"fs","connection_type":"stdio",
+   "stdio_config":{"command":"npx","args":["-y","@modelcontextprotocol/server-filesystem","/tmp/tmp.avvdtFgcp6/root"],"envs":["HOME","PATH"]},
+   "tools_to_execute":["list_directory"]}]}}
