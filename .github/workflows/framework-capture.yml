@@ -1,0 +1,64 @@
+name: framework-capture
+# Capture what four agent frameworks write about one run (added 2026-12-22): CrewAI, AG2, Google ADK, LangGraph.
+# Each runs against a scripted stand-in model on loopback (capture/frameworks/fake_llm.py): one allowed tool call,
+# one the host refuses, then a final answer. No real model, no API keys.
+# BLAST RADIUS: GitHub-hosted runner only; each framework in its own venv; commits results to capture/runs-frameworks/.
+on:
+  push:
+    branches: [capture/frameworks]
+    paths: ['.github/workflows/framework-capture.yml', 'capture/frameworks/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        fw:
+          - { id: crewai,    pkgs: 'crewai' }
+          - { id: ag2,       pkgs: 'ag2[openai]' }
+          - { id: adk,       pkgs: 'google-adk litellm aiosqlite' }
+          - { id: langgraph, pkgs: 'langgraph langgraph-checkpoint-sqlite langchain-openai langchain' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: install ${{ matrix.fw.id }} in its own venv
+        run: |
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q ${{ matrix.fw.pkgs }}
+      - name: run ${{ matrix.fw.id }} against the stand-in model
+        env:
+          FW_OUT: ${{ github.workspace }}/out/${{ matrix.fw.id }}
+          FAKE_PORT_FILE: /tmp/fake.port
+        run: |
+          set -u
+          mkdir -p "$FW_OUT"
+          python3 capture/frameworks/fake_llm.py /tmp/fake.port "$FW_OUT/model-requests.jsonl" &
+          FAKE=$!
+          trap 'kill $FAKE 2>/dev/null' EXIT
+          for i in $(seq 1 50); do [ -s /tmp/fake.port ] && break; sleep 0.2; done
+          cd capture/frameworks
+          timeout 600 /tmp/venv/bin/python run_${{ matrix.fw.id }}.py > "$FW_OUT/run.stdout" 2> "$FW_OUT/run.stderr"; echo "exit $?" > "$FW_OUT/exit.txt"
+          /tmp/venv/bin/pip freeze > "$FW_OUT/versions.txt"
+          echo "runner: $(uname -srm); $(date -u +%FT%TZ)" >> "$FW_OUT/exit.txt"
+          tail -n 30 "$FW_OUT/run.stderr" || true
+      - uses: actions/upload-artifact@v4
+        with: { name: 'out-${{ matrix.fw.id }}', path: out/, retention-days: 7 }
+  commit:
+    needs: capture
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dl, pattern: 'out-*', merge-multiple: true }
+      - name: commit results
+        run: |
+          D=capture/runs-frameworks/run-$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$D"; cp -r dl/. "$D/"
+          find "$D" -type f -size +5M -print -delete
+          git config user.name "framework-capture"; git config user.email "actions@users.noreply.github.com"
+          git add capture/runs-frameworks && git commit -q -m "capture: frameworks $(basename "$D")" && git push -q origin HEAD:capture/frameworks
