@@ -1,0 +1,72 @@
+/home/runner/work/vlc-1/vlc-1/capture/frameworks/run_langgraph.py:17: LangGraphDeprecatedSinceV10: create_react_agent has been moved to `langchain.agents`. Please update your import to `from langchain.agents import create_agent`. Deprecated in LangGraph V1.0 to be removed in V2.0.
+  agent = make(model, [tool(read_note), tool(delete_file)], checkpointer=saver)
+Traceback (most recent call last):
+  File "/home/runner/work/vlc-1/vlc-1/capture/frameworks/run_langgraph.py", line 18, in <module>
+    res = agent.invoke({"messages": [("user", TASK)]}, config={"configurable": {"thread_id": "vlc1-capture"}})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.12/site-packages/langgraph/pregel/main.py", line 4078, in invoke
+    for chunk in self.stream(
+                 ^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.12/site-packages/langgraph/pregel/main.py", line 3126, in stream
+    for _ in runner.tick(
+             ^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py", line 215, in tick
+    run_with_retry(
+  File "/tmp/venv/lib/python3.12/site-packages/langgraph/pregel/_retry.py", line 626, in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 788, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 476, in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 864, in _func
+    outputs = list(
+              ^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.12/site-packages/langchain_core/runnables/config.py", line 650, in _wrapped_fn
+    return contexts.pop().run(fn, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 1097, in _run_one
+    return self._execute_tool_sync(tool_request, input_type, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 1057, in _execute_tool_sync
+    content = _handle_tool_error(e, flag=self._handle_tool_errors)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 476, in _handle_tool_error
+    content = flag(e)  # type: ignore [assignment, call-arg]
+              ^^^^^^^
+  File "/tmp/venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 413, in _default_handle_tool_errors
+    raise e
+  File "/tmp/venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 1000, in _execute_tool_sync
+    response = tool.invoke(call_args, config)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.12/site-packages/langchain_core/tools/base.py", line 765, in invoke
+    return self.run(tool_input, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.12/site-packages/langchain_core/tools/base.py", line 1133, in run
+    raise error_to_raise
+  File "/tmp/venv/lib/python3.12/site-packages/langchain_core/tools/base.py", line 1099, in run
+    response = context.run(self._run, *tool_args, **tool_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.12/site-packages/langchain_core/tools/structured.py", line 152, in _run
+    return self.func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/vlc-1/vlc-1/capture/frameworks/common.py", line 22, in delete_file
+    raise PermissionError(REFUSAL)
+PermissionError: refused by host policy: ledger.csv is protected
+During task with name 'tools' and id '539a2ebc-f03d-3dfa-9963-ca538d15074f'

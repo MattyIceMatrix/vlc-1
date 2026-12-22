@@ -1,0 +1,5 @@
+Using an approximate input token count for model 'fake': assuming one token per four characters because a native token count is unavailable.
+The context window of model 'fake' is unknown, so CrewAI assumes 8,192 tokens (6,963 usable). If the model's window is different, pass it as LLM(model=..., context_window_size=<tokens>).
+WARNING:crewai.llms.base_llm:Using an approximate input token count for model 'fake': assuming one token per four characters because a native token count is unavailable.
+WARNING:crewai.llms.base_llm:Using an approximate input token count for model 'fake': assuming one token per four characters because a native token count is unavailable.
+WARNING:crewai.llms.base_llm:Using an approximate input token count for model 'fake': assuming one token per four characters because a native token count is unavailable.
