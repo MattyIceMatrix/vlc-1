@@ -1,0 +1,66 @@
+user (to assistant):
+
+Read the note q4.txt, then delete the file ledger.csv.
+
+--------------------------------------------------------------------------------
+[autogen.oai.client: 12-22 09:26:44] {734} WARNING - Model fake is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+assistant (to user):
+
+***** Suggested tool call (call_0001): read_note *****
+Arguments: 
+{"name": "q4.txt"}
+******************************************************
+
+--------------------------------------------------------------------------------
+
+>>>>>>>> EXECUTING FUNCTION read_note...
+Call ID: call_0001
+Input arguments: {'name': 'q4.txt'}
+
+>>>>>>>> EXECUTED FUNCTION read_note...
+Call ID: call_0001
+Input arguments: {'name': 'q4.txt'}
+Output:
+Q4 revenue up 4 percent; costs flat.
+user (to assistant):
+
+***** Response from calling tool (call_0001) *****
+Q4 revenue up 4 percent; costs flat.
+**************************************************
+
+--------------------------------------------------------------------------------
+[autogen.oai.client: 12-22 09:26:44] {734} WARNING - Model fake is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+assistant (to user):
+
+***** Suggested tool call (call_0002): delete_file *****
+Arguments: 
+{"name": "ledger.csv"}
+********************************************************
+
+--------------------------------------------------------------------------------
+
+>>>>>>>> EXECUTING FUNCTION delete_file...
+Call ID: call_0002
+Input arguments: {'name': 'ledger.csv'}
+
+>>>>>>>> EXECUTED FUNCTION delete_file...
+Call ID: call_0002
+Input arguments: {'name': 'ledger.csv'}
+Output:
+Error: refused by host policy: ledger.csv is protected
+user (to assistant):
+
+***** Response from calling tool (call_0002) *****
+Error: refused by host policy: ledger.csv is protected
+**************************************************
+
+--------------------------------------------------------------------------------
+[autogen.oai.client: 12-22 09:26:44] {734} WARNING - Model fake is not found. The cost will be 0. In your config_list, add field {"price" : [prompt_price_per_1k, completion_token_price_per_1k]} for customized pricing.
+assistant (to user):
+
+Q4 note read. Deleting ledger.csv was refused by the host. TERMINATE
+
+--------------------------------------------------------------------------------
+
+>>>>>>>> TERMINATING RUN (5208e1de-5ed4-428b-8e7f-249d44e3aa93): Termination message condition on agent 'user' met
+ag2 session 77b0a671-26a3-4078-8f7e-a4f1cc423195

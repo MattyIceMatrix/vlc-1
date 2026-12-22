@@ -1,0 +1,6 @@
+event clerk True False
+event clerk False True
+event clerk True False
+event clerk False True
+event clerk False False
+rows 10

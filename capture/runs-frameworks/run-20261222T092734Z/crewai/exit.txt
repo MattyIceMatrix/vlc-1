@@ -1,0 +1,2 @@
+exit 0
+runner: Linux 7.0.0-1024-azure x86_64; 2026-12-22T09:27:02Z
