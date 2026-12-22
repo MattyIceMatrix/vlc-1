@@ -144,8 +144,8 @@ default reader's on any log in this repository fails CI
 (`tools/low_memory_parity.py`).
 
 Too large for that? Add `--bounded-memory` (added 2026-12-22): the records go to a temporary file about the size of
-the log, and memory no longer grows with it. Measured on 1,000,000 records: 25 MB peak instead of 1,807 MB, in 43 s
-instead of 20 s. Same report, same CI rule.
+the log, and memory no longer grows with it. Measured on 1,000,000 records: 25 MB peak instead of 1,807 MB, in 41 s
+instead of 16 s. Same report, same CI rule.
 
 ## In your CI, in three lines (added 2026-11-25)
 
