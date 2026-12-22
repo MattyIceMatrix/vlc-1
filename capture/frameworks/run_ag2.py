@@ -1,8 +1,14 @@
 """AG2 (AutoGen) capture: runtime logging in file mode, two agents, one allowed and one refused tool call."""
 import os
 from common import BASE, OUT, TASK, delete_file, read_note
-import autogen
-from autogen import AssistantAgent, UserProxyAgent, register_function
+import sys
+try:  # AG2 classic ("autogen" module)
+    import autogen
+except ModuleNotFoundError:  # AG2 v1 ("ag2" module); print its surface once so a mismatch is easy to see
+    import ag2 as autogen
+    print("ag2 module attrs:", sorted(a for a in dir(autogen) if not a.startswith("_")), file=sys.stderr)
+AssistantAgent, UserProxyAgent = autogen.AssistantAgent, autogen.UserProxyAgent
+register_function = autogen.register_function
 
 cfg = {"config_list": [{"model": "fake", "api_key": os.environ["OPENAI_API_KEY"], "base_url": BASE}], "cache_seed": None}
 sid = autogen.runtime_logging.start(logger_type="file", config={"filename": os.path.join(OUT, "runtime.log")})
