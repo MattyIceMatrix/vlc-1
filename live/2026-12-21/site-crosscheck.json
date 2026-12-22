@@ -1,0 +1,26 @@
+{
+ "adapters": {
+  "journal": "octa-edge-site.vlc1-adapter.v4.json",
+  "witness": "octa-witness-site.vlc1-adapter.v2.json"
+ },
+ "checker": "VLC-1 1.4.20-draft",
+ "checks": {
+  "decisions_in_file_eq_checker": true,
+  "decisions_in_pairs_eq_checker": true,
+  "journal_l1_pass": true,
+  "same_day": true,
+  "witness_l1_pass": true,
+  "witness_named_eq_pairs": true
+ },
+ "counts": {
+  "decisions_by_checker": 4,
+  "decisions_in_file": 4,
+  "decisions_in_pairs": 4,
+  "witness_in_pairs": 4,
+  "witness_naming_a_decision": 4
+ },
+ "day": "2026-12-21",
+ "kind": "site",
+ "verdict": "agree",
+ "version": "vlc1.pairs-crosscheck.v1"
+}
