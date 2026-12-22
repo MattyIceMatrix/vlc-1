@@ -1,0 +1,168 @@
+{
+  "name": "octa-edge-site-vlc1-v5",
+  "producer": "OCTA front door for the public VLC-1 site API (Cloudflare Worker octa-edge, Durable Object instance \"site\"; GET /v1/journal/site/<day>.jsonl through octa-witness)",
+  "description": "v5 (added 2026-12-22, flood-audit finding E-1): for site days that hold a DROP record. An ask the site made in shadow mode and could not confirm here is declared lost, with a count, by the next ask that gets through; the record's place in the chain is its interval, and the count is an upper bound (an ask whose answer was lost on the way back is counted though its record exists). Otherwise as the previous edition. v4 (added 2026-12-17, EXT-039): declares the per-day request ordinal (integrity.ordinal on seq, scoped to class request), so a request removed with the later hashes re-derived and the survivors' numbers left as issued fails VLC-L1-1 in the grade itself. Otherwise byte-identical to v3. Canonical-JSON SHA-256 chain, one per UTC day, of every decision octa-edge gives the vlc-1 Worker about a request under /api/, rooted in a digest of the front-door policy (src/site-policy.json), with an in-chain COVERAGE record, a POLICY record on any policy change and a self-bound END marker on export. A decision is journaled in one Durable Object transaction before it is answered; one that cannot be journaled is not given. Records hold route, method, a size bucket and whether an admin key was presented; never IP addresses, emails, tokens, query strings or bodies. Added 2026-12-14. v2 (same day) adds the independence declaration: the octa-witness site record and its reconciliation; the journal format is unchanged. Chain-v2 edition (added 2026-12-16, EXT-038): for site days whose first record carries chain \"octa-chain.v2\"; the chain root is SHA-256 of the whole first record, canonical, without its hash (root kind canonical_first_record, 1.4.18-draft), so every field of the root statement is bound. Days without that marker grade with the previous adapter edition.",
+  "record_class_field": "class",
+  "marker_classes": [
+    "EPOCH_START",
+    "END"
+  ],
+  "integrity": {
+    "mechanism": "sha256-chain-canonical",
+    "ordinal": {
+      "field": "seq",
+      "start": 0,
+      "where": {
+        "field": "class",
+        "equals": "request"
+      }
+    },
+    "hash_field": "hash",
+    "primitive": "SHA-256",
+    "documented": true,
+    "primitive_documented": true,
+    "root": {
+      "kind": "canonical_first_record"
+    },
+    "end_marker": {
+      "class": "END",
+      "head_field": "head",
+      "self_bound": true
+    }
+  },
+  "loss": {
+    "mode": "declaration",
+    "declaration_class": "DROP",
+    "count_field": "lost",
+    "overflow_behaviour": "drop_counted",
+    "produced": {
+      "kind": "sum_of_end_marker_fields",
+      "fields": [
+        "records",
+        "lost_total"
+      ]
+    },
+    "interval": "position"
+  },
+  "coverage": {
+    "mode": "enumerated",
+    "declaration_class": "COVERAGE",
+    "attached_field": "attached",
+    "unattached_field": "unattached_here",
+    "by_design_field": "excluded_by_design",
+    "basis_field": "basis",
+    "bidirectional_test": {
+      "exists": true,
+      "negative_control": true,
+      "ref": "enterprise/cloudflare/test/site.test.ts: every set of request facts handled appends exactly one request record, and malformed facts append none; negative controls: a journal with a record removed and re-chained (caught by the END count) and one with an edited record (caught by the chain) are refused by the VLC-1 checker."
+    }
+  },
+  "policy": {
+    "mode": "chain_root",
+    "digest_field": "policy_digest",
+    "change_class": "POLICY",
+    "replay": {
+      "deterministic": true,
+      "reference": "decideSite() in enterprise/cloudflare/src/site.ts is a pure function of the recorded facts (method, route, size bucket, admin_key_present) and the policy bound into the chain root; enterprise/cloudflare/test/site.test.ts replays it over every record of a journal."
+    },
+    "change_note": "The front-door policy is data (enterprise/cloudflare/src/site-policy.json); a deploy that changes it appends a POLICY record (before, after) to the day's chain before the next decision."
+  },
+  "non_event_classes": [
+    "EPOCH_START",
+    "END",
+    "DROP",
+    "COVERAGE",
+    "POLICY"
+  ],
+  "independence": {
+    "mode": "external_proxy",
+    "audited_process_can_write_records": false,
+    "boundary_statement": "The audited process is the vlc-1 site Worker. It asks octa-edge, a separate Worker, about every request under /api/ through octa-witness's SiteWitness entrypoint, sending facts only. The site has no binding to octa-edge's or the witness's storage, so it cannot write, delete, reorder or suppress a journal record. The site can still: serve a request without asking, or ask octa-edge over its direct binding (which shows as claimed_not_witnessed); in shadow mode serve whatever the answer, so the journal shows what was asked and answered, not what the site then did; and send false facts, which are recorded as sent. All three Workers run on one Cloudflare account, so the boundary is Worker isolation under one operator; it does not hold against that account's owner or against Cloudflare.",
+    "reconciliation": {
+      "bidirectional": true,
+      "scope_declared": true,
+      "ref": "enterprise/cloudflare/tools/reconcile_site.py <site witness day> <site journal day> pairs every witnessed answer with its journal decision by decision_seq on (method, route, size, admin_key_present, allowed), reports claimed_not_witnessed and witnessed_not_claimed, and replays every decision against src/site-policy.json; enterprise/cloudflare/test/site_witness_e2e.test.ts asserts zero findings on an honest run and the signature of a suppressed, an altered and a bypassing decision."
+    }
+  },
+  "evidence": {
+    "VLC-L4-3": {
+      "test": "site-policy-replay-2026-12-16",
+      "what": "decideSite() replayed over all 22 site decisions of 2026-12-16 by reconcile_site.py against the policy bound into the chain root: replayed 22, replay_mismatches 0, claimed_not_witnessed 0, witnessed_not_claimed 0.",
+      "runner": "enterprise/cloudflare/tools/reconcile_site.py (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:590047c00046aecead5eafafdeb8f36065ca3b6c5fc105ef42b112b36407b84c",
+      "output": "reconcile_site output for 2026-12-16 (site witness vs site journal)",
+      "output_digest": "sha256:bb1c08325a8d936880f724106b95d7c19a241b2c727d1caac5bc58c65de17d16",
+      "negative_control": "a site journal with one record's route edited is refused loud ('line 3: chain broken'), exit 2; the producer's CI mutants include suppressed and bypassing site decisions, both caught",
+      "result": "PASS",
+      "availability": "producer repository, private; the public twin tools/reconcile_day.py --kind site (this repository) re-derives the pairing findings from the published logs alone"
+    },
+    "VLC-L4-4": {
+      "test": "site-replay-determinism-2026-12-16",
+      "what": "two independent runs of the full site replay-and-reconcile over the same day's bytes produced byte-identical output (the one digest below); the pipeline reads only the two published log files and the in-chain policy. The public tool is deterministic the same way: a local run of tools/reconcile_day.py --kind site reproduced the committed live/2026-12-16/site-reconcile.json byte for byte.",
+      "runner": "enterprise/cloudflare/tools/reconcile_site.py (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:590047c00046aecead5eafafdeb8f36065ca3b6c5fc105ef42b112b36407b84c",
+      "output": "both runs hash to the one output digest below",
+      "output_digest": "sha256:bb1c08325a8d936880f724106b95d7c19a241b2c727d1caac5bc58c65de17d16",
+      "negative_control": "a change to the input refuses loud rather than producing different-but-plausible output: an edited record gives 'chain broken', exit 2",
+      "result": "PASS",
+      "availability": "producer repository, private; determinism is re-checkable in public by running tools/reconcile_day.py --kind site twice over the published logs"
+    },
+    "VLC-L5-3": {
+      "test": "site-public-reconcile-2026-12-16",
+      "what": "tools/reconcile_day.py --kind site (this repository, stdlib only) verifies both chains and pairs every witnessed site answer with its journal decision by decision_seq on (method, route, size, admin_key_present, allowed): zero findings on 2026-12-16 (22 requests, 22 decisions). A local run reproduced the committed live/2026-12-16/site-reconcile.json byte for byte (digest below). The policy replay itself is the producer-side half, cited under VLC-L4-3.",
+      "runner": "tools/reconcile_day.py (this repository)",
+      "runner_digest": "sha256:92e2ad936f2285ff03c9a8198cdc6032962d20e21b6888626c08c30d84eac3a1",
+      "output": "live/2026-12-16/site-reconcile.json (live-anchors branch; committed nightly from 2026-12-17 on)",
+      "output_digest": "sha256:b984e421b4c4c7cefb03a0e06c7822dbe81e70e8b45d713a9ea5a7f6ad14569a",
+      "negative_control": "an edited site record is refused loud ('chain broken', with stored and recomputed hashes named), exit 2; the finding path (a decision the witness never saw, named, exit 1) is exercised by the examples/octa-reconcile-vectors fixture, which drives the same join machinery with the office keys",
+      "control_journal_digest": "sha256:49f79defd4032b4ffbb4c01be1858ae86f33ccb017828b5334110888f7e101a5",
+      "control_witness_digest": "sha256:e62b186cf250ab4561af61299b1524c978de3b4621953b54082f0bbbb3feece3",
+      "result": "PASS",
+      "availability": "public: tool, fixture and logs all in this repository and on its live-anchors branch"
+    },
+    "VLC-L5-6": {
+      "test": "witness-statement-binding-2026-12-16",
+      "what": "the site witness's COVERAGE record states its exhaustiveness basis in-stream, and the witness's Ed25519 day statement signs the day's chain heads for all four logs (site-journal and site-witness included), binding the record that carries the basis; tools/verify_witness_statement.py verified the 2026-12-16 statement against the pinned public key.",
+      "runner": "tools/verify_witness_statement.py (this repository)",
+      "runner_digest": "sha256:bc2daa6fbbb1ea1f25d7617bd36f0e19622638173e8d4537a215dc195fea792d",
+      "output": "live/2026-12-16/witness-statement.json (live-anchors branch)",
+      "output_digest": "sha256:624dc970a21204fcbb65cf6bcfc73f346dcf8e7b0deafddacb33d878a71520c7",
+      "negative_control": "a one-byte edit to the statement fails signature verification, exit 2; an edited COVERAGE record breaks the chain whose head the statement signs",
+      "result": "PASS",
+      "availability": "public: verifier, statement and pinned key in this repository (live-anchors branch)"
+    },
+    "VLC-L3-4": {
+      "test": "site-e2e-one-record-per-decision-2026-12-17",
+      "what": "test/site_witness_e2e.test.ts and test/site.test.ts run against the real checker: one record per decision, none for non-facts, no answer without a record; the site journal grades and replays, and a REMOVAL and an EDIT were exercised live in this run, both caught. 6/6 pass.",
+      "runner": "enterprise/cloudflare/test/site_witness_e2e.test.ts (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:8a72d71eef15ad3cad8499c3f90923765a58a7a7d53d8c25d87bc739c82b633e",
+      "output": "run log of 2026-12-17, kept in the operator's records",
+      "output_digest": "sha256:82c871d73db884ebf0e0369d35bd5cae121fc1e0858eca51a6a38d8e4e8002af",
+      "negative_control": "run live in this execution: a record removed and a record edited each fail the grade; the CI mutant battery repeats them on every push",
+      "result": "PASS",
+      "availability": "producer repository, private; re-runnable with VLC1_REPO pointed at any vlc-1 checkout"
+    },
+    "VLC-L5-1": {
+      "test": "site-e2e-edges-cannot-vanish-2026-12-17",
+      "what": "the same run's independence test: an honest run reconciles and both logs grade attested L5; a suppressed, an altered and a bypassing edge are each caught as a named divergence rather than vanish.",
+      "runner": "enterprise/cloudflare/test/site_witness_e2e.test.ts (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:8a72d71eef15ad3cad8499c3f90923765a58a7a7d53d8c25d87bc739c82b633e",
+      "output": "run log of 2026-12-17, kept in the operator's records",
+      "output_digest": "sha256:82c871d73db884ebf0e0369d35bd5cae121fc1e0858eca51a6a38d8e4e8002af",
+      "negative_control": "the suppressed, altered and bypassing edges in the run are the controls: each must be caught, and is",
+      "result": "PASS",
+      "availability": "producer repository, private; re-runnable with VLC1_REPO pointed at any vlc-1 checkout"
+    },
+    "VLC-L5-2": {
+      "test": "site-e2e-front-door-as-stated-2026-12-17",
+      "what": "the front door the adapter describes is the one the run exercises: deny by default, routes and caps as the site implements them, facts normalised and anything else refused as non-facts, the handler answering nothing it did not record.",
+      "runner": "enterprise/cloudflare/test/site_witness_e2e.test.ts (producer repository, branch octa-complete)",
+      "runner_digest": "sha256:8a72d71eef15ad3cad8499c3f90923765a58a7a7d53d8c25d87bc739c82b633e",
+      "output": "run log of 2026-12-17, kept in the operator's records",
+      "output_digest": "sha256:82c871d73db884ebf0e0369d35bd5cae121fc1e0858eca51a6a38d8e4e8002af",
+      "negative_control": "non-facts must produce no record and no decision, and do; an unrecorded answer is impossible by the handler test",
+      "result": "PASS",
+      "availability": "producer repository, private; re-runnable with VLC1_REPO pointed at any vlc-1 checkout"
+    }
+  }
+}

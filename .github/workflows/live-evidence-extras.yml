@@ -89,6 +89,9 @@ jobs:
                 declare -A ADV2=( [journal]=octa-edge.vlc1-adapter.v3.json [witness]=octa-edge-witness.vlc1-adapter.v2.json
                                   [site-journal]=octa-edge-site.vlc1-adapter.v4.json [site-witness]=octa-witness-site.vlc1-adapter.v2.json )
                 if head -n 1 "$f" | grep -q '"chain":"octa-chain.v2"'; then ad="${ADV2[$k]}"; fi
+                # 2026-12-22 (E-1): a site day with a declared loss
+                if grep -q '"class":"DROP"' "$f"; then case $k in
+                  site-journal) ad=octa-edge-site.vlc1-adapter.v5.json;; site-witness) ad=octa-witness-site.vlc1-adapter.v3.json;; esac; fi
                 python -I ../main/conformance.py --log "$f" --adapter "$A/$ad" --json --report-v2 > "live/$DAY/$k.grade.v2.json" || true
                 python -c "import json,sys; json.load(open(sys.argv[1]))" "live/$DAY/$k.grade.v2.json" || { echo "::error::$k v2 grade is not JSON"; exit 1; }
                 echo "$k: v2 grade written"

@@ -26,3 +26,7 @@ jobs:
           n=$(echo "$out" | awk -F'[/ ]' '{print $1}')
           m=$(echo "$out" | awk -F'[/ ]' '{print $2}')
           [ "$n" = "$m" ] && [ "$m" -ge 14 ] || { echo "low-memory mutants: $out (floor 14)"; exit 1; }
+      - name: Planted bugs in the bounded-memory reader (added 2026-12-22, every one must be caught)
+        run: |
+          out=$(python3 -I tools/mutate_bounded_memory.py | tee /dev/stderr | tail -1)
+          [ "$out" = "16/16 mutants killed" ] || { echo "bounded-memory mutants: $out (want 16/16)"; exit 1; }

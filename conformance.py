@@ -39,7 +39,7 @@ Exit codes (EXT-023):
 """
 import argparse, hashlib, json, os, re, shutil, sys, tempfile
 
-VERSION = "VLC-1 1.4.20-draft"
+VERSION = "VLC-1 1.4.21-draft"
 
 PASS, FAIL, NA = "PASS", "FAIL", "n/a"
 
@@ -212,8 +212,8 @@ def _lean_lines(path):
                     yield l
 
 
-def load_lean(path, ad):
-    """load(), in bounded memory per record. Same verdicts, same errors."""
+def _lean_records(path, ad):
+    """Yield load()'s records one at a time, in bounded memory per record. Same verdicts, same errors."""
     try:
         with open(path, "rb") as f:
             offset, newlines = 0, 0
@@ -232,7 +232,6 @@ def load_lean(path, ad):
     hf = ad["integrity"].get("hash_field")
     cf = ad.get("record_class_field")
     rb = ad.get("record_binding")
-    out = []
     try:
         for i, l in enumerate(_lean_lines(path)):
             try:
@@ -250,13 +249,152 @@ def load_lean(path, ad):
             cls = dig(o, cf) if cf else "?"
             if rb and cf and cls is None and rb.get("unbound_class_field"):
                 cls = dig(o, rb["unbound_class_field"])
-            out.append(LeanRec(i, l, sys.intern(str(cls)) if cf else "?",
-                               h if isinstance(h, str) else None, rb))
+            yield LeanRec(i, l, sys.intern(str(cls)) if cf else "?",
+                          h if isinstance(h, str) else None, rb)
     except OSError as e:
         raise UsageError(f"log not readable: {path}: {e.strerror or e}")
+
+
+def load_lean(path, ad):
+    """load(), keeping each record's line only."""
+    out = list(_lean_records(path, ad))
     if not out:
         raise LogError("the delivered set is empty: no record to verify")
     return out
+
+
+# 1.4.21-draft, opt-in (--bounded-memory / check(..., bounded_memory=True)).
+# The rest of finding C-1: --low-memory still keeps every line, so memory grows
+# with the log. Under this option the records are written once to an unnamed
+# temporary file (about the size of the log, gone when the run ends) and read
+# back from it; memory holds one file position per SPOOL_STEP records. What is
+# graded is the private copy, so a log that changes during the run cannot show
+# two faces to two checks. The level checks are the same code and the report is
+# required to be identical (tools/low_memory_parity.py, planted bugs in
+# tools/mutate_bounded_memory.py). Memory still grows where a check has to hold
+# something per record: the ordinals under loss mode "ordinal" or
+# "windowed_declaration", the hashes under --expect-prefix-head, every record
+# under sha256-prev-jcs, and the list of offending records on a log that fails.
+# The same goes for the records in a signed checkpoint's range. A record is a new
+# object each time it is read, so checks compare records by number (.i), never with
+# `is`. merkle-tlog is refused: its check stores a computed hash on each record.
+SPOOL_STEP = 1024         # records between two kept file positions
+SPOOL_BLOCK = 1 << 18     # bytes read at a time
+
+
+class _Spool:
+    """The records on disk: three lines each (hash and class as JSON, the raw line)."""
+
+    def __init__(self, records):
+        self.n, self.marks, self.rb = 0, [], None
+        self.f = tempfile.TemporaryFile(prefix="vlc1-spool-")
+        pos = 0
+        for r in records:
+            if self.n % SPOOL_STEP == 0:
+                self.marks.append(pos)
+            b = (json.dumps(r.hash) + "\n" + json.dumps(r.cls) + "\n" + r.raw + "\n").encode("utf-8")
+            self.f.write(b)
+            pos += len(b)
+            self.n += 1
+            self.rb = r._rb
+        self.f.flush()
+
+    def read(self, start, stop):
+        """Records start..stop-1. Every read seeks first, so iterators may interleave."""
+        if start >= stop:
+            return
+        i = start - start % SPOOL_STEP
+        pos = self.marks[i // SPOOL_STEP]
+        rest, lines = b"", []
+        while i < stop:
+            self.f.seek(pos)
+            block = self.f.read(SPOOL_BLOCK)
+            if not block:
+                raise UsageError("the temporary copy of the log could not be read back")
+            pos += len(block)
+            lines += (rest + block).split(b"\n")
+            rest = lines.pop()
+            whole = len(lines) - len(lines) % 3
+            for k in range(0, whole, 3):
+                if start <= i < stop:
+                    yield LeanRec(i, lines[k + 2].decode("utf-8"), sys.intern(json.loads(lines[k + 1])),
+                                  json.loads(lines[k]), self.rb)
+                i += 1
+            lines = lines[whole:]
+
+
+class SpooledRecs:
+    """A read-only sequence over records start..stop-1 of a spool."""
+
+    def __init__(self, spool, start, stop):
+        self.s, self.a, self.b = spool, start, max(start, stop)
+
+    def __len__(self):
+        return self.b - self.a
+
+    def __iter__(self):
+        return self.s.read(self.a, self.b)
+
+    def __reversed__(self):
+        hi = self.b
+        while hi > self.a:
+            lo = max(self.a, (hi - 1) - (hi - 1) % SPOOL_STEP)
+            yield from reversed(list(self.s.read(lo, hi)))
+            hi = lo
+
+    def __getitem__(self, k):
+        if isinstance(k, slice):
+            a, b, step = k.indices(len(self))
+            if step != 1:
+                return list(self)[k]
+            return SpooledRecs(self.s, self.a + a, self.a + b)
+        if k < 0:
+            k += len(self)
+        if not 0 <= k < len(self):
+            raise IndexError("record index out of range")
+        return next(self.s.read(self.a + k, self.a + k + 1))
+
+
+class _Selected:
+    """The records of a SpooledRecs that `keep` accepts, found again on each pass."""
+
+    def __init__(self, recs, keep):
+        self.recs, self.keep, self.n = recs, keep, None
+
+    def __iter__(self):
+        return (r for r in self.recs if self.keep(r))
+
+    def __len__(self):
+        if self.n is None:
+            self.n = sum(1 for _ in self)
+        return self.n
+
+    def __bool__(self):
+        return next(iter(self), None) is not None
+
+    def __getitem__(self, k):
+        if k == 0:
+            for r in self:
+                return r
+            raise IndexError("no record selected")
+        return list(self)[k]
+
+
+def _select(recs, keep):
+    return _Selected(recs, keep) if isinstance(recs, SpooledRecs) else [r for r in recs if keep(r)]
+
+
+def load_spooled(path, ad):
+    """load(), with the records on disk. Same verdicts, same errors."""
+    if ad["integrity"].get("mechanism") == "merkle-tlog":
+        raise UsageError("--bounded-memory does not support merkle-tlog; use --low-memory")
+    try:
+        spool = _Spool(_lean_records(path, ad))
+    except OSError as e:
+        raise UsageError(f"the temporary copy of the log could not be written: {e.strerror or e}")
+    if not spool.n:
+        raise LogError("the delivered set is empty: no record to verify")
+    return SpooledRecs(spool, 0, spool.n)
 
 
 # 1.4.13-draft (EXT-037). Under sha256-hex-join the entry hash is
@@ -1104,7 +1242,7 @@ def check_signed_checkpoint(end, body, ad, sc):
         lo, hi = end.obj.get(rng[0]), end.obj.get(rng[1])
         ints = all(isinstance(x, int) and not isinstance(x, bool) for x in (lo, hi))
         seg = [r for r in body if ints and isinstance(r.obj.get(of), int) and lo <= r.obj[of] <= hi]
-        if not ints or not seg or seg[-1] is not body[-1] or len(seg) != hi - lo + 1:
+        if not ints or not seg or seg[-1].i != body[-1].i or len(seg) != hi - lo + 1:
             return False, ("the signed checkpoint covers a range that does not end at the last delivered "
                            "entry, or an entry in it is missing")
         mf = sc.get("merkle_root_field")
@@ -1437,8 +1575,9 @@ def check_l1(recs, ad, res, ctx):
         prev_raw = r.raw.encode()
         if h:
             prev = bytes.fromhex(h)
-        heads.append(prev)
-        raws.append(prev_raw)
+        if ctx.expect_prefix:      # 1.4.21-draft: kept only when a prefix head is to be placed
+            heads.append(prev)
+            raws.append(prev_raw)
 
     if end is not None:
         head_src = end.obj
@@ -2059,7 +2198,7 @@ def check_l2(recs, ad, res, ctx):
     # of the identity is a double count.  non_event was computed here and never
     # used, so the arithmetic silently ran over every bound record.
     # Reported by pipavlo82, 2026-09-21.
-    delivered = [r for r in recs if r.cls not in markers and r.cls not in non_event]
+    delivered = _select(recs, lambda r: r.cls not in markers and r.cls not in non_event)
 
     if mode == "windowed_declaration":
         return check_l2_windowed(recs, ad, res, lo, delivered, ctx)
@@ -2132,7 +2271,7 @@ def check_l2(recs, ad, res, ctx):
         for r in reversed(recs):
             v = dig(r.obj, p["field"])
             if v is not None:
-                if r is last and at_end and not ctx.end_bound:
+                if r.i == last.i and at_end and not ctx.end_bound:
                     res.fail("VLC-L2-1", unbound_end)
                     return None
                 produced = count(v, f"record {r.i} {p['field']!r}")
@@ -2430,7 +2569,7 @@ def check_l4(recs, ad, res):
     df = po.get("digest_field")
     integ = ad["integrity"]
     ne = set(ad.get("non_event_classes", []))
-    events = [r for r in recs if r.cls not in ne]
+    events = _select(recs, lambda r: r.cls not in ne)
     if not df:
         raise AdapterError("policy.digest_field is required for policy.mode " + repr(mode))
     # EXT-025. The chain's own output is not a policy digest. Pointing
@@ -3183,7 +3322,8 @@ def _parse_prefix_entry(v, entry_field):
 
 
 def _check(log_path, ad, adapter_sha256, expect_root=None, expect_head=None, mutation=None,
-           operator_key=None, expect_prefix_head=None, entry_field=None, low_memory=False):
+           operator_key=None, expect_prefix_head=None, entry_field=None, low_memory=False,
+           bounded_memory=False):
     for name, v in (("expect_root", expect_root), ("expect_head", expect_head),
                     ("operator_key", operator_key)):
         if v is not None and not (isinstance(v, str) and HEX64.match(v.lower())):
@@ -3211,7 +3351,10 @@ def _check(log_path, ad, adapter_sha256, expect_root=None, expect_head=None, mut
     head = None
     try:
         try:
-            recs = load_lean(path, ad) if low_memory else load(path, ad)
+            if bounded_memory:
+                recs = load_spooled(path, ad)
+            else:
+                recs = load_lean(path, ad) if low_memory else load(path, ad)
             head = check_l1(recs, ad, res, ctx)
             check_l2(recs, ad, res, ctx)
             check_l3(recs, ad, res)
@@ -3307,7 +3450,7 @@ def add_report_v2(rep, ad, log_path):
 
 
 def check(log_path, adapter_path, expect_root=None, expect_head=None, operator_key=None,
-          expect_prefix_head=None, entry_field=None, report_v2=False, low_memory=False):
+          expect_prefix_head=None, entry_field=None, report_v2=False, low_memory=False, bounded_memory=False):
     """Score one JSONL log against one adapter and return the report.
 
     The return value is exactly the object `conformance.py --json` prints:
@@ -3336,11 +3479,14 @@ def check(log_path, adapter_path, expect_root=None, expect_head=None, operator_k
     low_memory (1.4.20-draft): read the log line by line and keep only each
     record's line, rebuilding its parsed form when a check reads it. Same
     report, in a fraction of the memory, for more time.
+
+    bounded_memory (1.4.21-draft): keep the records in a temporary file instead,
+    so memory does not grow with the log. Same report, for more time still.
     """
     ad, digest = load_adapter(adapter_path)
     rep = _check(log_path, ad, digest, expect_root, expect_head, operator_key=operator_key,
                  expect_prefix_head=expect_prefix_head, entry_field=entry_field,
-                 low_memory=low_memory)
+                 low_memory=low_memory, bounded_memory=bounded_memory)
     return add_report_v2(rep, ad, log_path) if report_v2 else rep
 
 
@@ -3428,13 +3574,17 @@ def main(argv=None):
     ap.add_argument("--low-memory", action="store_true",
                     help="1.4.20-draft: read the log line by line and keep only each record's line; "
                          "same report, a fraction of the memory, more time")
+    ap.add_argument("--bounded-memory", action="store_true",
+                    help="1.4.21-draft: keep the records in a temporary file about the size of the log, so memory "
+                         "does not grow with it; same report, more time (not for merkle-tlog)")
     a = ap.parse_args(argv)
 
     try:
         ad, digest = load_adapter(a.adapter)
         rep = _check(a.log, ad, digest, a.expect_root, a.expect_head, a.mutate,
                      operator_key=a.operator_key, expect_prefix_head=a.expect_prefix_head,
-                     entry_field=a.entry_field, low_memory=a.low_memory)
+                     entry_field=a.entry_field, low_memory=a.low_memory,
+                     bounded_memory=a.bounded_memory)
         if a.report_v2:
             rep = add_report_v2(rep, ad, a.log)
     except (AdapterError, UsageError) as e:

@@ -79,6 +79,16 @@ export class Signups {
         day, type);
       return Response.json({ ok: true });
     }
+    // 2026-12-22, additive (finding E-1): how many front-door asks got no confirmed answer. Two counts that only
+    // grow; adds what it is given and returns the totals. Used by the object named "octa-ask-loss" only.
+    if (url.pathname === "/ask-lost" && request.method === "POST") {
+      const n = (k) => { const v = Number(url.searchParams.get(k)); return Number.isSafeInteger(v) && v > 0 ? v : 0; };
+      this.sql.exec("CREATE TABLE IF NOT EXISTS ask_lost (id INTEGER PRIMARY KEY, journal INTEGER NOT NULL, witness INTEGER NOT NULL)");
+      this.sql.exec(`INSERT INTO ask_lost (id, journal, witness) VALUES (1, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET journal = journal + excluded.journal, witness = witness + excluded.witness`, n("journal"), n("witness"));
+      const r = this.sql.exec("SELECT journal, witness FROM ask_lost WHERE id = 1").toArray()[0];
+      return Response.json({ journal: r.journal, witness: r.witness });
+    }
     if (url.pathname === "/pubkey" && request.method === "GET") {
       const k = await this._activeKey();
       return Response.json({ alg: "Ed25519", key_id: k.key_id, public_key_raw_hex: k.raw_hex,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""--low-memory benchmark (1.4.20-draft, flood-audit finding C-1): checker peak memory, default reader vs --low-memory.
+"""--low-memory benchmark (1.4.20-draft, flood-audit finding C-1): checker peak memory, default reader vs --low-memory (and, from 1.4.21-draft, --bounded-memory).
 Builds a valid N-record L4 log with vlc-1's own examples/make_examples.py, grades
-it twice (each in its own process) and prints wall time and peak RSS.
+it once per reader (each in its own process) and prints wall time and peak RSS.
 
     python3 tools/bench_low_memory.py [N]      # default N = 200000
 
@@ -21,7 +21,7 @@ try:
     log = os.path.join(tmp, "log.jsonl")
     open(log, "w").write("\n".join(g.lines) + "\n")
     print(f"log: {n + 2} records, {os.path.getsize(log)} bytes; checker {subprocess.run(['git','-C',repo,'rev-parse','--short','HEAD'],capture_output=True,text=True).stdout.strip()}")
-    for extra in ([], ["--low-memory"]):
+    for extra in ([], ["--low-memory"], ["--bounded-memory"]):
         code = ("import resource,subprocess,sys,time;t=time.time();"
                 "r=subprocess.run(sys.argv[1:],capture_output=True,text=True);"
                 "print(r.returncode,round(time.time()-t,1),resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss//1024,r.stdout)")
@@ -30,7 +30,7 @@ try:
                               "--json", *extra], capture_output=True, text=True).stdout
         rc, secs, mb, rest = out.split(" ", 3)
         rep = json.loads(rest)
-        print(f"{' '.join(extra) or 'default':<13} exit {rc}  {secs} s  {mb} MB peak RSS  "
+        print(f"{' '.join(extra) or 'default':<16} exit {rc}  {secs} s  {mb} MB peak RSS  "
               f"structural L{rep['structural_level']} attested L{rep['attested_level']}  {int(mb) * 1024 * 1024 // (n + 2)} B/record")
 finally:
     shutil.rmtree(tmp, ignore_errors=True)

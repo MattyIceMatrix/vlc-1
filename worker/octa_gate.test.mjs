@@ -1,7 +1,7 @@
 // The OCTA front-door client. Blast radius: none (no I/O; a fake binding). Run: node --test worker/octa_gate.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { octaGate, siteFacts } from "./octa_gate.mjs";
+import { octaGate, resetLossesForTest, siteFacts } from "./octa_gate.mjs";
 
 function env({ mode, answer = { allowed: true, reason: "public route" }, status = 200, fail = false } = {}) {
   const sent = [];
@@ -79,3 +79,59 @@ test("with OCTA_WITNESS the ask goes through the witness, and its refusal is enf
   assert.equal(r.status, 403);
 });
 
+
+// 2026-12-22 (finding E-1): a shadow ask that fails is counted, and the next one says so.
+function lossWorld() {
+  resetLossesForTest();
+  const kept = { journal: 0, witness: 0 }, asked = [];
+  let next = "ok", storeDown = false;
+  const e = {
+    OCTA: {},
+    OCTA_WITNESS: { ask: async (f) => {
+      asked.push(f);
+      if (next === "throw") throw new Error("overloaded");
+      if (next === "unjournaled") return { status: 503, answer: { ok: false, witness_seq: 4 } };
+      if (next === "not-facts") return { status: 400, answer: { ok: false, witness_seq: 5 } };
+      return { status: 200, answer: { ok: true, allowed: true, seq: 1, witness_seq: 1 } };
+    } },
+    SIGNUPS: { idFromName: (n) => n, get: (n) => ({ fetch: async (u) => {
+      assert.equal(n, "octa-ask-loss");
+      if (storeDown) throw new Error("down");
+      const p = new URL(u).searchParams;
+      kept.journal += Number(p.get("journal")); kept.witness += Number(p.get("witness"));
+      return Response.json(kept);
+    } }) },
+  };
+  const go = async (how) => {
+    next = how;
+    const c = ctx(), [r, u] = req("/api/check", { method: "POST" });
+    assert.equal(await octaGate(r, e, c, u), null, "shadow never blocks");
+    await Promise.all(c.w);
+    return asked.at(-1).lost;
+  };
+  return { go, kept, store: (up) => { storeDown = !up; } };
+}
+
+test("a failed shadow ask is counted and carried by the next ask", async () => {
+  const { go, kept } = lossWorld();
+  assert.equal(await go("ok"), undefined, "nothing lost, nothing sent");
+  await go("throw");
+  await go("throw");
+  await go("unjournaled"); // the witness has it, the journal does not
+  await go("not-facts"); // no decision by design
+  assert.deepEqual(await go("ok"), { journal: 3, witness: 2 });
+  assert.deepEqual(kept, { journal: 3, witness: 2 });
+  resetLossesForTest(); // another isolate
+  assert.deepEqual(await go("ok"), { journal: 3, witness: 2 }, "a new isolate knows the counts");
+});
+
+test("a count that could not be saved waits and is saved once", async () => {
+  const { go, kept, store } = lossWorld();
+  store(false);
+  await go("throw");
+  await go("throw");
+  assert.deepEqual(kept, { journal: 0, witness: 0 });
+  store(true);
+  assert.deepEqual(await go("ok"), { journal: 2, witness: 2 });
+  assert.deepEqual(kept, { journal: 2, witness: 2 });
+});

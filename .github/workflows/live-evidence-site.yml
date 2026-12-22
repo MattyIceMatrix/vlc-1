@@ -63,11 +63,13 @@ jobs:
           ver() { head -n 1 "$1" | python -c 'import json,sys; print("y" if json.loads(sys.stdin.read() or "{}").get("chain") == "octa-chain.v2" else "n")'; }
           if [ -f "$ev/site-journal.jsonl" ]; then
             ja=octa-edge-site.vlc1-adapter.v2.json; [ "$(ver "$ev/site-journal.jsonl")" = y ] && ja=octa-edge-site.vlc1-adapter.v4.json  # EXT-039: v4 = v3 + scoped request ordinal
+            grep -q '"class":"DROP"' "$ev/site-journal.jsonl" && ja=octa-edge-site.vlc1-adapter.v5.json  # 2026-12-22 (E-1): a day with a declared loss
             echo "site-journal adapter: $ja"
             python -I main/conformance.py --log "$ev/site-journal.jsonl" --adapter "$A/$ja" --json > "$ev/site-journal.grade.json" || true
           fi
           if [ -f "$ev/site-witness.jsonl" ]; then
             wa=octa-witness-site.vlc1-adapter.v1.json; [ "$(ver "$ev/site-witness.jsonl")" = y ] && wa=octa-witness-site.vlc1-adapter.v2.json
+            grep -q '"class":"DROP"' "$ev/site-witness.jsonl" && wa=octa-witness-site.vlc1-adapter.v3.json  # 2026-12-22 (E-1): a day with a declared loss
             echo "site-witness adapter: $wa"
             python -I main/conformance.py --log "$ev/site-witness.jsonl" --adapter "$A/$wa" --json > "$ev/site-witness.grade.json" || true
           fi

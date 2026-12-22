@@ -23,9 +23,15 @@ Cases:
      line that is not an object, and the record-binding cases (bound, digest
      mismatch, reserved member, non-object record).
 
+  1.4.21-draft: every comparison above is made for --bounded-memory too, with
+  its file read in tiny pieces so that every boundary is crossed; merkle-tlog
+  adapters, which it does not support, must be refused by name.
+
   4. the point of the option: on a generated 20,000-record log, the peak
      memory traced while grading with low_memory must be under 60% of the
      default reader's (so an option that silently fell back to load() fails).
+    For --bounded-memory the peak must not grow with the log: 40,000 records
+    must peak within 1.25 times 5,000 records.
 
 Exit 0: identical everywhere. Exit 1: any difference (each printed).
 
@@ -45,9 +51,9 @@ import conformance as C  # noqa: E402
 MUTATIONS = ["flip-byte", "drop-interior", "truncate-tail"]
 
 
-def outcome(log, ad, digest, low, **kw):
+def outcome(log, ad, digest, low, bounded=False, **kw):
     try:
-        return ("ok", json.dumps(C._check(log, ad, digest, low_memory=low, **kw), sort_keys=True))
+        return ("ok", json.dumps(C._check(log, ad, digest, low_memory=low, bounded_memory=bounded, **kw), sort_keys=True))
     except Exception as e:  # the type and message are part of the verdict
         return ("raise", f"{type(e).__name__}: {e}")
 
@@ -57,6 +63,13 @@ def compare(label, log, ad, digest, bad, **kw):
     b = outcome(log, ad, digest, True, **kw)
     if a != b:
         bad.append(f"{label}\n    default   : {a[1][:300]}\n    low-memory: {b[1][:300]}")
+    c = outcome(log, ad, digest, False, bounded=True, **kw)
+    if ad["integrity"].get("mechanism") == "merkle-tlog":
+        a_want = ("raise", "UsageError: --bounded-memory does not support merkle-tlog; use --low-memory")
+    else:
+        a_want = a
+    if c != a_want:
+        bad.append(f"{label}\n    default       : {a_want[1][:300]}\n    bounded-memory: {c[1][:300]}")
     return a
 
 
@@ -170,6 +183,32 @@ def memory_check(d, bad):
         bad.append(f"memory: low-memory peak is {ratio:.0%} of the default's (must be under 60%)")
 
 
+def bounded_check(d, bad):
+    """--bounded-memory: the traced peak must not grow with the log."""
+    import tracemalloc
+    sys.path.insert(0, os.path.join(REPO, "examples"))
+    import make_examples as m
+    ad, dg = C.load_adapter(os.path.join(REPO, "adapters", "generic-appjsonl-policy.json"))
+    peaks = []
+    for n in (5000, 40000):
+        g = m.Log(root=m.sha(m.POLICY))
+        g.add({"class": "EPOCH_START", "producer": "parity", "policy_digest": m.POLICY}, first=True)
+        for c in m.calls(n, seed=7):
+            g.add(c)
+        g.add({"class": "END", "records": n, "lost_total": 0}, head_field="head")
+        log = os.path.join(d, f"bounded-{n}.jsonl")
+        with open(log, "w") as f:
+            f.write("\n".join(g.lines) + "\n")
+        del g
+        tracemalloc.start()
+        C._check(log, ad, dg, bounded_memory=True)
+        peaks.append(tracemalloc.get_traced_memory()[1])
+        tracemalloc.stop()
+    print(f"bounded-memory: peak {peaks[0] / 2**20:.2f} MB on 5k records, {peaks[1] / 2**20:.2f} MB on 40k")
+    if peaks[1] > 1.25 * peaks[0]:
+        bad.append(f"memory: bounded-memory peak grew from {peaks[0]} to {peaks[1]} bytes with the log")
+
+
 def main(argv):
     quick = "--quick" in argv
     bad, n = [], 0
@@ -179,14 +218,28 @@ def main(argv):
         edge = edge_fixtures(tmp)
         bind = binding_fixtures(tmp)
         memory_check(tmp, bad)
+        bounded_check(tmp, bad)
+        C.SPOOL_STEP, C.SPOOL_BLOCK = 3, 64     # so small logs cross every boundary
         for name, p in edge:
             for rel, ad, dg in ads:
                 compare(f"edge {name} x {rel}", p, ad, dg, bad); n += 1
         for name, p in bind:
             for rel, ad, dg in ads:
                 compare(f"binding {name} x {rel}", p, ad, dg, bad); n += 1
+        # a produced count found by walking the log backwards (loss.produced.kind field_of_any): on the end
+        # marker the chain does not bind (the walk must know it is AT the last record), and on ordinary records
+        p = os.path.join(REPO, "examples", "L4-policybound.jsonl")
+        base, _ = C.load_adapter(os.path.join(REPO, "adapters", "generic-appjsonl-policy.json"))
+        for field, bound in (("records", True), ("records", False), ("tokens_in", True)):
+            ad = json.loads(json.dumps(base))
+            ad["integrity"]["end_marker"]["self_bound"] = bound
+            ad["loss"]["produced"] = {"kind": "field_of_any", "field": field}
+            r = compare(f"field_of_any {field} bound={bound}", p, ad, "x" * 64, bad); n += 1
+            if r[0] != "ok":
+                bad.append(f"field_of_any {field} bound={bound}: fixture gives no report: {r[1][:200]}")
         if quick:
-            logs = sorted(glob.glob(os.path.join(REPO, "examples", "*.jsonl")))
+            logs = sorted(glob.glob(os.path.join(REPO, "examples", "*.jsonl")) +
+                          glob.glob(os.path.join(REPO, "examples", "third-party", "secure-log-live-sealed.jsonl")))
         else:
             logs = sorted(p for p in glob.glob(os.path.join(REPO, "**", "*.jsonl"), recursive=True)
                           if "/.git/" not in p)
