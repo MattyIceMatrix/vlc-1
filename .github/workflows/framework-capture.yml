@@ -35,7 +35,7 @@ jobs:
           FW_OUT: ${{ github.workspace }}/out/${{ matrix.fw.id }}
           FAKE_PORT_FILE: /tmp/fake.port
         run: |
-          set -u
+          set +e -u
           mkdir -p "$FW_OUT"
           python3 capture/frameworks/fake_llm.py /tmp/fake.port "$FW_OUT/model-requests.jsonl" &
           FAKE=$!
@@ -47,6 +47,7 @@ jobs:
           echo "runner: $(uname -srm); $(date -u +%FT%TZ)" >> "$FW_OUT/exit.txt"
           tail -n 30 "$FW_OUT/run.stderr" || true
       - uses: actions/upload-artifact@v4
+        if: always()
         with: { name: 'out-${{ matrix.fw.id }}', path: out/, retention-days: 7 }
   commit:
     needs: capture
