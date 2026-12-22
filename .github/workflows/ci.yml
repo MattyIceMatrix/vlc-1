@@ -2,6 +2,10 @@ name: vlc-1
 
 on: [push, pull_request]
 
+# Least privilege: this workflow only reads the repository.
+permissions:
+  contents: read
+
 jobs:
   selftest:
     name: conformance self-test
