@@ -1,0 +1,6 @@
+ag2 module attrs: ['Agent', 'AgentReply', 'AgentRun', 'AgentSpec', 'AudioInput', 'BinaryInput', 'Context', 'DataInput', 'Depends', 'DocumentInput', 'FilesAPI', 'ImageInput', 'Inject', 'KnowledgeConfig', 'MemoryStream', 'Middleware', 'Plugin', 'PromptedSchema', 'ResponseSchema', 'Scope', 'ScopeError', 'ScopedValue', 'Task', 'TaskInject', 'TaskSpec', 'TextInput', 'ToolResult', 'Toolkit', 'Variable', 'VideoInput', 'agent', 'aggregate', 'annotations', 'assembly', 'compact', 'config', 'context', 'events', 'exceptions', 'files', 'history', 'hitl', 'knowledge', 'middleware', 'observer', 'observers', 'plugin', 'response', 'response_schema', 'scopes', 'spec', 'stream', 'task', 'tool', 'tools', 'types', 'usage', 'utils', 'version', 'watch']
+Traceback (most recent call last):
+  File "/home/runner/work/vlc-1/vlc-1/capture/frameworks/run_ag2.py", line 10, in <module>
+    AssistantAgent, UserProxyAgent = autogen.AssistantAgent, autogen.UserProxyAgent
+                                     ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'ag2' has no attribute 'AssistantAgent'
