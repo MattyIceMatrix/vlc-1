@@ -19,7 +19,7 @@ jobs:
       matrix:
         fw:
           - { id: crewai,    pkgs: 'crewai' }
-          - { id: ag2,       pkgs: 'ag2[openai]' }
+          - { id: ag2,       pkgs: 'autogen[openai]' }
           - { id: adk,       pkgs: 'google-adk[db] litellm aiosqlite' }
           - { id: langgraph, pkgs: 'langgraph langgraph-checkpoint-sqlite langchain-openai langchain' }
     steps:
