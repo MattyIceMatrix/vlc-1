@@ -1,0 +1,9 @@
+{"class": "EPOCH_START", "producer": "example/1.0", "hash": "734ec695f639fd0f518d1b961b36933e44e7bfc7fd1ce52ca3735bd77cee20f0"}
+{"class": "COVERAGE", "attached": "/v1/chat", "unattached_here": "/v1/batch", "excluded_by_design": "/healthz", "basis": "every route on the listener is listed once", "hash": "ba47cfc06b08fbe82328b1fc3a268442c50f34f8fad74517c0a1155cc563ebcb"}
+{"class": "inference", "seq": 0, "route": "/v1/chat", "verdict": "allow", "note": "Größe geprüft 検証", "hash": "e9b37a7c2d17a9a8371e47af9e2a3b20e922aa616647750780535a127b492d96"}
+{"class": "inference", "seq": 1, "route": "/v1/chat", "verdict": "allow", "hash": "5462439650d6c6768e294c380781154dff9ca3c8485dfb74ef70c37f2b675616"}
+{"class": "inference", "seq": 2, "route": "/v1/chat", "verdict": "allow", "hash": "9e64a90ea3bd7cbe810660f716c9c655abba552eedbc36c9bbb722e2576a7852"}
+{"class": "inference", "seq": 3, "route": "/v1/chat", "verdict": "allow", "hash": "e033ca99f51c8c59f44352470f7b6534c870f60099998b299a94116146fd8722"}
+{"class": "inference", "seq": 4, "route": "/v1/chat", "verdict": "allow", "hash": "3883f66fece3caf71d3c819d5175637a9865d6c80f179fa7e67677e17667014f"}
+{"class": "inference", "seq": 5, "route": "/v1/chat", "verdict": "allow", "hash": "698874baa8008b03b05b719974a4dfb0949750bc482f4163394c732486e1a44a"}
+{"class": "END", "head": "698874baa8008b03b05b719974a4dfb0949750bc482f4163394c732486e1a44a", "records": 6, "lost_total": 0, "hash": "19a89ea6d3570e46e632cfba5ded84140bc2046f4940aea9dbd7dd4f33b65597"}

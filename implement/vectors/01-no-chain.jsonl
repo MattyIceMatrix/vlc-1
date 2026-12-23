@@ -1,0 +1,9 @@
+{"class":"EPOCH_START","producer":"example/1.0"}
+{"attached":"/v1/chat","basis":"every route on the listener is listed once","class":"COVERAGE","excluded_by_design":"/healthz","unattached_here":"/v1/batch"}
+{"class":"inference","route":"/v1/chat","seq":0,"verdict":"allow"}
+{"class":"inference","route":"/v1/chat","seq":1,"verdict":"allow"}
+{"class":"inference","route":"/v1/chat","seq":2,"verdict":"allow"}
+{"class":"inference","route":"/v1/chat","seq":3,"verdict":"allow"}
+{"class":"inference","route":"/v1/chat","seq":4,"verdict":"allow"}
+{"class":"inference","route":"/v1/chat","seq":5,"verdict":"allow"}
+{"class":"END","lost_total":0,"records":6}

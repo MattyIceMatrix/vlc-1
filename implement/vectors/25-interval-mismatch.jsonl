@@ -1,0 +1,7 @@
+{"class":"EPOCH_START","hash":"734ec695f639fd0f518d1b961b36933e44e7bfc7fd1ce52ca3735bd77cee20f0","producer":"example/1.0"}
+{"attached":"/v1/chat","basis":"every route on the listener is listed once","class":"COVERAGE","excluded_by_design":"/healthz","hash":"ba47cfc06b08fbe82328b1fc3a268442c50f34f8fad74517c0a1155cc563ebcb","unattached_here":"/v1/batch"}
+{"class":"inference","hash":"d310de9d983b6be5e7679011601b66808d2cc839b66c7d9a87a628965648e043","route":"/v1/chat","seq":0,"verdict":"allow"}
+{"class":"DROP","from_seq":1,"hash":"c444b3e366a2adc4165ca2a9723d9b7a87802f101702fcb4ff01d7770141b3d6","lost":2,"to_seq":3}
+{"class":"inference","hash":"87cc6a39db37edc580797696b04f35f844965e69f3d5781ee9ab6e76fbf2b6ea","route":"/v1/chat","seq":4,"verdict":"allow"}
+{"class":"inference","hash":"f79958c38d39b5aeb0a729609f38089856c821a306ca080b264f5b7f3b7d7243","route":"/v1/chat","seq":5,"verdict":"allow"}
+{"class":"END","hash":"03d9596644b258be79e574ef51c6d5a5ec90384a2f9e0602e000cb710ce3955b","head":"f79958c38d39b5aeb0a729609f38089856c821a306ca080b264f5b7f3b7d7243","lost_total":2,"records":3}

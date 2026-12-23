@@ -1,0 +1,18 @@
+# The implementer kit (implement/): every test log and every expected answer must be what build_vectors.py produces
+# with today's conformance.py. A checker change that moves one of these answers fails here.
+name: implementer-kit
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Rebuild every log and answer; nothing may differ
+        run: python3 -I implement/build_vectors.py --check

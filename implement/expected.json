@@ -1,0 +1,241 @@
+{
+ "kit": "vlc1-implementer-kit.v1",
+ "level": "structural level, 0 to 4",
+ "answers_from": "conformance.py",
+ "cases": [
+  {
+   "log": "vectors/01-no-chain.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 0,
+   "why": "The same events with no hashes at all."
+  },
+  {
+   "log": "vectors/02-chain-only.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 1,
+   "why": "Chained, but the end marker states no counts."
+  },
+  {
+   "log": "vectors/03-loss-declared.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 2,
+   "why": "Two records lost and declared. The DROP record is not an event."
+  },
+  {
+   "log": "vectors/04-no-coverage.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 2,
+   "why": "Every count closes, but nothing says what was being watched."
+  },
+  {
+   "log": "vectors/05-coverage.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 3,
+   "why": "Adds a coverage declaration. It is not an event either."
+  },
+  {
+   "log": "vectors/06-policy.jsonl",
+   "adapter": "adapters/generic-appjsonl-policy.json",
+   "level": 4,
+   "why": "The chain is rooted in the policy digest."
+  },
+  {
+   "log": "vectors/07-policy-change.jsonl",
+   "adapter": "adapters/generic-appjsonl-policy.json",
+   "level": 4,
+   "why": "The policy changes once, and the change is a record."
+  },
+  {
+   "log": "vectors/08-key-order.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 3,
+   "why": "Members arrive in another order. The hash is over sorted keys."
+  },
+  {
+   "log": "vectors/09-non-ascii.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 3,
+   "why": "A value holds non-ASCII text. It is escaped before hashing."
+  },
+  {
+   "log": "vectors/10-crlf-and-blank-lines.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 3,
+   "why": "CRLF line ends and blank lines. Neither is part of a record."
+  },
+  {
+   "log": "vectors/11-empty-category.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 3,
+   "why": "A coverage category is present and empty. Empty is a statement; missing is not."
+  },
+  {
+   "log": "vectors/12-no-basis.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 3,
+   "why": "The declaration gives no basis. That is an attested requirement: the structural level stays."
+  },
+  {
+   "log": "vectors/13-edited.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 0,
+   "why": "One value changed, no hash recomputed."
+  },
+  {
+   "log": "vectors/14-interior-removed.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 0,
+   "why": "One record taken from the middle."
+  },
+  {
+   "log": "vectors/15-swapped.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 0,
+   "why": "Two neighbouring records exchanged."
+  },
+  {
+   "log": "vectors/16-last-event-removed.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 0,
+   "why": "The last event removed, the end marker kept."
+  },
+  {
+   "log": "vectors/17-end-removed.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 0,
+   "why": "The end marker removed."
+  },
+  {
+   "log": "vectors/18-end-head-rewritten.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 0,
+   "why": "The last event removed and the end marker's head corrected, but not its own hash."
+  },
+  {
+   "log": "vectors/19-end-not-chained.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 0,
+   "why": "The end marker names the right head but carries no hash of its own."
+  },
+  {
+   "log": "vectors/20-duplicate-member.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 0,
+   "why": "A record names a member twice. Two JSON parsers can read two different logs."
+  },
+  {
+   "log": "vectors/21-invalid-utf8.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 0,
+   "why": "One byte is not valid UTF-8, and the hashes fit the text a lenient decoder makes of it."
+  },
+  {
+   "log": "vectors/22-wrong-head.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 0,
+   "why": "The end marker is chained, but names a head that is not the log's."
+  },
+  {
+   "log": "vectors/23-record-after-end.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 0,
+   "why": "A correctly chained event follows the end marker."
+  },
+  {
+   "log": "vectors/24-undeclared-loss.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 1,
+   "why": "Seven produced, six delivered, nothing declared."
+  },
+  {
+   "log": "vectors/25-interval-mismatch.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 1,
+   "why": "Declares two lost over an interval of three."
+  },
+  {
+   "log": "vectors/26-lost-but-delivered.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 1,
+   "why": "Declares 1 and 2 lost, and record 2 is in the log."
+  },
+  {
+   "log": "vectors/27-no-interval.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 1,
+   "why": "A loss declaration that does not say where."
+  },
+  {
+   "log": "vectors/28-count-is-text.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 1,
+   "why": "The end marker says \"6\", not 6."
+  },
+  {
+   "log": "vectors/29-coverage-late.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 2,
+   "why": "The declaration comes after the first event."
+  },
+  {
+   "log": "vectors/30-category-missing.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 2,
+   "why": "One of the three categories is missing."
+  },
+  {
+   "log": "vectors/31-source-twice.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 2,
+   "why": "One source is listed both as watched and as not watched."
+  },
+  {
+   "log": "vectors/32-second-declaration-bad.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 2,
+   "why": "The first declaration is good, a later one is not."
+  },
+  {
+   "log": "vectors/33-source-excluded-too.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 2,
+   "why": "One source is listed both as watched and as excluded by design."
+  },
+  {
+   "log": "vectors/34-policy-swapped.jsonl",
+   "adapter": "adapters/generic-appjsonl-policy.json",
+   "level": 0,
+   "why": "Another policy digest put in the first record. The root no longer matches."
+  },
+  {
+   "log": "vectors/35-root-hash-wrong.jsonl",
+   "adapter": "adapters/generic-appjsonl-policy.json",
+   "level": 0,
+   "why": "Only the first record's own hash is wrong."
+  },
+  {
+   "log": "vectors/36-policy-not-a-digest.jsonl",
+   "adapter": "adapters/generic-appjsonl-policy.json",
+   "level": 3,
+   "why": "The policy digest is the text \"v1\"."
+  },
+  {
+   "log": "vectors/37-policy-change-from-nowhere.jsonl",
+   "adapter": "adapters/generic-appjsonl-policy.json",
+   "level": 3,
+   "why": "A change starts from a policy that was not in force."
+  },
+  {
+   "log": "vectors/38-policy-change-incomplete.jsonl",
+   "adapter": "adapters/generic-appjsonl-policy.json",
+   "level": 3,
+   "why": "A change that does not say what it changed to."
+  },
+  {
+   "log": "vectors/39-rewritten-from-scratch.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 3,
+   "why": "One event removed, then every number, count and hash redone. It scores 3: a keyless chain cannot show this. Only a head held outside the log can."
+  }
+ ]
+}

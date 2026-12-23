@@ -1,0 +1,10 @@
+{"class":"EPOCH_START","hash":"734ec695f639fd0f518d1b961b36933e44e7bfc7fd1ce52ca3735bd77cee20f0","producer":"example/1.0"}
+{"attached":"/v1/chat","basis":"every route on the listener is listed once","class":"COVERAGE","excluded_by_design":"/healthz","hash":"ba47cfc06b08fbe82328b1fc3a268442c50f34f8fad74517c0a1155cc563ebcb","unattached_here":"/v1/batch"}
+{"class":"inference","hash":"d310de9d983b6be5e7679011601b66808d2cc839b66c7d9a87a628965648e043","route":"/v1/chat","seq":0,"verdict":"allow"}
+{"class":"inference","hash":"1c5dd2e42f09ed5f1d3a771c058e2a3ef8837abe5d7a91da07eb9a26f79eedc6","route":"/v1/chat","seq":1,"verdict":"allow"}
+{"class":"inference","hash":"1dcb67d2a432da305c05c579c8df89cb3e8b0e43d147733abc8d7e440a44c788","route":"/v1/chat","seq":2,"verdict":"allow"}
+{"attached":"","basis":"every route on the listener is listed once","class":"COVERAGE","excluded_by_design":"/healthz","hash":"c3ccdac5e37445dfdefba5999042bc6d3fdf5c86816e7cf520d6cf57b3b62f18","unattached_here":"/v1/batch"}
+{"class":"inference","hash":"1a0cf5c77b37640d9842530ea1948d34b048eb2b1d2fa7be5d3459b5abf6c219","route":"/v1/chat","seq":3,"verdict":"allow"}
+{"class":"inference","hash":"926b120021717907248b97b0b19204f0248a1563aa5341d06f9b861362bbffe0","route":"/v1/chat","seq":4,"verdict":"allow"}
+{"class":"inference","hash":"691c31307c6ca035574dca17292e0cf2288cb957cae9ded4534e9dd119f91008","route":"/v1/chat","seq":5,"verdict":"allow"}
+{"class":"END","hash":"9f272dbf120b61cb00060d73f5ebacace0c03d0569ccb2b83f5815317b66d454","head":"691c31307c6ca035574dca17292e0cf2288cb957cae9ded4534e9dd119f91008","lost_total":0,"records":6}
