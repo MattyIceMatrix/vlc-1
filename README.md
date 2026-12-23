@@ -1,5 +1,16 @@
 # VLC-1 — Verifiable Completeness for AI System Logs
 
+**The problem:** most AI audit logs can show that nobody edited them. Very few can show that
+nothing is missing.
+
+**VLC-1 is a free, open way to check.**
+
+- Scores a log on six levels, from L0 (a log exists) to L5 (independently witnessed)
+- Shows what it recomputed from the log separately from what it takes on the producer's word
+- Lists every requirement the log fails
+- Works on JSONL logs from any vendor, using a small adapter file
+- Open to use: the spec is CC0 and the checker is MIT
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22728393.svg)](https://doi.org/10.5281/zenodo.22728393)
 [![CI](https://github.com/MattyIceMatrix/vlc-1/actions/workflows/ci.yml/badge.svg)](https://github.com/MattyIceMatrix/vlc-1/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/vlc-check?label=vlc-check)](https://pypi.org/project/vlc-check/)
