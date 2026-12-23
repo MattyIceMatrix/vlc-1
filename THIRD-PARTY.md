@@ -16,6 +16,18 @@ OpenShell, controller-binding-v0 and metamorphic-log had been reported upstream 
 What happened when VLC-1 was pointed at other people's work, newest first. Detail
 for each is further down this page.
 
+- **Decision-record chain, [dps-scitt-decision-layer](https://github.com/Laurent-Lemonnier/dps-scitt-decision-layer) (read 2026-12-22).** Offered by its
+  author, Laurent Lemonnier (iSoluce), and read at commit
+  [`e1e9e53`](https://github.com/Laurent-Lemonnier/dps-scitt-decision-layer/tree/e1e9e53d481b1a5fca5c0b7382a7ef0ab7b23f7f). No VLC-1 level is given,
+  because the checker does not recompute hashes over CBOR maps; a separate reader was written. All
+  six receipts link and their signed statements verify. Removing any receipt except the last leaves
+  a visible gap. Removing the last one shows only as a Task with no end, which looks the same as a
+  Task still open. A shortened stage list shows nothing. The author confirmed each point, and his
+  reader now reports that the end is not shown
+  ([`49f266c`](https://github.com/Laurent-Lemonnier/dps-scitt-decision-layer/tree/49f266c074ab30ca9da80824d1dc53cb6a704a1a), read but not run by us). We
+  suggested a signed stage count; he pointed out that it would not be enough, because the shorter
+  version carries its own correct count. It takes something the presenter cannot leave out, such as
+  a stage list fixed before the run or the latest digest held elsewhere.
 - **controller-binding-v0, agent-action-capsule's key-binding vectors (2026-12-12 to 13).** An
   independent verifier written from the spec text agrees on all 42 vectors, including the 8 Nostr
   (BIP-340) ones. A planted bug, a BIP-340 verifier without the even-y rule, passes the whole set.
