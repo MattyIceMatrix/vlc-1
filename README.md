@@ -11,6 +11,9 @@ nothing is missing.
 - Works on JSONL logs from any vendor, using a small adapter file
 - Open to use: the spec is CC0 and the checker is MIT
 
+Want to build your own checker, in any language? Start with [implement/README.md](implement/README.md): the
+exact rules for one log format, and 39 small logs with the right answers.
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22728393.svg)](https://doi.org/10.5281/zenodo.22728393)
 [![CI](https://github.com/MattyIceMatrix/vlc-1/actions/workflows/ci.yml/badge.svg)](https://github.com/MattyIceMatrix/vlc-1/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/vlc-check?label=vlc-check)](https://pypi.org/project/vlc-check/)
