@@ -1,6 +1,6 @@
 # Who has used VLC-1, and what they did
 
-*Counted from this repository's public history and `FINDINGS-EXTERNAL.md` on 2026-10-12. Every row
+*Counted from this repository's public history and `FINDINGS-EXTERNAL.md` on 2026-10-12, with rows added through December 2026 (noted 2026-12-24). Every row
 links to something a reader can open. Nothing here is a testimonial or an endorsement: it records
 what other people did with the specification and the checker. Where a producer was scored from the
 outside, the vendor has not confirmed the result unless it says so.*

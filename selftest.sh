@@ -1624,6 +1624,14 @@ case "$R35" in
 esac
 
 hr
+echo "36. GRADE WITHOUT AN ADAPTER -- tools/grade.py picks the right adapter from the log's own fields (added 2026-12-24)"
+R36=$(python3 -I tools/grade.py --selftest 2>&1 | tail -1) || true
+case "$R36" in
+  "grade-selftest: all hold, 1 of 1 mutants killed") ok "grade: CloudTrail digests, the demo log and a Docker MCP capture each pick their adapter; the grade equals a direct run; scoring disabled is caught" ;;
+  *) bad "grade-selftest: $R36 (python3 tools/grade.py --selftest)" ;;
+esac
+
+hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
 exit $FAIL

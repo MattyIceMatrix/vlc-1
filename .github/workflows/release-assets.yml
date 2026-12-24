@@ -1,0 +1,81 @@
+# Release assets, signed (added 2026-12-24).
+#
+# WHY. Fourteen releases carried no files and nothing signed, so a scanner's "Signed-Releases" check
+# fails and a package consumer has nothing to verify. When a release is published (or on demand for
+# an existing tag) this builds the sdist and wheel from that tag, writes a CycloneDX SBOM from the
+# lockfile-free truth (vlc-check has no third-party dependencies), copies the repository's SHA256SUMS,
+# attaches all of them to the release, and records a build-provenance attestation for each file with
+# GitHub's own attestation service (Sigstore; no key to keep). Anyone can then run
+#   gh attestation verify <file> --repo MattyIceMatrix/vlc-1
+#
+# Blast radius: a GitHub-hosted runner; writes only release assets and attestations on this repo.
+name: release-assets
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to attach assets to (for example v1.2.0)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write        # upload release assets
+      id-token: write        # Sigstore identity for the attestation
+      attestations: write    # store the attestation
+    steps:
+      - name: Resolve the tag
+        id: tag
+        shell: bash
+        env:
+          TAG_IN: ${{ inputs.tag }}
+          TAG_EV: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          tag="${TAG_IN:-$TAG_EV}"
+          [[ "$tag" =~ ^v[0-9][0-9A-Za-z.-]*$ ]] || { echo "::error::not a release tag: $tag"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Build sdist and wheel from the tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade build >/dev/null
+          python -m build
+          ls -l dist
+      - name: SBOM (CycloneDX 1.5, from the project file; no third-party dependencies to list)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I tools/sbom_cyclonedx.py --pyproject pyproject.toml --out "dist/vlc-check-${{ steps.tag.outputs.tag }}.cdx.json"
+      - name: Checksums of the assets, plus the repository's SHA256SUMS at the tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp SHA256SUMS "dist/SHA256SUMS-${{ steps.tag.outputs.tag }}.txt"
+          (cd dist && sha256sum * > "ASSETS-SHA256SUMS-${{ steps.tag.outputs.tag }}.txt")
+          cat "dist/ASSETS-SHA256SUMS-${{ steps.tag.outputs.tag }}.txt"
+      - name: Attach to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload "${{ steps.tag.outputs.tag }}" dist/* --clobber --repo "${{ github.repository }}"
+      - name: Build-provenance attestation for every asset
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: "dist/*"

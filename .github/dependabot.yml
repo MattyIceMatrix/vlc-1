@@ -1,0 +1,17 @@
+# Added 2026-12-24: keep the pinned GitHub Actions current. Every `uses:` in this repository is pinned
+# to a commit hash on purpose; Dependabot opens a pull request when a pinned action has a newer
+# release, so the pins move by review instead of rotting. Nothing here touches runtime code: the
+# checker has no third-party dependencies.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "tuesday"
+      time: "04:40"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "actions"]
+    commit-message:
+      prefix: "ci(actions)"

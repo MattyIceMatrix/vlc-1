@@ -7,6 +7,10 @@ on:
   release:
     types: [published]
 
+# 2026-12-24 (minimal fix, stated): a read-only default at the top; the job keeps its own id-token grant.
+permissions:
+  contents: read
+
 jobs:
   publish:
     runs-on: ubuntu-latest

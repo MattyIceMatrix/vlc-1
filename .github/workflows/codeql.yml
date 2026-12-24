@@ -1,0 +1,35 @@
+# CodeQL static analysis (added 2026-12-24). The checker, the tools and the kit are Python; this runs
+# GitHub's CodeQL over them on every push to main, every pull request and once a week, and uploads
+# the results to the repository's code-scanning tab. It is the "SAST" item a scanner looks for, and
+# a second reader that never gets tired. Free on a public repository.
+# Blast radius: a GitHub-hosted runner only; writes only to the code-scanning results of this repo.
+name: codeql
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "29 5 * * 3"   # Wednesdays 05:29 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: python
+          queries: security-and-quality
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          category: "/language:python"
