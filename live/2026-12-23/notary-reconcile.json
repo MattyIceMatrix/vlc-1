@@ -1,0 +1,1 @@
+{"copy_mismatch":[],"copy_unmatched":[],"day":"2026-12-23","gate":"botgate","journal_decisions":1,"notarized_copies":1,"notary_missing":[],"scope":"every decision in the gate's journal for the day against every notarized copy, paired by gate seq on hash and fields; a gate that lies identically in both is not detectable here","verdict":"consistent"}
