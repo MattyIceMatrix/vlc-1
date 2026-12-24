@@ -1632,6 +1632,14 @@ case "$R36" in
 esac
 
 hr
+echo "37. KIT AGREES WITH THE REFERENCE CHECKER -- the 39 kit vectors, graded by conformance.py through tools/reference_as_kit_checker.py (added 2026-12-24)"
+R37=$(python3 -I implement/run_kit.py -- python3 -I tools/reference_as_kit_checker.py '{log}' '{adapter}' 2>&1 | tail -1) || true
+case "$R37" in
+  "39 of 39 agree") ok "implementer kit: all 39 expected answers equal the reference checker's structural level" ;;
+  *) bad "implementer kit vs reference checker: $R37 (python3 implement/run_kit.py -- python3 -I tools/reference_as_kit_checker.py '{log}' '{adapter}')" ;;
+esac
+
+hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
 exit $FAIL
