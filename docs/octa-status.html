@@ -32,7 +32,7 @@ witness's signed day statements are verified here with WebCrypto against the key
       committed record (and, once the day's statement exists, a witness-signed claim).</li>
   <li><b>bytes</b>: <code>level_shown_by_bytes</code> from the checker's <code>--report-v2</code> grade —
       the most the delivered bytes establish, as distinct from what is attested.</li>
-  <li><b>⏱</b>: the day's heads carry an OpenTimestamps proof (Bitcoin-anchored once the calendars commit).</li>
+  <li><b>⏱</b>: the day's heads carry an OpenTimestamps proof (Bitcoin-anchored once the calendars commit). <b>✓v2</b> (from 24 Dec 2026): a second proof over every log of the day, including the egress-witness and notary-botgate heads, which land after the first proof is made.</li>
   <li><b>reconcile</b>: the nightly public re-derivation (<code>tools/reconcile_day.py</code>, added 17 Dec 2026)
       that what the gateway claimed and what the witness saw agree in both directions; a ✓ is the committed
       artifact's own verdict, fetched from the anchors branch, and a divergence shows red with its finding count.</li>
@@ -111,6 +111,12 @@ the external findings this page exists because of.</p>
         const r = await fetch(`${RAW}/live/${day}/heads.txt.ots`, { method: "HEAD" });
         if (r.ok) ots = `<a href="${RAW}/live/${day}/heads.txt.ots">✓</a>`;
       } catch { /* leave dash */ }
+      try {
+        // the late pen (added 24 Dec 2026): a second proof over every log of the day, including the
+        // egress-witness and notary-botgate heads that land after heads.txt was stamped
+        const r2 = await fetch(`${RAW}/live/${day}/heads.v2.txt.ots`, { method: "HEAD" });
+        if (r2.ok) ots += ` <a href="${RAW}/live/${day}/heads.v2.txt.ots" title="heads.v2.txt: all logs of the day, incl. egress-witness and notary-botgate">✓v2</a>`;
+      } catch { /* leave as is */ }
       const recParts = [];
       for (const [nm, file] of [["office", "reconcile.json"], ["site", "site-reconcile.json"]]) {
         try {

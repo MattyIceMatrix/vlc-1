@@ -1640,6 +1640,14 @@ case "$R37" in
 esac
 
 hr
+echo "38. LATE PEN -- heads.v2.txt built from the workflow's own heredoc against planted anchors; two planted bugs must be caught (added 2026-12-24)"
+R38=$(python3 -I tools/test_late_pen.py 2>&1 | tail -1) || true
+case "$R38" in
+  "late-pen: all hold, 2 of 2 mutants killed") ok "late pen: all eight logs listed sorted, nothing written before the late logs land, absences listed, deterministic; both planted bugs caught" ;;
+  *) bad "late pen: $R38 (python3 tools/test_late_pen.py)" ;;
+esac
+
+hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
 exit $FAIL

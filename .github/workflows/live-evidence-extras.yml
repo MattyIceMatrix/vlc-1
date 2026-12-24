@@ -18,6 +18,9 @@
 #      tools/reconcile_day.py's account of the day — both chains recomputed, every decision matched
 #      against the witness in both directions. "None made around the witness" becomes a committed
 #      artifact, not a nightly claim; a divergence is committed first and THEN fails the run.
+#   7. Late pen (added 24 Dec 2026): live/<day>/heads.v2.txt and heads.v2.txt.ots cover every log of the
+#      day including egress-witness and notary-botgate, which land after heads.txt was stamped. v1 is
+#      never rewritten; the upgrade pass and the commit step take the v2 proofs too.
 # Blast radius: a GitHub-hosted runner; writes only to this repo's live-anchors branch. A repeat run is a no-op.
 name: live-evidence-extras
 on:
@@ -143,6 +146,36 @@ jobs:
               else echo "::warning::OpenTimestamps stamp failed; heads.txt committed without a proof"; fi
             else rm -f "live/$DAY/heads.txt.new"; fi
           fi
+          # Late pen (added 24 Dec 2026): heads.txt is written once, and the egress-witness and notary-botgate
+          # anchors land after it (their workflows run after this one), so those two heads were never under a
+          # proof. heads.v2.txt is written once too, by the first run that finds every log of the day settled
+          # (anchored or recorded absent) INCLUDING the two late logs, and stamped on its own. heads.txt is
+          # never rewritten: v1 stays what it was, v2 is the fuller pen.
+          if [ ! -f "live/$DAY/heads.v2.txt" ]; then
+            python - "$DAY" <<'PY' > "live/$DAY/heads.v2.txt.new"
+          import json, os, sys
+          day = sys.argv[1]
+          rows, logs = [], set()
+          for r in map(json.loads, filter(str.strip, open("anchors.jsonl"))):
+              if r.get("day") == day:
+                  rows.append(f"{r['log']} head {r['head']} export_sha256 {r['export_sha256']}")
+                  logs.add(r["log"])
+          if os.path.exists("absent.jsonl"):
+              for r in map(json.loads, filter(str.strip, open("absent.jsonl"))):
+                  if r.get("day") == day:
+                      rows.append(f"{r['log']} absent witness_http {r['witness_http']} checked_at {r['checked_at']}")
+                      logs.add(r["log"])
+          if not {"egress-witness", "notary-botgate"} <= logs or len(rows) < 6:
+              sys.exit(0)   # the late logs are not anchored yet; a later run writes the v2 heads
+          print(f"vlc-1 live heads v2 {day}")
+          print("\n".join(sorted(rows)))
+          PY
+            if [ "$(wc -l < "live/$DAY/heads.v2.txt.new")" -gt 1 ]; then
+              mv "live/$DAY/heads.v2.txt.new" "live/$DAY/heads.v2.txt"
+              if timeout 120 ots stamp "live/$DAY/heads.v2.txt"; then echo "heads v2 stamped"
+              else echo "::warning::OpenTimestamps stamp failed; heads.v2.txt committed without a proof"; fi
+            else rm -f "live/$DAY/heads.v2.txt.new"; fi
+          fi
       - name: Witness-signed day statement
         shell: bash
         env:
@@ -202,6 +235,10 @@ jobs:
             timeout 120 ots upgrade "$f" 2>&1 | sed "s|^|$f: |" || true
             rm -f "$f.bak"
           done
+          for f in live/*/heads.v2.txt.ots; do   # the late pen's proofs (added 24 Dec 2026)
+            timeout 120 ots upgrade "$f" 2>&1 | sed "s|^|$f: |" || true
+            rm -f "$f.bak"
+          done
       - name: Commit to live-anchors
         shell: bash
         env:
@@ -213,6 +250,7 @@ jobs:
           [ ! -f absent.jsonl ] || git add -- absent.jsonl
           shopt -s nullglob
           for f in live/*/heads.txt.ots; do git add -- "$f"; done   # proofs upgraded this run
+          for f in live/*/heads.v2.txt.ots; do git add -- "$f"; done   # late-pen proofs (added 24 Dec 2026)
           [ ! -f witness-pubkey.json ] || git add -- witness-pubkey.json
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git -c user.name="vlc-1 live evidence" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Live evidence extras for $DAY (silence, v2 grades, timestamped heads)"
