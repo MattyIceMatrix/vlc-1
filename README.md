@@ -149,6 +149,8 @@ Read [`SPEC.md`](SPEC.md) for the normative text.
 ```sh
 git clone <this repo> && cd vlc-1
 ./selftest.sh                       # the whole suite; exit 0 iff every assertion holds
+./prove.sh --fetch                  # one verdict: sums, selftest, kit vs checker, format map, and every
+                                    # stored grade re-graded against the public anchors (added 2026-12-24)
 
 # score a log that passes every check the industry currently performs
 python3 conformance.py --log examples/L2-looks-complete.jsonl \
