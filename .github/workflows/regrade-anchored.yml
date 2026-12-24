@@ -1,0 +1,72 @@
+# ===========================================================================
+# Re-grade every anchored day with the checker as it is now (added 2026-12-24).
+#
+# WHY. The nightly jobs grade a day once and anchor the result. A change to conformance.py or
+# to a live adapter could move a grade published weeks ago, and nobody would see it until an
+# outside board disagreed. This job runs the current checker over every stored log on the
+# live-anchors branch, with the adapter each stored grade names (by sha256), and FAILS if any
+# level or requirement status moved without a line in regrade/ACCEPTED.jsonl stating it.
+# The same rule as the witness-key pin: a change fails until it is said on purpose.
+#
+# First it plants drift in a copy of one day (--prove) and requires the tool to report it, so a
+# broken comparison cannot pass quietly. On 2026-12-24: 72 stored grades, 72 reproduced exactly.
+#
+# Blast radius: a GitHub-hosted runner only; reads two checkouts, writes nothing back.
+# ===========================================================================
+name: Re-grade anchored days
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'conformance.py'
+      - 'adapters/**'
+      - 'registry/live/adapters/**'
+      - 'tools/regrade_anchored.py'
+      - 'regrade/**'
+      - '.github/workflows/regrade-anchored.yml'
+  pull_request:
+    paths:
+      - 'conformance.py'
+      - 'adapters/**'
+      - 'registry/live/adapters/**'
+      - 'tools/regrade_anchored.py'
+      - 'regrade/**'
+      - '.github/workflows/regrade-anchored.yml'
+  schedule:
+    - cron: "23 4 * * 0"   # weekly, Sundays 04:23 UTC: catches drift from anything the path filters miss
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  regrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: main
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: live-anchors
+          path: anchors
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Prove the comparison bites (planted drift must be reported)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I main/tools/regrade_anchored.py --anchors anchors --main main --prove
+      - name: Re-grade every anchored day
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I main/tools/regrade_anchored.py --anchors anchors --main main --json regrade.json | tee regrade.txt
+          { echo '## Re-grade of anchored days'; echo; echo '```'; cat regrade.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

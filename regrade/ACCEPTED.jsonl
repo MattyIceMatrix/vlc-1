@@ -1,0 +1,3 @@
+# Stated re-grades: one JSON line per (day, log, report) whose published levels moved on purpose.
+# Fields: day, log, report (v1|v2), structural_level, attested_level, reason, ref (a corrigendum, EXT id or release note).
+# Added 2026-12-24; tools/regrade_anchored.py reads this. Add lines, never edit old ones.

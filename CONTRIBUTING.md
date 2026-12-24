@@ -53,3 +53,27 @@ cd proofs && coqc -q sentinel_completeness.v
 ```
 
 Questions, or a format you want scored: hello@moore-labs.com
+
+## The review rule for changes (added 2026-12-24)
+
+Most of this repository was written with AI coding tools, and so are most pull requests to it.
+That is not a secret and it is not a problem by itself; the self-test and the planted bugs are
+what make it safe. What was missing was the rule in writing, so here it is:
+
+- **A security-relevant change is read by a person before it merges.** Security-relevant means
+  anything under `conformance.py`, `adapters/`, `registry/live/`, `tools/`, `implement/`,
+  `.github/workflows/` or `SPEC.md`: the checker, the things the checker trusts, the jobs that
+  anchor evidence, and the rules themselves. The reader is named in the merge (a review, or
+  "read by <name>" in the commit message when the author merges their own change).
+- **A new check gets a planted bug in the same change.** If a change adds a check, it adds the
+  test that fails when the check is broken (a mutant in the self-test, a `--prove` mode, a
+  negative control). "Negative controls or it didn't happen" already says this for properties;
+  this says it for machinery too, workflows included (`tools/test_workflow_steps.py` is the
+  pattern: the step's own text, run against a wrong key).
+- **A moved result is a stated result.** If a change moves any published grade, kit answer or
+  anchored level, the change says so where the number lives: a corrigendum, a line in
+  `regrade/ACCEPTED.jsonl`, or a release note. CI (`implementer-kit`, `regrade-anchored`)
+  fails on an unstated move; passing CI by editing a stored result is never the fix.
+- **AI-written is the default, not a disclosure.** You need not say a change was written with a
+  tool. You do need to have read it, run the self-test, and be able to say what each new line
+  is for. A change nobody can explain is not merged, whoever or whatever wrote it.

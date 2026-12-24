@@ -1,0 +1,73 @@
+# ===========================================================================
+# Weekly process scorecard (added 2026-12-24).
+#
+# WHY. Tests, planted bugs, anchored days, outside findings and pinned actions were all countable
+# by hand and nothing counted them. Once a week this runs the self-test, re-grades every anchored
+# day under the current checker, counts what the repository holds, and writes the result to the
+# `scorecard` branch: scorecard/<date>.md, scorecard/latest.md and one line in history.jsonl.
+# It counts; it does not judge, and it computes nothing it cannot count (tools/scorecard.py says
+# what it leaves out). Writes only to the `scorecard` branch, never to main or live-anchors.
+#
+# Blast radius: a GitHub-hosted runner, plus one commit on the `scorecard` branch of this repo.
+# ===========================================================================
+name: Process scorecard
+
+on:
+  schedule:
+    - cron: "47 4 * * 1"   # Mondays 04:47 UTC, after the weekly fuzz run (03:17)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scorecard
+  cancel-in-progress: false
+
+jobs:
+  scorecard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: main
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: live-anchors
+          path: anchors
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Self-test (the run that gets counted)
+        shell: bash
+        run: |
+          set -o pipefail
+          cd main && bash selftest.sh 2>&1 | tee "$RUNNER_TEMP/selftest.txt" | tail -5
+      - name: Count
+        shell: bash
+        run: |
+          set -euo pipefail
+          day=$(date -u +%F)
+          python -I main/tools/scorecard.py --anchors anchors --main main --selftest-log "$RUNNER_TEMP/selftest.txt" \
+            --out "$RUNNER_TEMP/$day.md" --json-line "$RUNNER_TEMP/line.jsonl" --date "$day" > /dev/null
+          { echo '## Process scorecard'; echo; cat "$RUNNER_TEMP/$day.md"; } >> "$GITHUB_STEP_SUMMARY"
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+        id: count
+      - name: Write to the scorecard branch
+        shell: bash
+        env:
+          DAY: ${{ steps.count.outputs.day }}
+        run: |
+          set -euo pipefail
+          git init -q card && cd card
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin scorecard; then git checkout -q -b scorecard FETCH_HEAD; else git checkout -q --orphan scorecard; fi
+          mkdir -p scorecard
+          cp "$RUNNER_TEMP/$DAY.md" "scorecard/$DAY.md"
+          cp "$RUNNER_TEMP/$DAY.md" scorecard/latest.md
+          cat "$RUNNER_TEMP/line.jsonl" >> scorecard/history.jsonl
+          [ -f README.md ] || printf '# Process scorecard\n\nWritten weekly by `.github/workflows/scorecard.yml` from `tools/scorecard.py` on main. Newest: `scorecard/latest.md`; every week: `scorecard/<date>.md`; one JSON line per week: `scorecard/history.jsonl`. Numbers counted from the repository, never edited by hand.\n' > README.md
+          git add README.md scorecard
+          git -c user.name=vlc-1-scorecard -c user.email=scorecard@users.noreply.github.com commit -q -m "scorecard: $DAY"
+          git push -q origin scorecard

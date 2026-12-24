@@ -1,0 +1,54 @@
+name: Kit result (my reader, checked against the 39 logs)
+description: You wrote your own VLC-1 reader and ran it over implement/vectors/. Report the result here to be listed in implement/CONFORMANT.md.
+title: "[Kit result] "
+labels: ["kit-result"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Paste your run's output, not any private log. The rules of the list are in
+        [implement/CONFORMANT.md](https://github.com/MattyIceMatrix/vlc-1/blob/main/implement/CONFORMANT.md):
+        this project reads your result and lists it as reported; it does not run your code.
+        Run it with `python3 implement/run_kit.py -- ./your-reader {log} {adapter}` or your own harness.
+  - type: input
+    id: reader
+    attributes:
+      label: Reader name and version
+      placeholder: "vlc1-reader 0.3 (Go)"
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes:
+      label: Where the reader can be read or run (link), or "not public"
+    validations: { required: true }
+  - type: input
+    id: commit
+    attributes:
+      label: Commit of this repository you used
+      placeholder: "git rev-parse HEAD"
+    validations: { required: true }
+  - type: input
+    id: kithash
+    attributes:
+      label: SHA-256 of the implement/expected.json you compared with
+      placeholder: "sha256sum implement/expected.json"
+    validations: { required: true }
+  - type: textarea
+    id: output
+    attributes:
+      label: Full output of the run (all 39 verdicts, or the harness summary)
+      render: text
+    validations: { required: true }
+  - type: dropdown
+    id: independence
+    attributes:
+      label: Independence, as a plain fact
+      options:
+        - I wrote the reader from implement/README.md and SPEC.md without reading conformance.py
+        - I had read conformance.py before or while writing the reader
+    validations: { required: true }
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything the kit got wrong, or that the rules left unclear (optional)
+      description: A rule you had to guess at is a finding; it goes to FINDINGS-EXTERNAL.md with your name if you want it there.

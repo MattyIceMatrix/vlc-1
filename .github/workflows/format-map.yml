@@ -1,0 +1,20 @@
+# implement/FORMAT-MAP.md is generated from the adapter files by tools/format_map.py (added 2026-12-24).
+# An adapter added or changed without re-rendering the map fails here, so the public table never lags the adapters.
+name: format-map
+on:
+  push:
+    branches: [main]
+    paths: ['adapters/**', 'registry/live/adapters/**', 'tools/format_map.py', 'implement/FORMAT-MAP.md', '.github/workflows/format-map.yml']
+  pull_request:
+    paths: ['adapters/**', 'registry/live/adapters/**', 'tools/format_map.py', 'implement/FORMAT-MAP.md', '.github/workflows/format-map.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: The committed map must be what the adapters render to
+        run: python3 -I tools/format_map.py --check
