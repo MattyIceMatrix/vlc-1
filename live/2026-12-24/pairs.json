@@ -1,0 +1,1 @@
+{"claimed_not_witnessed":[],"clock":{"max_lag_s":1,"witness_earlier":0},"day":"2026-12-24","field_mismatch":[],"join":"decision_seq, one to one, every shared field","kind":"office","not_compared":["at","class","decision_seq","hash","prev","seq","status"],"paired":33,"verdict":"consistent","witnessed_not_claimed":[]}
