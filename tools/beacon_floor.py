@@ -17,10 +17,13 @@ to signature): the default network is chained, so with it the BLS signature can 
 Added 2026-12-27, after two reviewers of the SCITT point-in-time vectors (ietf-wg-scitt/examples#11) showed what
 the checks above let through:
   * started_at rule (always on): if the first record carries an integer started_at and the beacon's round is
-    scheduled LATER than it, the record contradicts itself and there is no floor. A round scheduled exactly at
-    started_at is accepted (the live office journal of 2026-12-25 is such a day). started_at is self-declared, so
-    this narrows what a forger can claim and does not replace the signature. A record without an integer
-    started_at is read as before.
+    scheduled more than ONE PERIOD (30 s) after it, there is no floor. One period is the producer's own bound:
+    the OCTA gateway stamps started_at, then asks the relay, and refuses a round more than one period ahead of
+    that stamp. So an honest day can carry a round up to 30 s after started_at (a round published while the
+    relay was being asked), and anything later is a record the producer would not have written. On the twelve
+    live logs with a beacon up to 2026-12-25 the round is 0 to 28 s BEFORE started_at. started_at is
+    self-declared, so this narrows what a forger can claim and does not replace the signature. A record without
+    an integer started_at is read as before.
   * --bls (opt-in): also verify the drand BLS signature, from the log alone. Needs the py_ecc package; without it
     the run stops with exit 3 and says so (it never reports "verified" for a check it did not make). A v2 beacon
     whose signature does not verify for its round has no floor. A v1 beacon has no previous_signature, so its
@@ -94,8 +97,8 @@ def floor_of(first, bls=False):
         if ps == sig:
             return None, "previous_signature equals signature"
     started = first.get("started_at")
-    if isinstance(started, int) and not isinstance(started, bool) and t > started:
-        return None, "beacon round is later than the record's own started_at"
+    if isinstance(started, int) and not isinstance(started, bool) and t > started + DRAND["period"]:
+        return None, "beacon round is more than one period after the record's own started_at"
     if bls:
         if b.get("v") != "octa.beacon.drand.v2":
             return None, "BLS not checkable from the log: no previous_signature (not a v2 beacon)"

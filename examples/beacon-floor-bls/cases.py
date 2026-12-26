@@ -53,7 +53,8 @@ F6, F5, F7, F8 = "2026-12-21T00:00:00Z", "2026-12-20T23:59:30Z", "2026-12-21T00:
 PLAIN = [  # name, first record, expected floor without --bls
     ("honest, round before started_at", epoch(HONEST), F6),
     ("round scheduled exactly at started_at is accepted", epoch(HONEST, started=T6), F6),
-    ("round later than started_at by one round", epoch(HONEST, started=T6 - 30), None),
+    ("round one period after started_at: the producer's own bound, accepted", epoch(HONEST, started=T6 - 30), F6),
+    ("round one period and one second after started_at", epoch(HONEST, started=T6 - 31), None),
     ("round a day later than started_at (made-up signature)", epoch(beacon(6748886, MADE_UP, SIG_6746005)), None),
     ("no started_at: read as before", epoch(HONEST, started=None), F6),
     ("started_at not an integer: read as before", epoch(HONEST, started="2026-12-21T00:01:00Z"), F6),
@@ -64,7 +65,7 @@ BLS = [  # name, first record, expected floor with --bls, expected "bls" field, 
     ("honest round 6746006", epoch(HONEST), F6, "verified"),
     ("honest round 6746005 (the paired day)", epoch(beacon(6746005, SIG_6746005, SIG_6746004)), F5, "verified"),
     ("round 6746006's signature under round 6746007", epoch(beacon(6746007, SIG_6746006, SIG_6746005)), None, None),
-    ("round 6746006's signature under round 6746008, at started_at",
+    ("round 6746006's signature under round 6746008, scheduled at started_at",
      epoch(beacon(6746008, SIG_6746006, SIG_6746005)), None, None),
     ("96 made-up bytes as the signature", epoch(beacon(6746006, MADE_UP, SIG_6746005)), None, None),
     ("right signature, wrong previous_signature", epoch(beacon(6746006, SIG_6746006, SIG_6746004)), None, None),
@@ -72,13 +73,12 @@ BLS = [  # name, first record, expected floor with --bls, expected "bls" field, 
     # which would tell the reader something untrue about a v1 day
     ("v1 beacon: nothing to check the signature against", epoch(V1), None, None, "not a v2 beacon"),
 ]
+RULE = '    if isinstance(started, int) and not isinstance(started, bool) and t > started + DRAND["period"]:\n'
 PLAIN_MUTANTS = [
-    ("started_at rule skipped",
-     '    if isinstance(started, int) and not isinstance(started, bool) and t > started:\n',
-     '    if False:\n'),
-    ("equality refused too",
-     '    if isinstance(started, int) and not isinstance(started, bool) and t > started:\n',
-     '    if isinstance(started, int) and not isinstance(started, bool) and t >= started:\n'),
+    ("started_at rule skipped", RULE, '    if False:\n'),
+    ("the producer's one-period bound refused (an honest day would lose its floor)", RULE,
+     RULE.replace(' + DRAND["period"]', '')),
+    ("bound doubled", RULE, RULE.replace('DRAND["period"]', '2 * DRAND["period"]')),
 ]
 BLS_MUTANTS = [
     ("BLS result ignored", '        if not bls_verifies(b):\n', '        if False:\n'),

@@ -44,7 +44,7 @@ jobs:
         run: |
           python3 -m pip install --quiet --disable-pip-version-check --require-hashes -r examples/beacon-floor-bls/requirements-bls.txt
           python3 examples/beacon-floor-bls/cases.py --require-bls | tee /tmp/beacon-bls.txt
-          grep -qx "beacon-floor-bls: all hold, 6 of 6 mutants killed, BLS checked" /tmp/beacon-bls.txt
+          grep -qx "beacon-floor-bls: all hold, 7 of 7 mutants killed, BLS checked" /tmp/beacon-bls.txt
 
       - name: score the third-party formats
         run: |

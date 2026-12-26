@@ -1651,8 +1651,8 @@ hr
 echo "39. BEACON FLOOR, started_at rule and opt-in --bls -- a wrong signature must not give a floor (added 2026-12-27)"
 R39=$(python3 -I examples/beacon-floor-bls/cases.py 2>&1 | tail -1) || true
 case "$R39" in
-  "beacon-floor-bls: all hold, 6 of 6 mutants killed, BLS checked") ok "beacon floor: a round later than started_at refused, equality accepted; with --bls a wrong, made-up or v1 signature gives no floor and real rounds 6746005 and 6746006 verify; 6 of 6 mutants killed" ;;
-  "beacon-floor-bls: all hold, 2 of 2 mutants killed, BLS NOT checked (py_ecc not installed)") ok "beacon floor: a round later than started_at refused, equality accepted; --bls without its library stops with exit 3; 2 of 2 mutants killed. The BLS cases did NOT run here (py_ecc is not installed); CI runs them" ;;
+  "beacon-floor-bls: all hold, 7 of 7 mutants killed, BLS checked") ok "beacon floor: a round more than one period after started_at refused, up to one period accepted; with --bls a wrong, made-up or v1 signature gives no floor and real rounds 6746005 and 6746006 verify; 7 of 7 mutants killed" ;;
+  "beacon-floor-bls: all hold, 3 of 3 mutants killed, BLS NOT checked (py_ecc not installed)") ok "beacon floor: a round more than one period after started_at refused, up to one period accepted; --bls without its library stops with exit 3; 3 of 3 mutants killed. The BLS cases did NOT run here (py_ecc is not installed); CI runs them" ;;
   *) bad "beacon-floor-bls: $R39 (python3 examples/beacon-floor-bls/cases.py)" ;;
 esac
 
