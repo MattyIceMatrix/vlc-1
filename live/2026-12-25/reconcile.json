@@ -1,0 +1,18 @@
+{
+  "type": "octa-reconcile.v1",
+  "kind": "office",
+  "day": "2026-12-25",
+  "chain": "octa-chain.v2",
+  "journal_head": "6dd6813059c685b6a5cb231091ace13481914f867d62dd82a1f19bfc45192254",
+  "witness_head": "b269438c8f077ead2530b0668fd020b470ead9c6f1ba8921d47c2508b59c9703",
+  "decisions": 37,
+  "witnessed": 37,
+  "witnessed_answered_200": 37,
+  "claimed_not_witnessed": [],
+  "witnessed_not_claimed": [],
+  "result": "consistent",
+  "scope": {
+    "compared": "every journal decision of the day against every witness REQUEST answered 200, join multiset on ['actor', 'verb', 'resource', 'allowed']",
+    "not_compared": "policy replay: the producer's own reconcile tools also replay each decision against the policy source; a public reconcile checks presence and agreement between the two logs, not the policy's intent"
+  }
+}
