@@ -2,8 +2,9 @@
 """Cases for the started_at rule and the opt-in --bls check in tools/beacon_floor.py, with planted bugs that
 must each be caught (added 2026-12-27).
 
-Why: two reviewers of the SCITT point-in-time vectors (ietf-wg-scitt/examples#11) showed that a beacon with a
-wrong signature passes every check the tool made. Their cases are rebuilt here on this suite's own test record. The beacons are real: drand default rounds 6746005 and 6746006.
+Why: two reviewers of the SCITT point-in-time vectors (ietf-wg-scitt/examples#11), Alex Tikonoff and Konrad
+Gruszka, showed that a beacon with a wrong signature passes every check the tool made. Their cases are rebuilt
+here on this suite's own test record. The beacons are real: drand default rounds 6746005 and 6746006.
 
   python3 -I examples/beacon-floor-bls/cases.py                 started_at cases always; BLS cases if py_ecc is there
   python3 -I examples/beacon-floor-bls/cases.py --require-bls   fail if the BLS cases cannot run (CI uses this)

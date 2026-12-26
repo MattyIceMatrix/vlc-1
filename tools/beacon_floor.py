@@ -14,8 +14,8 @@ against the drand public key), and the rest of the chain (conformance.py does th
 A v2 beacon ("octa.beacon.drand.v2") must also carry previous_signature (192 lowercase hex characters, not equal
 to signature): the default network is chained, so with it the BLS signature can be checked from the log alone.
 
-Added 2026-12-27, after two reviewers of the SCITT point-in-time vectors (ietf-wg-scitt/examples#11) showed what
-the checks above let through:
+Added 2026-12-27, after two reviewers of the SCITT point-in-time vectors (ietf-wg-scitt/examples#11), Alex
+Tikonoff and Konrad Gruszka, showed what the checks above let through:
   * started_at rule (always on): if the first record carries an integer started_at and the beacon's round is
     scheduled more than ONE PERIOD (30 s) after it, there is no floor. One period is the producer's own bound:
     the OCTA gateway stamps started_at, then asks the relay, and refuses a round more than one period ahead of

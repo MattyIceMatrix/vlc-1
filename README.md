@@ -510,7 +510,8 @@ characters, not equal to `signature`); checking the BLS signature itself needs a
 repository does not ship. Cases and three planted bugs: `examples/beacon-floor-v2/cases.py`, self-test section 33.
 
 **Wrong signatures (added 27 Dec 2026).** Two reviewers of the point-in-time vectors sent to the IETF SCITT examples
-repository ([ietf-wg-scitt/examples#11](https://github.com/ietf-wg-scitt/examples/pull/11)) showed what the paragraph
+repository ([ietf-wg-scitt/examples#11](https://github.com/ietf-wg-scitt/examples/pull/11)), Alex Tikonoff and Konrad
+Gruszka, showed what the paragraph
 above leaves open: a beacon that names a round, carries well-formed bytes that are not that round's signature, and
 has the chain re-hashed around it passed every check `tools/beacon_floor.py` made, and got a floor. Two additions:
 
