@@ -14,6 +14,21 @@ against the drand public key), and the rest of the chain (conformance.py does th
 A v2 beacon ("octa.beacon.drand.v2") must also carry previous_signature (192 lowercase hex characters, not equal
 to signature): the default network is chained, so with it the BLS signature can be checked from the log alone.
 
+Added 2026-12-27, after two reviewers of the SCITT point-in-time vectors (ietf-wg-scitt/examples#11) showed what
+the checks above let through:
+  * started_at rule (always on): if the first record carries an integer started_at and the beacon's round is
+    scheduled LATER than it, the record contradicts itself and there is no floor. A round scheduled exactly at
+    started_at is accepted (the live office journal of 2026-12-25 is such a day). started_at is self-declared, so
+    this narrows what a forger can claim and does not replace the signature. A record without an integer
+    started_at is read as before.
+  * --bls (opt-in): also verify the drand BLS signature, from the log alone. Needs the py_ecc package; without it
+    the run stops with exit 3 and says so (it never reports "verified" for a check it did not make). A v2 beacon
+    whose signature does not verify for its round has no floor. A v1 beacon has no previous_signature, so its
+    signature cannot be checked from the log and under --bls it has no floor. With --bls a floor line also
+    carries "bls":"verified". Without --bls the output is what it was, and the signature is NOT checked.
+
+  python3 -I tools/beacon_floor.py --bls live/<day>/journal.jsonl
+
 Blast radius: reads the one file named; writes nothing; no network.
 """
 import datetime, hashlib, json, sys
@@ -22,11 +37,29 @@ DRAND = {"chain_hash": "8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc17
          "genesis_time": 1595431050, "period": 30}
 
 
+# drand default chain (pedersen-bls-chained) group public key, as https://api.drand.sh/<chain_hash>/info serves it
+DRAND_PUBLIC_KEY = ("868f005eb8e6e4ca0a47c8a77ceaa5309a47978a7c71bc5cce96366b5d7a5699"
+                    "37c529eeda66c7293784a9402801af31")
+
+
+def bls_verifies(b):
+    """True if the beacon's signature is the chain's signature for its round. Raises ImportError without py_ecc.
+    Chained scheme: the signed message is SHA-256(previous_signature || round as 8 bytes, big-endian)."""
+    from py_ecc.bls import G2Basic
+    try:
+        msg = hashlib.sha256(bytes.fromhex(b["previous_signature"]) + b["round"].to_bytes(8, "big")).digest()
+        return bool(G2Basic.Verify(bytes.fromhex(DRAND_PUBLIC_KEY), msg, bytes.fromhex(b["signature"])))
+    except ImportError:
+        raise
+    except Exception:
+        return False  # not a point on the curve, or not in the group: refused
+
+
 def canon(o):
     return json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
-def floor_of(first):
+def floor_of(first, bls=False):
     if not isinstance(first, dict) or first.get("class") != "EPOCH_START":
         return None, "first record is not EPOCH_START"
     if first.get("chain") != "octa-chain.v2":
@@ -60,18 +93,33 @@ def floor_of(first):
             return None, "bad previous_signature"
         if ps == sig:
             return None, "previous_signature equals signature"
+    started = first.get("started_at")
+    if isinstance(started, int) and not isinstance(started, bool) and t > started:
+        return None, "beacon round is later than the record's own started_at"
+    if bls:
+        if b.get("v") != "octa.beacon.drand.v2":
+            return None, "BLS not checkable from the log: no previous_signature (not a v2 beacon)"
+        if not bls_verifies(b):
+            return None, "BLS signature does not verify for this round"
     return t, ""
 
 
-def main(path):
+def main(path, bls=False):
     with open(path, encoding="utf-8") as f:
         line = f.readline()
     first = json.loads(line) if line.strip() else None
-    t, why = floor_of(first)
+    try:
+        t, why = floor_of(first, bls)
+    except ImportError:
+        print("beacon_floor: --bls needs the py_ecc package, which is not installed; nothing was verified",
+              file=sys.stderr)
+        return 3
     out = {"file": path, "floor": None if t is None else
            datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     if t is not None:
         out["round"] = first["beacon"]["round"]
+        if bls:
+            out["bls"] = "verified"
     else:
         out["reason"] = why
     print(canon(out))
@@ -79,6 +127,7 @@ def main(path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    args = [a for a in sys.argv[1:] if a != "--bls"]
+    if len(args) != 1 or args[0].startswith("--"):
         sys.exit(__doc__)
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(args[0], bls="--bls" in sys.argv[1:]))

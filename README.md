@@ -508,3 +508,21 @@ covers too, so the signature can be checked from the log alone. The idea came fr
 BLS signature of the 21 Dec sample that way. `tools/beacon_floor.py` checks the field's shape (192 lowercase hex
 characters, not equal to `signature`); checking the BLS signature itself needs a BLS12-381 library, which this
 repository does not ship. Cases and three planted bugs: `examples/beacon-floor-v2/cases.py`, self-test section 33.
+
+**Wrong signatures (added 27 Dec 2026).** Two reviewers of the point-in-time vectors sent to the IETF SCITT examples
+repository ([ietf-wg-scitt/examples#11](https://github.com/ietf-wg-scitt/examples/pull/11)) showed what the paragraph
+above leaves open: a beacon that names a round, carries well-formed bytes that are not that round's signature, and
+has the chain re-hashed around it passed every check `tools/beacon_floor.py` made, and got a floor. Two additions:
+
+- **`started_at` rule, always on.** If the first record carries an integer `started_at` and the beacon's round is
+  scheduled later than it, the record contradicts itself and has no floor. A round scheduled exactly at `started_at`
+  is accepted; the live office journal of 25 Dec 2026 is such a day. `started_at` is self-declared, so this narrows
+  what a forger can claim and does not replace the signature.
+- **`--bls`, opt-in.** `python3 tools/beacon_floor.py --bls <file>` also verifies the drand BLS signature from the
+  log alone and adds `"bls":"verified"` to a floor line. It needs the `py_ecc` package, which this repository still
+  does not ship; without it the run stops with exit 3 and reports nothing. A v1 beacon cannot be checked this way and
+  has no floor under `--bls`. Without `--bls` the signature is not checked, as before.
+
+Cases and six planted bugs: `examples/beacon-floor-bls/cases.py`, self-test section 39. The self-test runs the
+`started_at` cases anywhere and the signature cases where `py_ecc` is installed, and says which; CI installs it and
+requires them.

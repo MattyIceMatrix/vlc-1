@@ -38,6 +38,14 @@ jobs:
       - name: conformance self-test (fails in both directions)
         run: bash selftest.sh
 
+      - name: beacon floor with the BLS signature checked (added 2026-12-27)
+        # selftest.sh runs these cases without a BLS library and says so. Here the library is installed,
+        # locked by hash, so the signature cases and their four planted bugs must run: --require-bls fails otherwise.
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check --require-hashes -r examples/beacon-floor-bls/requirements-bls.txt
+          python3 examples/beacon-floor-bls/cases.py --require-bls | tee /tmp/beacon-bls.txt
+          grep -qx "beacon-floor-bls: all hold, 6 of 6 mutants killed, BLS checked" /tmp/beacon-bls.txt
+
       - name: score the third-party formats
         run: |
           # Asserts each format's levels. This step used to print them with
