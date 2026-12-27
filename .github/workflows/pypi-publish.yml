@@ -13,6 +13,11 @@ permissions:
 
 jobs:
   publish:
+    # 2026-12-27 (minimal fix, stated): the moving major tag "v1" is re-released each time it is moved to a new
+    # version, and that release event ran this job again for a version PyPI already holds; the upload then
+    # failed with "400 File already exists" (25 Nov and 21 Dec), leaving a red run after a good publish.
+    # A release of the moving tag publishes nothing; only a full version tag (v1.2.0) does.
+    if: github.event.release.tag_name != 'v1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: pypi
