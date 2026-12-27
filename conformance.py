@@ -39,7 +39,7 @@ Exit codes (EXT-023):
 """
 import argparse, hashlib, json, os, re, shutil, sys, tempfile
 
-VERSION = "VLC-1 1.4.21-draft"
+VERSION = "VLC-1 1.4.22-draft"
 
 PASS, FAIL, NA = "PASS", "FAIL", "n/a"
 
@@ -111,8 +111,28 @@ def _no_duplicate_names(pairs):
     for k, v in pairs:
         if k in d:
             raise LogError(f"duplicate member name {k!r}: two parsers can read different values")
+        _reject_out_of_range(v)
         d[k] = v
     return d
+
+
+# 1.4.22-draft (found in the line-by-line review of 27 Dec 2026). A number too large for a double, 1e999 say, is
+# valid JSON text and is read as infinity; _reject_nonfinite never sees it, because it is not the literal
+# "Infinity". The canonical-JSON mechanisms then hashed it as the word Infinity, so 1e999 could be changed to 7e400
+# in a delivered log with every hash intact. A value the canonical form cannot write is not a value a record can
+# be bound over, so it is refused as NaN and Infinity are. Called for every member value as it is parsed (every
+# object's members pass through _no_duplicate_names); lists are walked without recursion, objects inside them
+# have already been checked by their own call.
+def _reject_out_of_range(v):
+    stack = [v]
+    while stack:
+        x = stack.pop()
+        if isinstance(x, float):
+            if x != x or x in (float("inf"), float("-inf")):
+                raise LogError("a number outside the range of a double (it reads as infinity): "
+                               "not representable in canonical JSON")
+        elif isinstance(x, list):
+            stack.extend(x)
 
 
 def _reject_nonfinite(tok):

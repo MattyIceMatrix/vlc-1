@@ -35,6 +35,13 @@ jobs:
 
       - name: OCTA front-door client (worker/octa_gate.mjs)
         run: node --test worker/octa_gate.test.mjs
+
+      - name: the live core refuses what the reference loader refuses (duplicate names, out-of-range numbers)
+        run: |
+          node --test worker/strict_scan.test.mjs
+          python3 -I tools/mutate_strict_scan.py | tee /tmp/strict-scan.txt
+          grep -qx "4/4 mutants killed" /tmp/strict-scan.txt
+
       - name: conformance self-test (fails in both directions)
         run: bash selftest.sh
 

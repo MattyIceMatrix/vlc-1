@@ -41,6 +41,9 @@ Levels are cumulative. If any rule of a level fails, the answer is the level bel
 2. Lines end with LF or CRLF. Blank lines are skipped. An empty log is level 0.
 3. Every line is one JSON object. If a line does not parse, is not an object, names a member twice, or holds `NaN` or
    `Infinity`: level 0.
+   (Added 2026-12-27.) A number too large for a double, such as `1e999`, counts as `Infinity` here: many parsers read
+   it as infinity without complaint, so check for it yourself. None of the 39 logs holds one; the cases are in
+   `examples/number-range/cases.py`.
 4. A record's kind is its `class` member. `EPOCH_START`, `COVERAGE`, `DROP`, `POLICY` and `END` are not events. Every
    other record is an **event**.
 

@@ -1657,6 +1657,14 @@ case "$R39" in
 esac
 
 hr
+echo "40. NUMBERS OUTSIDE THE RANGE OF A DOUBLE -- 1e999 must not hash as the word Infinity (1.4.22-draft, added 2026-12-27)"
+R40=$(python3 -I examples/number-range/cases.py 2>&1 | tail -1) || true
+case "$R40" in
+  "number-range: all hold, 4 of 4 mutants killed") ok "number range: 1e999 refused at VLC-L1-1 as a member, in a list, in nested lists and objects, by all three readers; the largest double, tiny numbers and long integers still read; four planted bugs caught" ;;
+  *) bad "number-range: $R40 (python3 examples/number-range/cases.py)" ;;
+esac
+
+hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
 exit $FAIL

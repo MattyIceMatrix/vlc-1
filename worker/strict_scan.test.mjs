@@ -1,0 +1,65 @@
+// The live core refuses what the reference checker's loader refuses: a member named twice, and a number outside
+// the range of a double (added 2026-12-27). Each case is also run through conformance.py, so the two cannot drift.
+// Run: node --test worker/strict_scan.test.mjs   (from the repository root)
+// Blast radius: a self-created temp dir, removed at the end; runs python3 -I conformance.py on files there.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { check, strictScan } from "./core.mjs";
+
+const AD = { name: "strict-scan-cases", record_class_field: "class",
+  integrity: { mechanism: "sha256-chain-canonical", hash_field: "hash", root: { kind: "zero" },
+    end_marker: { class: "END", head_field: "head" }, documented: true, primitive: "SHA-256", primitive_documented: true } };
+const sha = (s) => createHash("sha256").update(s).digest("hex");
+const canon = (o) => JSON.stringify(Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]])));
+
+/** Chain raw record texts. `hashed` gives, per record, the canonical text the hash is taken over. */
+function sealed(records) {
+  let prev = "0".repeat(64); const out = [];
+  for (const [raw, hashed] of records) { const h = sha(prev + hashed); out.push(raw.slice(0, -1) + `,"hash":"${h}"}`); prev = h; }
+  const end = { class: "END", head: prev };
+  out.push(canon({ ...end, hash: sha(prev + canon(end)) }));
+  return out.join("\n") + "\n";
+}
+const CASES = [
+  // name, log, should the loader refuse it
+  ["an ordinary log", sealed([['{"class":"ev","n":1}', '{"class":"ev","n":1}']]), false],
+  ["a member named twice (sealed over the last value, as JSON.parse reads it)",
+    sealed([['{"class":"ev","n":2,"n":1}', '{"class":"ev","n":1}']]), true],
+  ["a member named twice in a nested object", sealed([['{"class":"ev","x":{"a":1,"a":2}}', '{"class":"ev","x":{"a":2}}']]), true],
+  ["the same name spelled with an escape", sealed([['{"class":"ev","a":1,"\\u0061":2}', '{"a":2,"class":"ev"}']]), true],
+  ["the same name in two different objects is fine", sealed([['{"class":"ev","x":{"a":1},"y":{"a":2}}', '{"class":"ev","x":{"a":1},"y":{"a":2}}']]), false],
+  ["a name that also appears as a string value is fine", sealed([['{"class":"ev","k":"class"}', '{"class":"ev","k":"class"}']]), false],
+  ["braces, commas and quotes inside a string are fine", sealed([['{"class":"ev","k":"{\\"a\\":1,\\"a\\":2},"}', '{"class":"ev","k":"{\\"a\\":1,\\"a\\":2},"}']]), false],
+  ["1e999 (sealed as null, which is what JSON.stringify writes)", sealed([['{"class":"ev","amount":1e999}', '{"amount":null,"class":"ev"}']]), true],
+  ["-1e999 inside a list", sealed([['{"class":"ev","amount":[1,-1e999]}', '{"amount":[1,null],"class":"ev"}']]), true],
+  ["a long integer in a string is not a number", sealed([['{"class":"ev","k":"1e999"}', '{"class":"ev","k":"1e999"}']]), false],
+];
+
+test("strictScan: reasons", () => {
+  assert.equal(strictScan('{"a":1,"b":[{"a":2}],"c":{"a":3}}'), null);
+  assert.match(strictScan('{"a":1,"a":2}'), /^duplicate member name "a"/);
+  assert.match(strictScan('{"a":[{"b":1,"b":1}]}'), /^duplicate member name "b"/);
+  assert.match(strictScan('{"a":1E400}'), /outside the range of a double/);
+  assert.equal(strictScan('{"a":1.7976931348623157e308,"b":-0.0,"c":1e-999}'), null);
+});
+
+test("the live core and the reference checker refuse the same logs", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "vlc1-strict-scan-"));
+  try {
+    const ad = join(dir, "ad.json"); writeFileSync(ad, JSON.stringify(AD));
+    for (const [i, [name, log, refuse]] of CASES.entries()) {
+      const live = await check(log, AD);
+      assert.equal(live.verdict === "UNREADABLE", refuse, `live core: ${name}`);
+      if (!refuse) assert.equal(live.results.find((x) => x.check === "VLC-L1-1")?.ok, true, `live core chain: ${name}`);
+      const p = join(dir, `c${i}.jsonl`); writeFileSync(p, log);
+      const r = spawnSync("python3", ["-I", "conformance.py", "--log", p, "--adapter", ad, "--json"], { encoding: "utf8" });
+      const note = JSON.parse(r.stdout).requirements["VLC-L1-1"].note;
+      assert.equal(note.startsWith("delivered set unreadable"), refuse, `reference: ${name}: ${note.slice(0, 80)}`);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

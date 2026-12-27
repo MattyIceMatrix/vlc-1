@@ -171,6 +171,42 @@ function hasFloat(x) {
   return false;
 }
 
+// Added 2026-12-27 (line-by-line review). JSON.parse keeps the LAST of two members with one name and reads 1e999
+// as Infinity, which JSON.stringify then writes as null. The reference checker refuses both (a duplicate member
+// name; a number outside the range of a double), because either lets a delivered record be changed with every
+// hash intact. The live core graded them. This scans the raw text of a line JSON.parse has already accepted and
+// returns the reason, or null. Member names are compared decoded ("\u0061" is "a"), as the reference compares them.
+export function strictScan(raw) {
+  const stack = [];
+  let i = 0;
+  const n = raw.length;
+  while (i < n) {
+    const c = raw[i];
+    if (c === "{") { stack.push({ keys: new Set(), wantKey: true }); i++; }
+    else if (c === "[") { stack.push(null); i++; }
+    else if (c === "}" || c === "]") { stack.pop(); i++; }
+    else if (c === ",") { const top = stack[stack.length - 1]; if (top) top.wantKey = true; i++; }
+    else if (c === '"') {
+      let j = i + 1;
+      while (j < n && raw[j] !== '"') j += raw[j] === "\\" ? 2 : 1;
+      const top = stack[stack.length - 1];
+      if (top && top.wantKey) {
+        const k = JSON.parse(raw.slice(i, j + 1));
+        if (top.keys.has(k)) return `duplicate member name ${JSON.stringify(k)}: two parsers can read different values`;
+        top.keys.add(k);
+        top.wantKey = false;
+      }
+      i = j + 1;
+    } else if (c === "-" || (c >= "0" && c <= "9")) {
+      let j = i + 1;
+      while (j < n && /[-+0-9.eE]/.test(raw[j])) j++;
+      if (!Number.isFinite(Number(raw.slice(i, j)))) return "a number outside the range of a double (it reads as infinity): not representable in canonical JSON";
+      i = j;
+    } else i++;
+  }
+  return null;
+}
+
 export async function check(journalText, ad) {
   const res = [];
   const ok = (id, note) => res.push({ check: id, ok: true, note: note ?? "" });
@@ -192,6 +228,11 @@ export async function check(journalText, ad) {
       return { verdict: "UNREADABLE", records: i, head: null,
                results: [{ check: "parse", ok: false, note: `line ${i} is not a JSON object record (lines numbered from 0, like the reference checker's records)` }],
                caveats: [] };
+    }
+    const unreadable = strictScan(raw);   // 2026-12-27: as the reference checker's loader refuses them
+    if (unreadable) {
+      return { verdict: "UNREADABLE", records: i, head: null,
+               results: [{ check: "parse", ok: false, note: `record ${i}: ${unreadable}` }], caveats: [] };
     }
     if (hasFloat(obj)) floats = true;
     // Integers beyond 2^53 lose precision in JSON.parse, so the recomputed
