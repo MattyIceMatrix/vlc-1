@@ -2,7 +2,7 @@
 
 VLC-1 has one reference checker, `conformance.py`, written by the author of the spec. A second one, written by someone
 else from the text, tests the spec in a way the author cannot. This page is everything you need to start: the exact
-rules for one log format, and 39 small logs with the right answer for each.
+rules for one log format, and 40 small logs with the right answer for each.
 
 **Please don't read `conformance.py` first.** If this page is not enough, that is a fault in this page. Open an issue
 and say where you got stuck. That is as useful as a finished checker.
@@ -42,8 +42,8 @@ Levels are cumulative. If any rule of a level fails, the answer is the level bel
 3. Every line is one JSON object. If a line does not parse, is not an object, names a member twice, or holds `NaN` or
    `Infinity`: level 0.
    (Added 2026-12-27.) A number too large for a double, such as `1e999`, counts as `Infinity` here: many parsers read
-   it as infinity without complaint, so check for it yourself. None of the 39 logs holds one; the cases are in
-   `examples/number-range/cases.py`.
+   it as infinity without complaint, so check for it yourself. Log 40 holds one (added 2026-12-28); more cases
+   are in `examples/number-range/cases.py`.
 4. A record's kind is its `class` member. `EPOCH_START`, `COVERAGE`, `DROP`, `POLICY` and `END` are not events. Every
    other record is an **event**.
 
@@ -96,7 +96,7 @@ checker that claims to catch it is wrong.
 
 ## What agreement means, and what it doesn't
 
-Agreeing on all 39 means your checker reads this one format as the reference checker does. It does not cover the other
+Agreeing on all 40 means your checker reads this one format as the reference checker does. It does not cover the other
 formats, signatures or Level 5, and it does not prove either checker right about a log that isn't here.
 
 If your answer differs from the expected one, and you believe the spec is on your side, please open an issue. The

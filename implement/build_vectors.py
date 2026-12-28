@@ -185,6 +185,12 @@ def cases():
         "3: a keyless chain cannot show this. Only a head held outside the log can.", \
         blob(lines(seal([epoch(), cov()] + [ev(i) for i in range(5)], {"records": 5, "lost_total": 0})))
 
+    # --- added 2026-12-28 (checker 1.4.22-draft): a number no double can hold
+    huge = lines(seal([epoch(), cov()] + [ev(i, **({"cost": float("inf")} if i == 2 else {})) for i in range(6)], full))
+    yield "40-number-out-of-range", PLAIN, 0, "One number is too large for a double (1e999). The hashes fit the word " \
+        "Infinity, which is what a lenient parser makes of it, so 7e400 would fit them too.", \
+        blob([ln.replace('"cost":Infinity', '"cost":1e999') for ln in huge])
+
 
 def build():
     files, exp = {}, []

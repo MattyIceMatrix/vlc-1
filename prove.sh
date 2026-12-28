@@ -4,7 +4,7 @@
 # What a reviewer runs after a fresh clone, in the order a sceptic would:
 #   1. SHA256SUMS: every tracked file is the one the sums name.
 #   2. selftest.sh: the whole self-test, planted bugs included (sections 1-38).
-#   3. The implementer kit against the reference checker (39 expected answers).
+#   3. The implementer kit against the reference checker (40 expected answers).
 #   4. tools/format_map.py --check: the format map matches the adapters on disk.
 #   5. With an anchors checkout (--anchors DIR, or --fetch to clone the public live-anchors branch into a
 #      temp dir): every stored grade re-graded by this checker, differences only where regrade/ACCEPTED.jsonl
@@ -35,7 +35,7 @@ step() {  # step NAME COMMAND...  (prints ok/FAIL with the command's last line a
 }
 sums_check() { sha256sum -c SHA256SUMS --quiet && echo "every tracked file matches SHA256SUMS"; }
 selftest_run() { bash selftest.sh | tee "$TMP/selftest.log" | tail -n 1 | grep -q "SELFTEST PASS" && echo "SELFTEST PASS ($(grep -cE '^\s*ok\s' "$TMP/selftest.log") ok)"; }
-kit_run() { python3 -I implement/run_kit.py -- python3 -I tools/reference_as_kit_checker.py '{log}' '{adapter}' | tail -n 1 | tee /dev/stderr | grep -q "39 of 39 agree"; }
+kit_run() { python3 -I implement/run_kit.py -- python3 -I tools/reference_as_kit_checker.py '{log}' '{adapter}' | tail -n 1 | tee /dev/stderr | grep -q "40 of 40 agree"; }
 regrade_run() { python3 -I tools/regrade_anchored.py --anchors "$1"; }
 
 echo "VLC-1 prove $(git rev-parse --short HEAD 2>/dev/null || echo '(no git)')  $(date -u +%FT%TZ)"

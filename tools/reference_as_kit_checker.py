@@ -3,7 +3,7 @@
 
 implement/run_kit.py runs *your* checker as `checker {log} {adapter}` and reads one JSON object with a
 "level" member (0 to 4) from its last stdout line. conformance.py prints a fuller report, so this small
-adapter maps `structural_level` to that shape. It exists so the kit's 39 expected answers can be proven
+adapter maps `structural_level` to that shape. It exists so the kit's 40 expected answers can be proven
 against the reference checker itself, in selftest.sh section 37:
 
     python3 implement/run_kit.py -- python3 -I tools/reference_as_kit_checker.py {log} {adapter}

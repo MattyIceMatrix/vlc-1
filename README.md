@@ -12,9 +12,9 @@ nothing is missing.
 - Open to use: the spec is CC0 and the checker is MIT
 
 Want to build your own checker, in any language? Start with [implement/README.md](implement/README.md): the
-exact rules for one log format, and 39 small logs with the right answers.
+exact rules for one log format, and 40 small logs with the right answers.
 
-Built one? [implement/CONFORMANT.md](implement/CONFORMANT.md) says how a reader that agrees with the reference on all 39 logs gets listed, in public, as its author reports it. [implement/FORMAT-MAP.md](implement/FORMAT-MAP.md) is every adapter's answers side by side: what each foreign format carries, in VLC-1's names. Who could make this evidence lie, and what stands in the way, is in [THREAT-MODEL.md](THREAT-MODEL.md); every published grade is re-run under the current checker by CI and an unstated move fails (`regrade-anchored`).
+Built one? [implement/CONFORMANT.md](implement/CONFORMANT.md) says how a reader that agrees with the reference on all 40 logs gets listed, in public, as its author reports it. [implement/FORMAT-MAP.md](implement/FORMAT-MAP.md) is every adapter's answers side by side: what each foreign format carries, in VLC-1's names. Who could make this evidence lie, and what stands in the way, is in [THREAT-MODEL.md](THREAT-MODEL.md); every published grade is re-run under the current checker by CI and an unstated move fails (`regrade-anchored`).
 
 Have a log and no adapter? `python3 tools/grade.py your.jsonl` picks the closest adapter from the log's own field names, grades it, and says how sure it is. Found a problem in the checker itself? [SECURITY.md](SECURITY.md). Asked by an auditor about the EU AI Act's record-keeping articles? [CROSSWALK-EU-AI-ACT-ART12.md](CROSSWALK-EU-AI-ACT-ART12.md), clause by clause.
 

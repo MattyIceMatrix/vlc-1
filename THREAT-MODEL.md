@@ -49,7 +49,7 @@ them do so.
 
 **T3. The author of the checker moving grades by changing the checker.**
 *What they can do:* a "fix" that silently turns an L2 into an L4 for a day already published.
-*Control:* the kit's 39 answers are rebuilt from the checker on every push and must not differ
+*Control:* the kit's 40 answers are rebuilt from the checker on every push and must not differ
 (`implementer-kit`); every anchored day is re-graded and an unstated move fails
 (`regrade-anchored`, `regrade/ACCEPTED.jsonl` is the only way to state one); captures from before
 a rule change are kept and re-graded in `selftest.sh` ("published result does not move");

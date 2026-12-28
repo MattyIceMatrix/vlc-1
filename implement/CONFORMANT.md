@@ -6,12 +6,12 @@ entry is made under them.*
 ## What this list is
 
 A **kit-checked reader** is a VLC-1 checker, written by someone other than this project, whose
-verdicts on the kit's 39 small logs ([`vectors/`](vectors/)) equal the reference answers in
+verdicts on the kit's 40 small logs ([`vectors/`](vectors/)) equal the reference answers in
 [`expected.json`](expected.json), run by its own author and reported here in public. The working
 name of that state is *kit-checked*; the name is provisional and may be replaced before the first
 entry, never after.
 
-That is all it says. It says the reader agrees with the reference checker on 39 logs that exercise
+That is all it says. It says the reader agrees with the reference checker on 40 logs that exercise
 the rules in [`README.md`](README.md). It does not grade a product, it is not a certification,
 there is no mark, and nobody is "VLC-1 compliant" because of a line here. The same shape as
 self-certification elsewhere: the implementer runs the open test suite, signs their own result,
@@ -39,7 +39,7 @@ A reader whose author had read `conformance.py` is listed with that stated. It s
 second reading of the rules; it does not count as evidence that the rules are complete, because
 whatever the author misread in the rules they may have copied from the code.
 
-## Why the number is 39 and not more
+## Why the number is 40 and not more
 
 The kit covers one format (`sha256-chain-canonical` with a stated root), the END marker, the
 ordinal, DROP records and coverage declarations. It does not cover adapters, attested levels or
@@ -53,5 +53,6 @@ say so in its row; the kit will not have checked it.
 | *(none yet)* | | | | | | |
 
 The project's own second reader, written on 2026-12-23 to find gaps in the kit, agreed on all 39
+(the kit's size then; a 40th log, a number no double can hold, was added on 2026-12-28)
 and found three implementer mistakes the kit then gained vectors for. It is not listed: its author
 had read the checker, and the point of this list is readings by other people.

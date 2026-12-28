@@ -236,6 +236,12 @@
    "adapter": "adapters/generic-appjsonl.json",
    "level": 3,
    "why": "One event removed, then every number, count and hash redone. It scores 3: a keyless chain cannot show this. Only a head held outside the log can."
+  },
+  {
+   "log": "vectors/40-number-out-of-range.jsonl",
+   "adapter": "adapters/generic-appjsonl.json",
+   "level": 0,
+   "why": "One number is too large for a double (1e999). The hashes fit the word Infinity, which is what a lenient parser makes of it, so 7e400 would fit them too."
   }
  ]
 }
