@@ -87,3 +87,32 @@ test("a very long integer: the reference grades it, the live core declines (and 
     assert.equal(req.status, "PASS", `reference: ${String(req.note).slice(0, 120)}`);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// Added 2026-12-28 (1.4.23-draft; the limit is Toshikatsu Oga's, The HORIZONs Co., Ltd.). Python reads an integer of
+// up to 640 digits whatever its setting, and no longer one only where the setting allows. The reference checker
+// therefore refuses more than 640 digits itself, and the live core refuses the same logs, so the two agree on the
+// same bytes: up to 640 digits "cannot grade this live", from 641 "unreadable", in both.
+test("an integer of more than 640 digits: both checkers refuse it; one of 640 is declined live and graded by the reference", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "vlc1-int-length-"));
+  try {
+    const ad = join(dir, "ad.json"); writeFileSync(ad, JSON.stringify(AD));
+    const cases = [["9".repeat(640), false], ["-" + "9".repeat(640), false], ["9".repeat(641), true], ["-" + "9".repeat(641), true],
+      ["1".repeat(4300), true], ["1".repeat(4301), true]];
+    for (const [k, [n, refuse]] of cases.entries()) {
+      const body = `{"class":"ev","n":${n}}`;
+      const log = sealed([[body, body]]);
+      const live = await check(log, AD);
+      assert.equal(live.verdict, refuse ? "UNREADABLE" : "NOT GRADABLE LIVE", `live core, ${n.length} characters`);
+      if (refuse) assert.match(live.results[0].note, /an integer of more than 640 digits/);
+      const p = join(dir, `n${k}.jsonl`); writeFileSync(p, log);
+      for (const lim of ["640", "4300", "0"]) {
+        const r = spawnSync("python3", ["-I", "-X", `int_max_str_digits=${lim}`, "conformance.py", "--log", p, "--adapter", ad, "--json"], { encoding: "utf8" });
+        const note = JSON.parse(r.stdout).requirements["VLC-L1-1"].note;
+        assert.equal(note.startsWith("delivered set unreadable"), refuse, `reference, limit ${lim}, ${n.length} characters: ${note.slice(0, 80)}`);
+        if (refuse) assert.match(note, /an integer of more than 640 digits/, `reference, limit ${lim}: the reason`);
+      }
+    }
+    assert.equal(strictScan(`{"k":"${"3".repeat(5000)}"}`), null, "digits inside a string are text");
+    assert.equal(strictScan(`{"n":0.${"3".repeat(700)}}`), null, "a long fraction is a float");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

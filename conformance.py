@@ -39,7 +39,7 @@ Exit codes (EXT-023):
 """
 import argparse, hashlib, json, os, re, shutil, sys, tempfile
 
-VERSION = "VLC-1 1.4.22-draft"
+VERSION = "VLC-1 1.4.23-draft"
 
 PASS, FAIL, NA = "PASS", "FAIL", "n/a"
 
@@ -139,6 +139,20 @@ def _reject_nonfinite(tok):
     raise LogError(f"non-finite number {tok}: not representable in canonical JSON")
 
 
+# 1.4.23-draft (2026-12-28; the limit and this function are Toshikatsu Oga's, The HORIZONs Co., Ltd.). Python stops
+# reading an integer at 4,300 digits by default, and at whatever sys.set_int_max_str_digits or
+# PYTHONINTMAXSTRDIGITS says, which may be as low as 640. So the same log read as a log on one machine and as "not
+# parseable as JSON" on another. 640 (sys.int_info.str_digits_check_threshold) is the one length every Python
+# reads whatever its setting, so the loader has a limit of its own and gives one answer everywhere.
+MAX_INT_DIGITS = 640
+
+
+def _bounded_int(text):
+    if len(text.lstrip("-")) > MAX_INT_DIGITS:
+        raise LogError("an integer of more than %d digits: not every reader can hold it" % MAX_INT_DIGITS)
+    return int(text)
+
+
 def load(path, ad):
     """Read the delivered set. Raises UsageError when the file cannot be read at
     all (no verdict is possible) and LogError when it can be read but is not a
@@ -169,7 +183,7 @@ def load(path, ad):
     for i, l in enumerate(lines):
         try:
             o = json.loads(l, object_pairs_hook=_no_duplicate_names,
-                           parse_constant=_reject_nonfinite)
+                           parse_constant=_reject_nonfinite, parse_int=_bounded_int)
         except LogError as e:
             raise LogError(f"record {i}: {e}")
         except Exception:
@@ -213,7 +227,7 @@ class LeanRec:
     def obj(self):
         # already parsed and bound once by load_lean, so this cannot raise
         o = json.loads(self.raw, object_pairs_hook=_no_duplicate_names,
-                       parse_constant=_reject_nonfinite)
+                       parse_constant=_reject_nonfinite, parse_int=_bounded_int)
         if self._rb:
             _bind_record(o, self.i, self._rb)
         return o
@@ -256,7 +270,7 @@ def _lean_records(path, ad):
         for i, l in enumerate(_lean_lines(path)):
             try:
                 o = json.loads(l, object_pairs_hook=_no_duplicate_names,
-                               parse_constant=_reject_nonfinite)
+                               parse_constant=_reject_nonfinite, parse_int=_bounded_int)
             except LogError as e:
                 raise LogError(f"record {i}: {e}")
             except Exception:
@@ -487,7 +501,7 @@ def _bind_record(o, i, rb):
     bind_only = rb.get("non_object", "refuse") == "bind_only"
     try:
         rec = json.loads(text, object_pairs_hook=_no_duplicate_names,
-                         parse_constant=_reject_nonfinite)
+                         parse_constant=_reject_nonfinite, parse_int=_bounded_int)
     except LogError as e:
         raise LogError(f"record {i}: record binding: {e}")
     except Exception:
@@ -1609,7 +1623,7 @@ def check_l1(recs, ad, res, ctx):
             inner = dig(end.obj, em["content_json_field"])
             try:
                 head_src = json.loads(inner, object_pairs_hook=_no_duplicate_names,
-                                      parse_constant=_reject_nonfinite) if isinstance(inner, str) else None
+                                      parse_constant=_reject_nonfinite, parse_int=_bounded_int) if isinstance(inner, str) else None
             except json.JSONDecodeError:
                 head_src = None
         claimed = dig(head_src, em.get("head_field", "head"))

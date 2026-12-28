@@ -58,7 +58,7 @@ MUTANTS = [
      "            if not isinstance(o, dict):\n                raise LogError(f\"record {i} is not a JSON object\")\n            if rb:\n                _bind_record(o, i, rb)\n            h = dig(o, hf)",
      "            if not isinstance(o, dict):\n                o = {}\n            if rb:\n                _bind_record(o, i, rb)\n            h = dig(o, hf)"),
     ("duplicate names and non-finite numbers accepted while reading",
-     "        for i, l in enumerate(_lean_lines(path)):\n            try:\n                o = json.loads(l, object_pairs_hook=_no_duplicate_names,\n                               parse_constant=_reject_nonfinite)",
+     "        for i, l in enumerate(_lean_lines(path)):\n            try:\n                o = json.loads(l, object_pairs_hook=_no_duplicate_names,\n                               parse_constant=_reject_nonfinite, parse_int=_bounded_int)",
      "        for i, l in enumerate(_lean_lines(path)):\n            try:\n                o = json.loads(l)"),
     ("empty set not refused",
      "    if not out:\n        raise LogError(\"the delivered set is empty: no record to verify\")\n    return out\n",

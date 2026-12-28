@@ -44,9 +44,13 @@ Levels are cumulative. If any rule of a level fails, the answer is the level bel
    (Added 2026-12-27.) A number too large for a double, such as `1e999`, counts as `Infinity` here: many parsers read
    it as infinity without complaint, so check for it yourself. Log 40 holds one (added 2026-12-28); more cases
    are in `examples/number-range/cases.py`.
-   (Added 2026-12-28.) A plain integer is never out of range, however many digits it has: the reference checker
-   keeps it exactly and grades the log. If your language cannot hold such an integer exactly, decline to grade the
-   log and say why. Do not refuse it as unreadable, and do not grade it from a rounded value.
+   (Added 2026-12-28; the 640-digit limit added the same day with 1.4.23-draft.) A plain integer of up to 640
+   digits is never out of range: the reference checker keeps it exactly and grades the log. If your language cannot
+   hold such an integer exactly, decline to grade the log and say why. Do not refuse it as unreadable, and do not
+   grade it from a rounded value. An integer of more than 640 digits (the sign not counted) is refused as
+   unreadable, like `1e999`: 640 is the longest integer every Python reads whatever its setting, so a longer one
+   would get different answers on different machines. Both points were reported by Toshikatsu Oga
+   (The HORIZONs Co., Ltd.). Cases are in `examples/integer-length/cases.py`.
 4. A record's kind is its `class` member. `EPOCH_START`, `COVERAGE`, `DROP`, `POLICY` and `END` are not events. Every
    other record is an **event**.
 

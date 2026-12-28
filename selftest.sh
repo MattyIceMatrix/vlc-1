@@ -1665,6 +1665,14 @@ case "$R40" in
 esac
 
 hr
+echo "41. VERY LONG INTEGERS -- one answer whatever Python's own digit limit is (1.4.23-draft, added 2026-12-28)"
+R41=$(python3 -I examples/integer-length/cases.py 2>&1 | tail -1) || true
+case "$R41" in
+  "integer-length: all hold, 4 of 4 mutants killed") ok "integer length: 640 digits read and 641 refused at VLC-L1-1, as a member, in a list and in a nested object, by all three readers under Python limits of 640, 4300 and none; digits in a string and a long fraction still read; four planted bugs caught" ;;
+  *) bad "integer-length: $R41 (python3 examples/integer-length/cases.py)" ;;
+esac
+
+hr
 [ "$XFAIL" -gt 0 ] && echo "$XFAIL expected failure(s), each disclosed above with its reason"
 if [ "$FAIL" = "0" ]; then echo "SELFTEST PASS"; else echo "SELFTEST FAIL"; fi
 exit $FAIL

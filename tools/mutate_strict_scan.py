@@ -17,7 +17,12 @@ MUTANTS = [
     ("numbers are not looked at", "if (!/^-?[0-9]+$/.test(tok) && !Number.isFinite(Number(tok))) return", "if (false) return"),
     # added 2026-12-28 with the long-integer fix
     ("a long plain integer is refused as unreadable", "if (!/^-?[0-9]+$/.test(tok) && !Number.isFinite(", "if (!Number.isFinite("),
-    ("a number with an exponent passes as an integer", "/^-?[0-9]+$/.test(tok)", "/^-?[0-9]/.test(tok)"),
+    ("a number with an exponent passes as an integer", "if (!/^-?[0-9]+$/.test(tok) && !Number.isFinite(Number(tok))) return \"a number",
+     "if (!/^-?[0-9]/.test(tok) && !Number.isFinite(Number(tok))) return \"a number"),
+    # added 2026-12-28 with the 640-digit limit (1.4.23-draft)
+    ("a long integer is not refused by the live core", 'tok.replace("-", "").length > MAX_INT_DIGITS) return', 'false) return'),
+    ("the live core's limit is 4300", "export const MAX_INT_DIGITS = 640;", "export const MAX_INT_DIGITS = 4300;"),
+    ("the minus sign counts as a digit in the live core", 'tok.replace("-", "").length > MAX_INT_DIGITS', "tok.length > MAX_INT_DIGITS"),
 ]
 
 

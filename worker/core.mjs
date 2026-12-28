@@ -176,6 +176,7 @@ function hasFloat(x) {
 // name; a number outside the range of a double), because either lets a delivered record be changed with every
 // hash intact. The live core graded them. This scans the raw text of a line JSON.parse has already accepted and
 // returns the reason, or null. Member names are compared decoded ("\u0061" is "a"), as the reference compares them.
+export const MAX_INT_DIGITS = 640;
 export function strictScan(raw) {
   const stack = [];
   let i = 0;
@@ -205,6 +206,9 @@ export function strictScan(raw) {
       // A long integer is therefore not refused here. It goes on to the precision check in check(), which answers
       // NOT GRADABLE LIVE, as it did before 2026-12-27.
       const tok = raw.slice(i, j);
+      // 2026-12-28, 1.4.23-draft (the limit is Toshikatsu Oga's, The HORIZONs Co., Ltd.): the reference checker
+      // refuses a plain integer of more than 640 digits, the one length every Python reads whatever its setting.
+      if (/^-?[0-9]+$/.test(tok) && tok.replace("-", "").length > MAX_INT_DIGITS) return `an integer of more than ${MAX_INT_DIGITS} digits: not every reader can hold it`;
       if (!/^-?[0-9]+$/.test(tok) && !Number.isFinite(Number(tok))) return "a number outside the range of a double (it reads as infinity): not representable in canonical JSON";
       i = j;
     } else i++;
