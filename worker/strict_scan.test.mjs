@@ -63,3 +63,27 @@ test("the live core and the reference checker refuse the same logs", async () =>
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// Added 2026-12-28. A plain integer of 310 digits is beyond a double, but it is not "infinity" to the reference
+// checker: Python keeps it exactly and grades the log. The live core cannot hold it, so it declines to grade; it must
+// not call the log unreadable, or the two checkers would give different verdicts on the same bytes.
+test("a very long integer: the reference grades it, the live core declines (and does not refuse the log)", async () => {
+  const big = "9".repeat(310);
+  for (const n of [big, "-" + big]) {
+    const log = sealed([[`{"class":"ev","n":${n}}`, `{"class":"ev","n":${n}}`]]);
+    assert.equal(strictScan(log), null, "strictScan must not refuse a plain integer");
+    const live = await check(log, AD);
+    assert.equal(live.verdict, "NOT GRADABLE LIVE");
+    assert.equal(live.results[0].check, "precision");
+  }
+  assert.match(strictScan(`{"n":${big}.0}`), /outside the range of a double/, "written with a fraction it is a float");
+  assert.match(strictScan(`{"n":${big}e0}`), /outside the range of a double/, "written with an exponent it is a float");
+  const dir = mkdtempSync(join(tmpdir(), "vlc1-strict-scan-"));
+  try {
+    const ad = join(dir, "ad.json"); writeFileSync(ad, JSON.stringify(AD));
+    const p = join(dir, "big.jsonl"); writeFileSync(p, sealed([[`{"class":"ev","n":${big}}`, `{"class":"ev","n":${big}}`]]));
+    const r = spawnSync("python3", ["-I", "conformance.py", "--log", p, "--adapter", ad, "--json"], { encoding: "utf8" });
+    const req = JSON.parse(r.stdout).requirements["VLC-L1-1"];
+    assert.equal(req.status, "PASS", `reference: ${String(req.note).slice(0, 120)}`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

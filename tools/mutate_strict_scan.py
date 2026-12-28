@@ -14,7 +14,10 @@ MUTANTS = [
     ("the scan's result is ignored", "    if (unreadable) {\n", "    if (false) {\n"),
     ("only the first member of an object is checked", "if (top) top.wantKey = true; i++; }", "i++; }"),
     ("names are compared as written, not decoded", "const k = JSON.parse(raw.slice(i, j + 1));", "const k = raw.slice(i, j + 1);"),
-    ("numbers are not looked at", "if (!Number.isFinite(Number(raw.slice(i, j)))) return", "if (false) return"),
+    ("numbers are not looked at", "if (!/^-?[0-9]+$/.test(tok) && !Number.isFinite(Number(tok))) return", "if (false) return"),
+    # added 2026-12-28 with the long-integer fix
+    ("a long plain integer is refused as unreadable", "if (!/^-?[0-9]+$/.test(tok) && !Number.isFinite(", "if (!Number.isFinite("),
+    ("a number with an exponent passes as an integer", "/^-?[0-9]+$/.test(tok)", "/^-?[0-9]/.test(tok)"),
 ]
 
 

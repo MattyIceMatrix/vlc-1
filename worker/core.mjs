@@ -200,7 +200,12 @@ export function strictScan(raw) {
     } else if (c === "-" || (c >= "0" && c <= "9")) {
       let j = i + 1;
       while (j < n && /[-+0-9.eE]/.test(raw[j])) j++;
-      if (!Number.isFinite(Number(raw.slice(i, j)))) return "a number outside the range of a double (it reads as infinity): not representable in canonical JSON";
+      // 2026-12-28 (minimal fix): a plain integer is never out of range for the reference checker, which keeps it
+      // exactly however long it is; only a number written with a fraction or an exponent can read as infinity there.
+      // A long integer is therefore not refused here. It goes on to the precision check in check(), which answers
+      // NOT GRADABLE LIVE, as it did before 2026-12-27.
+      const tok = raw.slice(i, j);
+      if (!/^-?[0-9]+$/.test(tok) && !Number.isFinite(Number(tok))) return "a number outside the range of a double (it reads as infinity): not representable in canonical JSON";
       i = j;
     } else i++;
   }

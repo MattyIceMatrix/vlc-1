@@ -40,7 +40,7 @@ jobs:
         run: |
           node --test worker/strict_scan.test.mjs
           python3 -I tools/mutate_strict_scan.py | tee /tmp/strict-scan.txt
-          grep -qx "4/4 mutants killed" /tmp/strict-scan.txt
+          grep -qx "6/6 mutants killed" /tmp/strict-scan.txt
 
       - name: conformance self-test (fails in both directions)
         run: bash selftest.sh
